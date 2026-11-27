@@ -188,10 +188,10 @@ function frame(now) {
     const bottom = g.round ? g.cy + g.R + S * .06 : g.cy + g.h / 2 + S * .045, ty = Math.min(bottom + S * .05, S * .9);
     ctx.strokeStyle = '#1E1B26'; ctx.lineWidth = S * .003; ctx.beginPath(); ctx.moveTo(g.cx - S * .02, bottom - S * .03); ctx.lineTo(g.cx, ty - S * .02); ctx.stroke();
     ctx.save(); ctx.translate(g.cx, ty); ctx.rotate(-.05);
-    ctx.font = `${S * .036}px "Permanent Marker", "Marker Felt", cursive`;
+    ctx.font = `italic ${S * .036}px "DM Serif Display", Georgia, serif`;
     const tw = Math.max(S * .16, ctx.measureText(spec.msg).width + S * .07), th = S * .07;
     ctx.fillStyle = '#1E1B26'; ctx.beginPath(); ctx.roundRect(-tw / 2 + S * .006, -th * .3 + S * .008, tw, th, S * .012); ctx.fill();
-    ctx.fillStyle = '#FFD84D'; ctx.beginPath(); ctx.roundRect(-tw / 2, -th * .3, tw, th, S * .012); ctx.fill(); ctx.lineWidth = S * .004; ctx.stroke();
+    ctx.fillStyle = '#FBE7A1'; ctx.beginPath(); ctx.roundRect(-tw / 2, -th * .3, tw, th, S * .012); ctx.fill(); ctx.lineWidth = S * .004; ctx.stroke();
     ctx.fillStyle = '#8B0A0A'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(spec.msg, 0, th * .2);
     ctx.restore();
   }
@@ -199,7 +199,7 @@ function frame(now) {
 }
 syncForm(); update(false);
 if ('ResizeObserver' in window) new ResizeObserver(() => sizeCanvas()).observe(cv); else sizeCanvas();
-if (document.fonts && document.fonts.load) document.fonts.load('40px "Permanent Marker"').then(() => draw(false)).catch(() => {});
+if (document.fonts && document.fonts.load) document.fonts.load('italic 40px "DM Serif Display"').then(() => draw(false)).catch(() => {});
 
 
 /* ---------- quiz ---------- */

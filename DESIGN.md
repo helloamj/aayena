@@ -22,9 +22,9 @@ the signature ("shot outside, on purpose") rather than hiding it behind stock ro
 ### Visual language
 - **Type** — Anton (huge, uppercase, condensed) for statements; DM Serif Display
   italic for the emotional word in each headline; Bricolage Grotesque for body;
-  Permanent Marker only for small handwritten margin notes.
+  DM Serif italic also for small margin notes and captions (no handwritten fonts).
 - **Colour** — paper `#F7F1E6`, ink `#1E1B26`, maroon `#8B0A0A` (brand), pink
-  `#FF3D7F` (one accent per screen), butter `#FFD84D` (highlighter), grass `#2E6B34`.
+  `#FF3D7F` (one accent per screen), soft butter yellow `#FBE7A1` (the only yellow), grass `#2E6B34`.
 - **Shapes** — square-cornered photos with thin ink rules (magazine), circles and
   arches for the mirror motif, washi-tape strips on collage images. No hard drop
   shadows, no rounded-card soup.
