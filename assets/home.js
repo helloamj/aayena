@@ -53,5 +53,6 @@ window.Aayena.reviewWall($('#revWall'));
 window.Aayena.feelForm($('#feel'));
 
 /* finale */
+$('#customWa').href = waLink('Hi Aayena! I’d love a custom mirror. Here’s my idea / Pinterest board:');
 $('#finaleWa').href = waLink('Hi Aayena! I’d love to order a mirror ✨');
 })();

@@ -40,11 +40,10 @@ function chrome() {
           <a class="navlink" href="shop.html"${cur('shop')}>Shop</a>
           <div class="mega">
             <div><h4>Shop by mood</h4><ul>${moodLinks}</ul></div>
-            <div><h4>Shop</h4><ul><li><a href="shop.html">All mirrors</a></li><li><a href="custom.html">Build your own</a></li><li><a href="custom.html#quiz">Which one are you?</a></li><li><a href="affirmation.html">Affirmation mirrors</a></li></ul></div>
+            <div><h4>Shop</h4><ul><li><a href="shop.html">All mirrors</a></li><li><a href="affirmation.html">Affirmation mirrors</a></li></ul></div>
             <figure><img src="img/garden-detail.jpg" alt="" loading="lazy"><figcaption>every petal hand-set ✿</figcaption></figure>
           </div>
         </div>
-        <a href="custom.html"${cur('custom')}>Build your own</a>
         <a href="affirmation.html"${cur('affirm')}>Affirmation mirrors</a>
         <a href="story.html"${cur('story')}>Our story</a>
       </nav>
@@ -61,7 +60,6 @@ function chrome() {
     <div class="sheet-top"><a class="logo" href="index.html">${swan()}<b>aayena</b></a><button class="icon-btn" data-close-sheet aria-label="Close menu">${ICON.close}</button></div>
     <nav>
       <a href="shop.html">Shop <small>all mirrors</small></a>
-      <a href="custom.html">Build yours <small>live preview</small></a>
       <a href="affirmation.html">Affirmations <small>coming soon</small></a>
       <a href="story.html">Our story <small>meet Anisha</small></a>
     </nav>
@@ -98,7 +96,7 @@ function chrome() {
     <div class="foot-grid">
       <div class="foot-intro"><p>Make your space <em>speak like you.</em></p><a class="btn btn-paper btn-sm" href="${waLink('Hi Aayena! I have a question 👋')}" target="_blank" rel="noopener">Say hi on WhatsApp</a></div>
       <div><h4>Shop</h4><ul><li><a href="shop.html">All mirrors</a></li>${D.products.map(p => `<li><a href="${pUrl(p)}">${esc(p.name)}</a></li>`).join('')}</ul></div>
-      <div><h4>Explore</h4><ul><li><a href="custom.html">Build your own</a></li><li><a href="custom.html#quiz">Vibe quiz</a></li><li><a href="affirmation.html">Affirmation mirrors</a></li><li><a href="story.html">Our story</a></li></ul></div>
+      <div><h4>Explore</h4><ul><li><a href="affirmation.html">Affirmation mirrors</a></li><li><a href="story.html">Our story</a></li></ul></div>
       <div><h4>Order &amp; help</h4><ul><li><a href="${waLink('Hi Aayena! 👋')}" target="_blank" rel="noopener">WhatsApp ${esc(D.phone)}</a></li><li><a href="${igLink}" target="_blank" rel="noopener">Instagram @${esc(D.instagram)}</a></li><li><a href="story.html#how">How ordering works</a></li><li><a href="story.html#faq">FAQs</a></li></ul></div>
     </div>
     <div class="wordmark" aria-hidden="true">aayena</div>
@@ -142,7 +140,7 @@ function search() {
   const render = () => {
     const list = searchProducts(q.value);
     res.innerHTML = list.length ? list.map(p => `<a class="result" href="${pUrl(p)}">${p.images[0] ? `<img src="${p.images[0]}" alt="" loading="lazy">` : phImg()}<b>${esc(p.name)}</b><span>${esc(p.mat)} · ${priceText(p)}</span></a>`).join('')
-      : `<p class="noresult">Nothing yet for “${esc(q.value)}”. We make custom pieces though — <a href="custom.html">build your own</a>.</p>`;
+      : `<p class="noresult">Nothing yet for “${esc(q.value)}”. We make custom pieces though — <a href="${waLink('Hi Aayena! I’d love a custom mirror.')}" target="_blank" rel="noopener">message us your idea</a>.</p>`;
   };
   const open = v => { box.classList.toggle('open', v); document.body.style.overflow = v ? 'hidden' : ''; if (v) { render(); setTimeout(() => q.focus(), 50); } };
   $$('[data-open-search]').forEach(b => b.addEventListener('click', () => open(true)));

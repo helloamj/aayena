@@ -75,9 +75,8 @@ function render() {
   $('#shopLede').textContent = q ? 'Search results across every design.' : m ? `${m.note[0].toUpperCase() + m.note.slice(1)}. Made to order, changed until it feels like you.` : 'Every design is a starting point. Pick the one closest to your vibe, then tell us what to change.';
   $('#count').textContent = `${list.length} ${list.length === 1 ? 'design' : 'designs'}${q ? ` matching “${q}”` : ''}`;
   $('#clearQ').hidden = !q;
-  const extra = `<a class="tile-text build rv" href="custom.html"><span class="ring"></span><span class="eyebrow">Custom</span><div><h3>Build <em>your</em> own</h3><p style="margin-top:10px">Shape, trim, colourway and a message. See it live, then send it to us.</p></div><span class="ulink">Start building</span></a>
-    <a class="tile-text soon rv" href="affirmation.html"><span class="ring"></span><span class="eyebrow" style="color:#E8CFCB">Coming soon</span><div><h3>Affirmation <em>mirrors</em></h3><p style="margin-top:10px">Your catchphrase on a handmade mirror. Try yours before it drops.</p></div><span class="ulink">Write yours</span></a>`;
-  $('#grid').innerHTML = (list.length ? list.map((p, i) => card(p, i, {tags: true})).join('') : `<div class="empty-shop"><p>Nothing matches that yet.</p><p class="fine">But we make custom pieces — <a href="custom.html">build your own</a>.</p></div>`) + extra;
+  const extra = `<a class="tile-text soon rv" href="affirmation.html"><span class="ring"></span><span class="eyebrow" style="color:#E8CFCB">Coming soon</span><div><h3>Affirmation <em>mirrors</em></h3><p style="margin-top:10px">Your catchphrase on a handmade mirror. Try yours before it drops.</p></div><span class="ulink">Write yours</span></a>`;
+  $('#grid').innerHTML = (list.length ? list.map((p, i) => card(p, i, {tags: true})).join('') : `<div class="empty-shop"><p>Nothing matches that yet.</p><p class="fine">But we make custom pieces — <a href="#" onclick="this.href=window.Aayena.waLink('Hi Aayena! I’d love a custom mirror.')" target="_blank" rel="noopener">message us your idea</a>.</p></div>`) + extra;
   observeNew($('#grid'));
   const u = new URLSearchParams(); if (mood !== 'all') u.set('mood', mood); if (q) u.set('q', q); if (sort !== 'featured') u.set('sort', sort);
   history.replaceState(null, '', location.pathname + (u.toString() ? '?' + u : ''));

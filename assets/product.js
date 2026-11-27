@@ -54,7 +54,6 @@ $('#pdp').innerHTML = `
       <button class="btn" id="addBtn">Add to bag<span id="addPrice">${p.price == null ? '' : ' · ' + fmt(p.price)}</span></button>
     </div>
     <a class="btn btn-wa btn-block" id="buyNow" href="#" target="_blank" rel="noopener">Buy now on WhatsApp <span class="arr">→</span></a>
-    <a class="ulink" style="justify-self:start" href="custom.html?from=${p.id}#build">Change the shape or trim in the builder</a>
     <div class="perks">
       <div><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.5-7 10-7 10z"/></svg>Handmade to order, never mass-produced</div>
       <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Final price &amp; timeline confirmed before we start</div>
