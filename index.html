@@ -16,9 +16,10 @@
 <meta property="og:url" content="https://helloamj.github.io/aayena/">
 <meta property="og:image" content="https://helloamj.github.io/aayena/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/dm-serif-display-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/genz.css">
 </head>
 <body data-page="home">
 <main id="main">
@@ -26,22 +27,26 @@
 <!-- HERO -->
 <section class="hero2" data-in>
   <div class="wrap hero2-copy">
-    <h1 class="display words">Make your space<br><span class="it maroon">speak like you.</span></h1>
+    <a class="kicker rv" href="affirmation.html"><span class="dot"></span>affirmation mirrors are coming soon <span aria-hidden="true">→</span></a>
+    <h1 class="display words">make your space <span class="it maroon">speak like you.</span></h1>
     <p class="tagline rv" style="--d:.35s" aria-live="polite"><span id="tagline">your reflection, your rules.</span></p>
     <div class="cta-row rv" style="--d:.45s">
-      <a class="btn" href="shop.html">Shop now <span class="arr">→</span></a>
-      <a class="btn btn-ghost" href="affirmation.html">Affirmation mirrors</a>
+      <a class="btn" href="shop.html">shop the mirrors <span class="arr">→</span></a>
+      <a class="btn btn-ghost" href="affirmation.html">write your affirmation</a>
     </div>
   </div>
-  <div class="hero2-strip" id="heroStrip"></div>
+  <div class="tiles" aria-label="Aayena mirrors"><div class="tiles-track" id="heroStrip"></div></div>
 </section>
 
-<section class="usp" aria-label="Why Aayena">
-  <div class="wrap usp-in">
-    <div><b>Handmade</b><span>every piece hand-set</span></div>
-    <div><b>Made to order</b><span>nothing mass-produced</span></div>
-    <div><b>Fully customisable</b><span>colours, trinkets, size, shape</span></div>
-    <div><b>Ready to hang</b><span>arrives padded &amp; pre-wired</span></div>
+<div class="ribbon" aria-hidden="true"><div class="ribbon-track" id="ribbon"></div></div>
+
+<!-- REMINDERS -->
+<section class="sec reminders" id="reminders">
+  <div class="wrap" style="text-align:center">
+    <p class="sec-num">a little something for you</p>
+    <h2 class="display h-lg words">need a <span class="it maroon">reminder?</span></h2>
+    <p class="lede rv" style="margin:16px auto 0;text-align:center">tap any mirror. it’s the kind of thing you could see every morning.</p>
+    <div class="taps rv" id="taps"></div>
   </div>
 </section>
 
@@ -50,14 +55,14 @@
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <p class="sec-num">Shop by aesthetic</p>
-        <h2 class="display h-lg words">Your room, <span class="it maroon">your rules.</span></h2>
+        <p class="sec-num">shop by vibe</p>
+        <h2 class="display h-lg words">what’s your <span class="it maroon">vibe?</span></h2>
       </div>
-      <p class="lede rv">Start with how you want your room to feel. We’ll show you the mirror that already gets it.</p>
+      <p class="lede rv">start with how you want your room to feel. we’ll show you the mirror that already gets it ;)</p>
     </div>
     <div class="moods-grid" id="moodGrid"></div>
     <div class="mood-cta rv">
-      <p>Mirror, mirror on the wall, <em class="it">make it yours.</em></p>
+      <p>mirror, mirror on the wall, <em class="it">make it yours.</em></p>
       <a class="btn" href="custom.html">Build your own <span class="arr">→</span></a>
     </div>
   </div>
@@ -68,11 +73,11 @@
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <p class="sec-num">Live now</p>
-        <h2 class="display h-lg words">Mirrors with <span class="it maroon">a personality.</span></h2>
+        <p class="sec-num">live now</p>
+        <h2 class="display h-lg words">mirrors with <span class="it maroon">a personality.</span></h2>
       </div>
       <div class="rv" style="display:grid;gap:14px;justify-items:start">
-        <p class="lede" style="margin:0">Every design is a starting point. Colours, trinkets, size and shape can all change.</p>
+        <p class="lede" style="margin:0">made with love, one piece at a time. every design can change: colours, trinkets, size, shape.</p>
         <a class="ulink" href="shop.html">See all mirrors</a>
       </div>
     </div>
@@ -85,11 +90,11 @@
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <p class="sec-num">New launch · coming soon</p>
-        <h2 class="display h-lg words">Say it. <span class="it">See it.</span> Every day.</h2>
+        <p class="sec-num">new launch · coming soon</p>
+        <h2 class="display h-lg words">say it. <span class="it">see it.</span> every day.</h2>
       </div>
       <div class="rv" style="display:grid;gap:14px;justify-items:start">
-        <p class="lede" style="margin:0">Affirmation mirrors: your catchphrase, your goal or your favourite one-liner on a handmade mirror, so it’s the first thing you read every morning.</p>
+        <p class="lede" style="margin:0">affirmation mirrors: your catchphrase, your goal or your favourite one-liner on a handmade mirror. the first thing you read every morning <3</p>
         <a class="ulink" href="affirmation.html">See the launch</a>
       </div>
     </div>
@@ -101,9 +106,9 @@
 <section class="sec board-sec" id="mood">
   <div class="wrap">
     <div class="board-head">
-      <p class="sec-num" style="justify-content:center">In real life</p>
-      <h2 class="display h-lg words">Not just a mirror. <span class="it maroon">A whole mood.</span></h2>
-      <p class="lede rv">We shoot every mirror outside, on the grass, looking up at the sky. No studio, no filters. So what you see is exactly what lands on your wall.</p>
+      <p class="sec-num" style="justify-content:center">in real life</p>
+      <h2 class="display h-lg words">not just a mirror. <span class="it maroon">a whole mood.</span></h2>
+      <p class="lede rv">we shoot every mirror outside, on the grass, looking up at the sky. no studio, no filters. what you see is exactly what lands on your wall.</p>
     </div>
     <div class="board" id="board"></div>
   </div>
@@ -117,8 +122,8 @@
 <section class="sec reviews" id="reviews">
   <div class="wrap rev-grid">
     <div class="rev-head">
-      <p class="sec-num">Kind words</p>
-      <h2 class="display h-lg words">Tell us how <span class="it maroon">you feel.</span></h2>
+      <p class="sec-num">kind words</p>
+      <h2 class="display h-lg words">tell us how <span class="it maroon">you feel.</span></h2>
       <p class="tag rv">made with love, read with love.</p>
       <p class="lede rv" style="margin-top:16px">Got an Aayena on your wall? Tell us what it did to your room (and your mood). Every note gets read, and the sweetest ones get pinned right here.</p>
       <div class="rev-wall" id="revWall"></div>
@@ -135,8 +140,8 @@
       <figcaption><span>Anisha Khandelwal</span><span>Founder, Aayena</span></figcaption>
     </figure>
     <div class="story-copy">
-      <p class="sec-num">Meet the maker</p>
-      <h2 class="display h-lg words">Hi, I’m <span class="it maroon">Anisha.</span></h2>
+      <p class="sec-num">meet the maker</p>
+      <h2 class="display h-lg words">hi, i’m <span class="it maroon">anisha</span> &lt;3</h2>
       <div class="body rv">
         <p>I started Aayena because I wanted mirrors to feel like more than just something you hang on a wall. I love objects that make a space feel a little more you: playful, personal and aesthetic.</p>
         <p>So I started creating mirrors that could do exactly that. Every Aayena mirror is handmade, customisable and made to feel like it belongs in your space.</p>
@@ -151,8 +156,8 @@
 <section class="sec" id="faq" style="padding-top:0">
   <div class="wrap faq-grid">
     <div>
-      <p class="sec-num">Good to know</p>
-      <h2 class="display h-md words">Questions, <span class="it maroon">answered.</span></h2>
+      <p class="sec-num">good to know</p>
+      <h2 class="display h-md words">questions, <span class="it maroon">answered.</span></h2>
       <p class="lede rv" style="margin-top:18px">Anything else? We reply on WhatsApp, usually the same day.</p>
     </div>
     <div class="acc rv">
@@ -168,7 +173,7 @@
 <!-- FINALE -->
 <section class="finale" id="finale">
   <div class="wrap">
-    <h2 class="display words">See <span class="it">yourself</span> in it.</h2>
+    <h2 class="display words">see <span class="it">yourself</span> in it.</h2>
     <div class="cta-row rv">
       <a class="btn btn-paper" href="shop.html">Shop the mirrors <span class="arr">→</span></a>
       <a class="btn btn-wa" id="finaleWa" href="#" target="_blank" rel="noopener">Order on WhatsApp</a>
