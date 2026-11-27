@@ -32,7 +32,7 @@ function chrome() {
   const head = document.createElement('div');
   head.innerHTML = `
   <a class="skip" href="#main">Skip to content</a>
-  <div class="announce" role="region" aria-label="Announcements">${D.announcements.map((a, i) => `<span class="${i ? '' : 'on'}">${esc(a)}</span>`).join('')}</div>
+  <div class="announce" role="region" aria-label="Announcements"><div class="ann-track">${(D.announcements.map(a => `<span>${esc(a)}</span><i>/</i>`).join('')).repeat(6)}</div></div>
   <header class="site-head" id="head">
     <div class="wrap head-in">
       <a class="logo" href="index.html" aria-label="Aayena home">${swan()}<b>aayena</b></a>
