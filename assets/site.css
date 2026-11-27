@@ -767,10 +767,10 @@ h1,h2,h3{margin:0}
 /* ==========================================================================
    Brand pass: oxblood #4A1714 from the logo is the one accent colour
    ========================================================================== */
-.vb-note.y{background:#F3E4E1}
+.vb-note.y{background:#FFF2BA}
 .vb-ticket{background:var(--maroon)}
-.tile-text h3 em,.foot-intro p em,.mood2:hover b em,.mood2:hover small{color:#E8CFCB}
-.finale h2 em{color:#E8CFCB}
+.tile-text h3 em,.foot-intro p em,.mood2:hover b em,.mood2:hover small{color:#FFF2BA}
+.finale h2 em{color:#FFF2BA}
 .finale .btn-wa{--bg:var(--paper);--fg:var(--ink);border-color:var(--paper)}
 .btn-butter{--bg:var(--maroon);--fg:var(--paper);border-color:var(--maroon)}
 .btn-butter::before{background:var(--ink)}
@@ -778,7 +778,7 @@ h1,h2,h3{margin:0}
 .badge{background:var(--maroon);color:var(--paper)}
 .howto b{background:none;padding:0;color:var(--maroon)}
 .card-tags span{background:var(--paper-2)}
-.reflect .eyebrow,.quiz .eyebrow{color:#E8CFCB!important}
+.reflect .eyebrow,.quiz .eyebrow{color:#FFF2BA!important}
 .qdots i.on{background:var(--paper)}
 
 /* hero tagline */
@@ -805,7 +805,7 @@ h1,h2,h3{margin:0}
 @keyframes sheen{0%,100%{transform:translateX(-40%)}50%{transform:translateX(40%)}}
 .aff-mirror b{position:relative;max-width:80%;text-align:center;color:var(--maroon);font:italic 400 48px/1.05 var(--f-serif);overflow-wrap:anywhere;background:rgba(247,241,230,.86);padding:.25em .55em .3em;border-radius:4px;box-shadow:0 6px 16px -8px rgba(30,27,38,.4);transition:font-size .2s}
 .aff-mirror[data-style="bold"] b{font-family:var(--f-display);font-style:normal;text-transform:uppercase;letter-spacing:.02em;background:var(--maroon);color:var(--paper)}
-.aff-mirror[data-style="soft"] b{font-family:var(--f-body);font-style:normal;font-weight:500;text-transform:lowercase;background:#F3E4E1;border-radius:999px}
+.aff-mirror[data-style="soft"] b{font-family:var(--f-body);font-style:normal;font-weight:500;text-transform:lowercase;background:#FFF2BA;border-radius:999px}
 .aff-ctrl{display:grid;gap:16px}
 .aff-ctrl input#affIn{width:100%;font:italic 400 clamp(26px,3vw,40px)/1.2 var(--f-serif);border:0;border-bottom:2px solid var(--ink);background:transparent;padding:6px 0;color:var(--maroon);border-radius:0}
 .aff-ctrl input#affIn:focus{outline:none;border-color:var(--maroon)}
@@ -820,9 +820,9 @@ h1,h2,h3{margin:0}
 .tape{display:none}
 #dropGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .affirm-sec{background:var(--maroon);color:var(--paper)}
-.affirm-sec .sec-num{color:#E8CFCB}
+.affirm-sec .sec-num{color:#FFF2BA}
 .affirm-sec .lede,.affirm-sec .fine,.affirm-sec .aff-stage small{color:rgba(247,241,230,.75)}
-.affirm-sec .it.maroon,.affirm-sec h2 .it{color:#E8CFCB}
+.affirm-sec .it.maroon,.affirm-sec h2 .it{color:#FFF2BA}
 .affirm-sec .chip{border-color:rgba(247,241,230,.5);color:var(--paper)}
 .affirm-sec .chip:hover{background:var(--paper);color:var(--ink)}
 .affirm-sec .aff-ctrl input#affIn{color:var(--paper);border-color:var(--paper)}

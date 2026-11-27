@@ -1,7 +1,7 @@
 /* ==========================================================================
    aayena — gen-z layer
    lowercase voice, soft rounded shapes, pill buttons, one brand colour
-   (oxblood #4A1714 from the logo) with a blush tint. Loads after site.css.
+   (oxblood #4A1714 from the logo) with soft butter #FFF2BA. Loads after site.css.
    ========================================================================== */
 @font-face{font-family:"Instrument Serif";src:url(fonts/instrument-serif.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Instrument Serif";font-style:italic;src:url(fonts/instrument-serif-italic.woff2) format("woff2");font-display:swap}
@@ -11,8 +11,8 @@
   --f-display:"Instrument Serif",Georgia,serif;
   --f-serif:"Instrument Serif",Georgia,serif;
   --f-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --blush:#F3E4E1; --blush-2:#EAD3CE; --blush-3:#F9F0EE;
-  --paper:#FBF6F0; --paper-2:#F3E4E1;
+  --blush:#FFF2BA; --blush-2:#F6E39C; --blush-3:#FFF9E0;
+  --paper:#FBF6F0; --paper-2:#FFF2BA;
   --r-lg:28px; --r:20px; --r-sm:14px;
 }
 body{font-size:16.5px;line-height:1.6}
@@ -221,7 +221,7 @@ body[data-page="home"] .site-head:not(.solid) .count{background:var(--paper);col
 .fw-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(46,13,11,.55) 0,rgba(46,13,11,0) 22%,rgba(46,13,11,.05) 45%,rgba(46,13,11,.78) 100%)}
 .fw-hero-copy{position:relative;z-index:2;display:grid;gap:20px;justify-items:start;padding-top:calc(var(--head-h) + 60px);padding-bottom:clamp(56px,7vw,96px)}
 .fw-hero h1{font-size:clamp(54px,8.6vw,140px);max-width:11ch;color:var(--paper);text-shadow:0 2px 30px rgba(46,13,11,.35)}
-.fw-hero h1 .it{color:#F3D9D4}
+.fw-hero h1 .it{color:#FFF2BA}
 .fw-hero .tagline{color:var(--paper);opacity:.92;margin:0}
 .fw-hero .kicker{background:rgba(251,246,240,.92)}
 .btn-line{--bg:transparent;--fg:var(--paper);border-color:rgba(251,246,240,.8)}
@@ -246,17 +246,17 @@ body[data-page="home"] .site-head:not(.solid) .count{background:var(--paper);col
 /* the collection, full brand-colour block */
 .collection{background:var(--maroon);color:var(--paper);padding-top:clamp(110px,12vw,170px)}
 .mega-h{font-size:clamp(62px,12.5vw,214px)!important;line-height:.84!important;color:var(--paper);letter-spacing:-.045em!important}
-.mega-h .it{color:#F3D9D4}
+.mega-h .it{color:#FFF2BA}
 .coll-row{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin:clamp(22px,3vw,40px) 0 clamp(30px,4vw,56px);padding-top:22px;border-top:1px solid rgba(251,246,240,.25)}
 .coll-row .lede{color:rgba(251,246,240,.8);margin:0}
 .collection .card-info h3,.collection .card-info h3 a{color:var(--paper)}
-.collection .card-info h3 em{color:#E5C3BD}
+.collection .card-info h3 em{color:#FFF2BA}
 .collection .card-info p{color:rgba(251,246,240,.75)}
 .collection .card-info .price{background:rgba(251,246,240,.14);color:var(--paper)}
 .collection .card-info .price small{color:var(--paper)}
 .collection .card-media{background:rgba(251,246,240,.08)}
 .collection .ph{background:#5C231F}
-.collection .ph small{color:#F3D9D4}
+.collection .ph small{color:#FFF2BA}
 
 @media (max-width:900px){
   .fw-hero{min-height:88vh}
