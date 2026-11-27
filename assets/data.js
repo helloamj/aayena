@@ -83,6 +83,9 @@ window.AAYENA = {
     {src: 'img/mermaid.jpg', alt: 'Mermaidcore mirror reflecting a tree canopy', caption: 'look up'},
   ],
 
+  /* Real customer reviews only. Add as {name, city, mirror: 'garden', text}. Shown on the homepage and product pages. */
+  reviews: [],
+
   /* Customer photos. Leave empty until real ones come in; the section shows a call to tag us. */
   ugc: [],
 };

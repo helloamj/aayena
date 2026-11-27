@@ -284,6 +284,50 @@ function bagEvents() {
   renderBag();
 }
 
+
+/* ---------- reviews ---------- */
+function reviewWall(el, only) {
+  if (!el) return;
+  const list = (D.reviews || []).filter(r => !only || r.mirror === only);
+  const rots = ['-1.2deg', '1deg', '.6deg', '-.8deg'];
+  el.innerHTML = list.map((r, i) => `<figure class="rev rv" style="--r:${rots[i % 4]};margin:0"><p>“${esc(r.text)}”</p>
+    <footer><span><b>${esc(r.name)}</b>${r.city ? `, ${esc(r.city)}` : ''}</span><span>${byId[r.mirror] ? esc(byId[r.mirror].name) : 'Custom'}</span></footer></figure>`).join('')
+    + `<div class="rev first rv"><p>${list.length ? 'yours could be next ✿' : 'the very first note goes right here ✿'}</p><span class="fine">Use the “how does it make you feel?” note, or send us a picture of your mirror on WhatsApp.</span></div>`;
+}
+function feelForm(el, preset) {
+  if (!el) return;
+  const MAX = 600;
+  const opts = [...D.products.map(p => [p.id, p.name]), ['custom', 'A custom one']];
+  el.innerHTML = `<span class="tape" aria-hidden="true"></span>
+    <h3>How does it <em>make you feel?</em></h3>
+    <p class="fine">No stars, no scores. Just tell us, in your own words.</p>
+    <form class="form" id="feelForm" novalidate>
+      <div class="field"><label for="fName">Your name *</label><input id="fName" name="name" autocomplete="given-name" required></div>
+      <div class="field"><label for="fCity">City <span style="font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted)">(optional)</span></label><input id="fCity" name="city" autocomplete="address-level2"></div>
+      <div class="field"><span class="eyebrow" style="font-size:11px">Which mirror?</span><div class="moodpick" role="radiogroup" aria-label="Which mirror">${opts.map(([id, n]) => `<input type="radio" name="mirror" id="fm-${id}" value="${id}" ${id === (preset || '') ? 'checked' : ''}><label for="fm-${id}">${esc(n)}</label>`).join('')}</div></div>
+      <div class="field"><label for="fText">Your note *</label><textarea id="fText" name="text" maxlength="${MAX}" required placeholder="It made my corner feel like…"></textarea></div>
+      <span class="counter" id="fCount">${MAX} characters left</span>
+      <button class="btn btn-butter btn-block" type="submit">Send it with love <span class="arr">→</span></button>
+      <p class="fine">Opens WhatsApp with your note ready to send. We’ll ask before we post it here.</p>
+    </form>`;
+  const f = el.querySelector('#feelForm'), cnt = el.querySelector('#fCount');
+  f.text.addEventListener('input', () => { const left = MAX - f.text.value.length; cnt.textContent = `${left} characters left`; cnt.classList.toggle('low', left < 60); });
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = f.name.value.trim(), text = f.text.value.trim(), city = f.city.value.trim();
+    const m = f.mirror.value, mName = m ? (byId[m]?.name ? byId[m].name + ' mirror' : 'a custom mirror') : '';
+    if (!name) { f.name.focus(); f.name.style.borderColor = 'var(--pink)'; return; }
+    if (!text) { f.text.focus(); f.text.style.borderColor = 'var(--pink)'; return; }
+    const link = waLink(`Hi Aayena! Here’s how my mirror makes me feel 💛\n\n“${text}”\n\n— ${name}${city ? `, ${city}` : ''}${mName ? `\nMirror: ${mName}` : ''}\n\nYou can share this on the website ✨`);
+    window.open(link, '_blank', 'noopener');
+    el.innerHTML = `<div class="feel-done"><span class="tape" aria-hidden="true"></span><p class="big">Thank you, <em>${esc(name)}.</em></p>
+      <p class="lede" style="font-size:17px">You just made our whole day. Hit send in WhatsApp and your note reaches Anisha directly. Got a photo of it on your wall? Send that too.</p>
+      <p class="fine">WhatsApp didn’t open? <a href="${link}" target="_blank" rel="noopener">Tap here</a>.</p>
+      <button class="ulink" type="button" data-feel-again>Write another note</button></div>`;
+    el.querySelector('[data-feel-again]').addEventListener('click', () => feelForm(el, preset));
+  });
+}
+
 /* ---------- product card ---------- */
 function card(p, i, opts = {}) {
   const alt = p.images[1];
@@ -341,7 +385,7 @@ function observeNew(root) {
 }
 
 chrome(); announce(); header(); search(); bagEvents();
-window.Aayena = {D, $, $$, fmt, esc, byId, card, addItem, addProduct, waLink, igLink, pUrl, ICON, swan, reduce, observeNew, searchProducts, toast};
+window.Aayena = {reviewWall, feelForm, D, $, $$, fmt, esc, byId, card, addItem, addProduct, waLink, igLink, pUrl, ICON, swan, reduce, observeNew, searchProducts, toast};
 let ran = false;
 const start = () => { if (!ran) { ran = true; motion(); } };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start);

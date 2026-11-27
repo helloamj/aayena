@@ -57,6 +57,10 @@ $('#gramStrip').innerHTML = gram.map((g, i) => {
 }).join('');
 $('#igBtn').href = igLink;
 
+/* reviews */
+window.Aayena.reviewWall($('#revWall'));
+window.Aayena.feelForm($('#feel'));
+
 /* finale */
 $('#finaleWa').href = waLink('Hi Aayena! I’d love to order a mirror ✨');
 const fin = $('#finale'), lens = $('#lens');

@@ -67,7 +67,7 @@ $('#pdp').innerHTML = `
         <p><b>Can you add a name or date?</b><br>Yes — use “Personalise it” above, or tell us on WhatsApp.</p>
         <p><b>How do I pay?</b><br>Send your order on WhatsApp. We confirm the final price and timeline first, then share payment details.</p>
       </div></details>
-      <details><summary>Reviews<i></i></summary><div class="in"><p>No reviews yet — this design is fresh out of the studio. Got one on your wall? <a href="${window.Aayena.igLink}" target="_blank" rel="noopener">Tag @${esc(D.instagram)}</a> or send us a picture and we’ll feature it here.</p></div></details>
+      <details id="revAcc"><summary>Reviews<i></i></summary><div class="in"><div class="rev-wall" id="pRevWall" style="margin-top:0"></div></div></details>
     </div>
   </div>`;
 
@@ -118,6 +118,12 @@ const sb = $('#stickyBuy');
 sb.innerHTML = `<img src="${p.images[0]}" alt=""><div><b>${esc(p.name)}</b><span>from ${fmt(p.price)}</span></div><button class="btn btn-sm" id="sbAdd">Add to bag</button>`;
 $('#sbAdd').addEventListener('click', add);
 if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => sb.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < 0)).observe($('#addBtn'));
+
+/* reviews */
+window.Aayena.reviewWall($('#pRevWall'), p.id);
+const nRev = (D.reviews || []).filter(r => r.mirror === p.id).length;
+if (nRev) $('#pRevLede').textContent = `${nRev} ${nRev === 1 ? 'note' : 'notes'} so far — open “Reviews” above to read them. Add yours here.`;
+window.Aayena.feelForm($('#pFeel'), p.id);
 
 /* related */
 $('#related').innerHTML = D.products.filter(x => x.id !== p.id).map((x, i) => card(x, i)).join('');
