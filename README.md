@@ -14,6 +14,7 @@ It is a static site served by GitHub Pages from the `main` branch. Orders go thr
 | `shop.html` | All mirrors, with aesthetic filters, search (`?q=`) and sort |
 | `product.html?id=garden` | Product page template (gallery, colourway, personalisation, size/delivery/FAQ) |
 | `custom.html` | Build-your-own mirror with live preview, plus the vibe quiz |
+| `affirmation.html` | Affirmation mirror launch: live line preview, Reflect 2027, reserve on WhatsApp |
 | `story.html` | Founder story, how ordering works, FAQs |
 
 ## Editing content

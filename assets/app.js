@@ -11,6 +11,8 @@ const page = document.body.dataset.page || '';
 const waLink = text => `https://wa.me/${D.whatsapp}?text=${encodeURIComponent(text)}`;
 const igLink = `https://instagram.com/${D.instagram}`;
 const pUrl = p => `product.html?id=${p.id}`;
+const priceText = (p, qty = 1) => p.price == null ? 'Price on WhatsApp' : `from ${fmt(p.price * qty)}`;
+const phImg = (label = 'photo coming soon') => `<div class="ph"><span class="ph-m"></span><small>${label}</small></div>`;
 
 const ICON = {
   search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
@@ -38,15 +40,15 @@ function chrome() {
           <a class="navlink" href="shop.html"${cur('shop')}>Shop</a>
           <div class="mega">
             <div><h4>Shop by mood</h4><ul>${moodLinks}</ul></div>
-            <div><h4>Shop</h4><ul><li><a href="shop.html">All mirrors</a></li><li><a href="custom.html">Build your own</a></li><li><a href="custom.html#quiz">Which one are you?</a></li><li><a href="index.html#reflect">Vision boards</a></li></ul></div>
+            <div><h4>Shop</h4><ul><li><a href="shop.html">All mirrors</a></li><li><a href="custom.html">Build your own</a></li><li><a href="custom.html#quiz">Which one are you?</a></li><li><a href="affirmation.html">Affirmation mirrors</a></li></ul></div>
             <figure><img src="img/garden-detail.jpg" alt="" loading="lazy"><figcaption>every petal hand-set ✿</figcaption></figure>
           </div>
         </div>
         <a href="custom.html"${cur('custom')}>Build your own</a>
-        <a href="index.html#reflect">Vision boards</a>
+        <a href="affirmation.html"${cur('affirm')}>Affirmation mirrors</a>
         <a href="story.html"${cur('story')}>Our story</a>
       </nav>
-      <a class="logo" href="index.html" aria-label="Aayena home">${swan()}<b>AAYENA</b></a>
+      <a class="logo" href="index.html" aria-label="Aayena home">${swan()}<b>aayena</b></a>
       <div class="tools">
         <button class="icon-btn" data-open-search aria-label="Search">${ICON.search}</button>
         <a class="icon-btn hide-m" href="${igLink}" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r=".6" fill="currentColor"/></svg></a>
@@ -56,11 +58,11 @@ function chrome() {
     </div>
   </header>
   <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Menu">
-    <div class="sheet-top"><a class="logo" href="index.html">${swan()}<b>AAYENA</b></a><button class="icon-btn" data-close-sheet aria-label="Close menu">${ICON.close}</button></div>
+    <div class="sheet-top"><a class="logo" href="index.html">${swan()}<b>aayena</b></a><button class="icon-btn" data-close-sheet aria-label="Close menu">${ICON.close}</button></div>
     <nav>
       <a href="shop.html">Shop <small>all mirrors</small></a>
       <a href="custom.html">Build yours <small>live preview</small></a>
-      <a href="index.html#reflect">Vision boards <small>soon</small></a>
+      <a href="affirmation.html">Affirmations <small>coming soon</small></a>
       <a href="story.html">Our story <small>meet Anisha</small></a>
     </nav>
     <p class="eyebrow" style="margin:26px 0 0">Shop your aesthetic</p>
@@ -75,7 +77,7 @@ function chrome() {
       <div class="search-top"><button class="icon-btn" data-close-search aria-label="Close search">${ICON.close}</button></div>
       <label for="q" class="eyebrow">Search mirrors, moods, materials</label>
       <input id="q" type="search" placeholder="pearls, florals…" autocomplete="off">
-      <div class="suggest">${['pearls','florals','shells','round','minimal','gift'].map(s => `<button class="chip" data-suggest="${s}">${s}</button>`).join('')}</div>
+      <div class="suggest">${['pearls','florals','convex','round','minimal','gift'].map(s => `<button class="chip" data-suggest="${s}">${s}</button>`).join('')}</div>
       <div class="results" id="results" aria-live="polite"></div>
     </div>
   </div>
@@ -94,12 +96,12 @@ function chrome() {
   foot.innerHTML = `
   <div class="wrap">
     <div class="foot-grid">
-      <div class="foot-intro"><p>Mirrors that feel <em>like you.</em></p><a class="btn btn-paper btn-sm" href="${waLink('Hi Aayena! I have a question 👋')}" target="_blank" rel="noopener">Say hi on WhatsApp</a></div>
+      <div class="foot-intro"><p>Make your space <em>speak like you.</em></p><a class="btn btn-paper btn-sm" href="${waLink('Hi Aayena! I have a question 👋')}" target="_blank" rel="noopener">Say hi on WhatsApp</a></div>
       <div><h4>Shop</h4><ul><li><a href="shop.html">All mirrors</a></li>${D.products.map(p => `<li><a href="${pUrl(p)}">${esc(p.name)}</a></li>`).join('')}</ul></div>
-      <div><h4>Explore</h4><ul><li><a href="custom.html">Build your own</a></li><li><a href="custom.html#quiz">Vibe quiz</a></li><li><a href="index.html#reflect">Reflect 2027</a></li><li><a href="story.html">Our story</a></li></ul></div>
+      <div><h4>Explore</h4><ul><li><a href="custom.html">Build your own</a></li><li><a href="custom.html#quiz">Vibe quiz</a></li><li><a href="affirmation.html">Affirmation mirrors</a></li><li><a href="story.html">Our story</a></li></ul></div>
       <div><h4>Order &amp; help</h4><ul><li><a href="${waLink('Hi Aayena! 👋')}" target="_blank" rel="noopener">WhatsApp ${esc(D.phone)}</a></li><li><a href="${igLink}" target="_blank" rel="noopener">Instagram @${esc(D.instagram)}</a></li><li><a href="story.html#how">How ordering works</a></li><li><a href="story.html#faq">FAQs</a></li></ul></div>
     </div>
-    <div class="wordmark" aria-hidden="true">AAYENA</div>
+    <div class="wordmark" aria-hidden="true">aayena</div>
     <div class="foot-base"><span>© ${new Date().getFullYear()} Aayena · Handmade mirrors, made to order.</span><span>Every piece hand-set, one at a time.</span></div>
   </div>`;
   document.body.append(foot);
@@ -139,7 +141,7 @@ function search() {
   const box = $('#search'), q = $('#q'), res = $('#results');
   const render = () => {
     const list = searchProducts(q.value);
-    res.innerHTML = list.length ? list.map(p => `<a class="result" href="${pUrl(p)}"><img src="${p.images[0]}" alt="" loading="lazy"><b>${esc(p.name)}</b><span>${esc(p.mat)} · from ${fmt(p.price)}</span></a>`).join('')
+    res.innerHTML = list.length ? list.map(p => `<a class="result" href="${pUrl(p)}">${p.images[0] ? `<img src="${p.images[0]}" alt="" loading="lazy">` : phImg()}<b>${esc(p.name)}</b><span>${esc(p.mat)} · ${priceText(p)}</span></a>`).join('')
       : `<p class="noresult">Nothing yet for “${esc(q.value)}”. We make custom pieces though — <a href="custom.html">build your own</a>.</p>`;
   };
   const open = v => { box.classList.toggle('open', v); document.body.style.overflow = v ? 'hidden' : ''; if (v) { render(); setTimeout(() => q.focus(), 50); } };
@@ -162,7 +164,10 @@ let details = {};
 try { details = JSON.parse(localStorage.getItem('aayena-details') || '{}') || {}; } catch (e) {}
 const save = () => { try { localStorage.setItem('aayena-bag', JSON.stringify(bag)); } catch (e) {} };
 const count = () => bag.reduce((s, b) => s + b.qty, 0);
-const total = () => bag.reduce((s, b) => s + b.price * b.qty, 0);
+const total = () => bag.reduce((s, b) => s + (b.price || 0) * b.qty, 0);
+const unpriced = () => bag.some(b => b.price == null);
+const totalText = () => (total() ? fmt(total()) : '') + (unpriced() ? (total() ? ' + ' : '') + 'quote' : '');
+const lineText = b => b.price == null ? 'Price on WhatsApp' : fmt(b.price * b.qty);
 
 let tt;
 function toast(msg, img, action = true) {
@@ -185,12 +190,12 @@ function addProduct(id, qty = 1, opts = {}) {
 }
 const orderRef = () => 'AYN-' + Date.now().toString(36).toUpperCase().slice(-6);
 function orderText(ref) {
-  const lines = bag.map(b => `• ${b.qty} × ${b.name} — from ${fmt(b.price * b.qty)}${b.note ? `\n   ${b.note}` : ''}`);
+  const lines = bag.map(b => `• ${b.qty} × ${b.name} — ${b.price == null ? 'price please' : 'from ' + fmt(b.price * b.qty)}${b.note ? `\n   ${b.note}` : ''}`);
   return [
     `Hi Aayena! I'd like to place an order ✨`,
     `Order ref: ${ref}`, '',
     ...lines, '',
-    `Estimated total: from ${fmt(total())}`, '',
+    `Estimated total: from ${totalText()}`, '',
     `Name: ${details.name || ''}`,
     details.city ? `City / PIN: ${details.city}` : null,
     details.gift ? `This is a gift 🎁` : null,
@@ -220,7 +225,7 @@ function renderBag() {
   foot.hidden = false;
   if (stage === 'details') {
     body.innerHTML = `<form class="form" id="detailsForm" novalidate>
-      <div class="summary">${bag.map(b => `<div><span>${b.qty} × ${esc(b.name)}</span><span>${fmt(b.price * b.qty)}</span></div>`).join('')}<div style="border-top:1px solid rgba(30,27,38,.15);padding-top:6px;font-weight:600"><span>Estimated total</span><span>from ${fmt(total())}</span></div></div>
+      <div class="summary">${bag.map(b => `<div><span>${b.qty} × ${esc(b.name)}</span><span>${lineText(b)}</span></div>`).join('')}<div style="border-top:1px solid rgba(30,27,38,.15);padding-top:6px;font-weight:600"><span>Estimated total</span><span>from ${totalText()}</span></div></div>
       <div class="field"><label for="dName">Your name *</label><input id="dName" name="name" required autocomplete="name" value="${esc(details.name)}"></div>
       <div class="field"><label for="dCity">City &amp; PIN code</label><input id="dCity" name="city" autocomplete="postal-code" placeholder="e.g. Jaipur 302001" value="${esc(details.city)}"></div>
       <div class="field"><label for="dNotes">Anything we should know?</label><textarea id="dNotes" name="notes" placeholder="Wall size, colours, a date you need it by…">${esc(details.notes)}</textarea></div>
@@ -232,17 +237,17 @@ function renderBag() {
   }
   body.innerHTML = bag.map((b, i) => `
     <div class="line">
-      ${b.img ? `<img src="${b.img}" alt="">` : `<div class="swatch">custom<br>mirror</div>`}
+      ${b.img ? `<img src="${b.img}" alt="">` : `<div class="swatch">${esc(b.name.replace(/ mirror$/, ''))}</div>`}
       <div style="min-width:0">
         <h3>${esc(b.name)}</h3>${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}
         <div class="row">
           <div class="qty"><button data-q="${i}" data-d="-1" aria-label="Decrease quantity">−</button><span>${b.qty}</span><button data-q="${i}" data-d="1" aria-label="Increase quantity">+</button></div>
-          <span class="p">${fmt(b.price * b.qty)}</span>
+          <span class="p">${lineText(b)}</span>
         </div>
         <button class="rm" data-rm="${i}">Remove</button>
       </div>
     </div>`).join('');
-  foot.innerHTML = `<div class="totals"><span class="eyebrow">Estimated total</span><b>${fmt(total())}</b></div>
+  foot.innerHTML = `<div class="totals"><span class="eyebrow">Estimated total</span><b>${totalText()}</b></div>
     <p class="fine">Prices are starting prices. Every mirror is made to order — we confirm the final price, delivery date and payment on WhatsApp.</p>
     <button class="btn btn-block" data-checkout>Checkout <span class="arr">→</span></button>`;
 }
@@ -328,20 +333,46 @@ function feelForm(el, preset) {
   });
 }
 
+/* ---------- affirmation mirror preview ---------- */
+function affirmBuilder(el) {
+  if (!el) return;
+  el.innerHTML = `<div class="aff">
+    <div class="aff-stage"><div class="aff-mirror"><span class="aff-sheen"></span><b id="affText">${esc(D.affirmations[0])}</b></div><small>preview · final sticker is hand-cut</small></div>
+    <div class="aff-ctrl">
+      <label class="eyebrow" for="affIn">Write your line</label>
+      <input id="affIn" maxlength="24" value="${esc(D.affirmations[0])}" autocomplete="off">
+      <div class="aff-chips">${D.affirmations.map(a => `<button type="button" class="chip" data-aff="${esc(a)}">${esc(a)}</button>`).join('')}</div>
+      <div class="aff-styles" role="radiogroup" aria-label="Sticker style">${[['serif', 'Elegant'], ['bold', 'Bold'], ['soft', 'Soft']].map(([k, l], i) => `<label><input type="radio" name="affStyle" value="${k}" ${i ? '' : 'checked'}><span>${l}</span></label>`).join('')}</div>
+      <a class="btn btn-block" id="affCta" href="#" target="_blank" rel="noopener">Reserve mine on WhatsApp <span class="arr">→</span></a>
+      <p class="fine">Launching soon. Reserving costs nothing; we’ll message you the day it drops with the price.</p>
+    </div></div>`;
+  const inp = el.querySelector('#affIn'), out = el.querySelector('#affText'), cta = el.querySelector('#affCta'), m = el.querySelector('.aff-mirror');
+  const sync = () => {
+    const v = inp.value.trim() || 'your line here';
+    out.textContent = v;
+    out.style.fontSize = `clamp(18px, ${Math.max(2.2, 6 - v.length * .17)}vw, ${Math.max(26, 64 - v.length * 1.6)}px)`;
+    m.dataset.style = el.querySelector('input[name="affStyle"]:checked').value;
+    cta.href = waLink(`Hi Aayena! I’d love to reserve an affirmation mirror ✨\nMy line: “${v}”\nStyle: ${m.dataset.style}\n\nPlease message me when it launches!`);
+  };
+  inp.addEventListener('input', sync);
+  el.addEventListener('change', sync);
+  el.addEventListener('click', e => { const c = e.target.closest('[data-aff]'); if (c) { inp.value = c.dataset.aff; sync(); } });
+  sync();
+}
+
 /* ---------- product card ---------- */
 function card(p, i, opts = {}) {
   const alt = p.images[1];
   return `<article class="card rv" style="--d:${(i % 4) * 0.08}s">
     <div class="card-top"><a class="card-media" href="${pUrl(p)}" aria-label="${esc(p.name)} mirror">
-      <img class="main" src="${p.images[0]}" alt="${esc(p.alt)}" loading="lazy" width="825" height="1100">
+      ${p.images[0] ? `<img class="main" src="${p.images[0]}" alt="${esc(p.alt)}" loading="lazy" width="825" height="1100">` : phImg()}
       ${alt ? `<img class="alt" src="${alt}" alt="" loading="lazy" width="825" height="1100">` : ''}
       ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}
     </a>
     <button class="quick" data-add="${p.id}" aria-label="Add ${esc(p.name)} to bag">${ICON.plus}<span>Add to bag</span></button></div>
     <div class="card-info">
-      <span class="n">${String(D.products.indexOf(p) + 1).padStart(2, '0')} / ${String(D.products.length).padStart(2, '0')}</span>
       <h3><a href="${pUrl(p)}">${esc(p.name)} <em>mirror</em></a></h3>
-      <span class="price"><small>from</small>${fmt(p.price)}</span>
+      <span class="price">${p.price == null ? '<small>price on WhatsApp</small>' : `<small>from</small>${fmt(p.price)}`}</span>
       <p>${esc(p.line)}</p>
       ${opts.tags ? `<div class="card-tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
     </div>
@@ -385,7 +416,7 @@ function observeNew(root) {
 }
 
 chrome(); announce(); header(); search(); bagEvents();
-window.Aayena = {reviewWall, feelForm, D, $, $$, fmt, esc, byId, card, addItem, addProduct, waLink, igLink, pUrl, ICON, swan, reduce, observeNew, searchProducts, toast};
+window.Aayena = {affirmBuilder, priceText, phImg, reviewWall, feelForm, D, $, $$, fmt, esc, byId, card, addItem, addProduct, waLink, igLink, pUrl, ICON, swan, reduce, observeNew, searchProducts, toast};
 let ran = false;
 const start = () => { if (!ran) { ran = true; motion(); } };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start);

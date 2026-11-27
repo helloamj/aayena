@@ -1,5 +1,6 @@
 (() => {
-const {D, $, $$, fmt, esc, byId, card, addProduct, waLink, observeNew, reduce} = window.Aayena;
+const {D, $, $$, fmt, esc, byId, card, addProduct, waLink, observeNew, reduce, phImg} = window.Aayena;
+const money = n => p.price == null ? 'on WhatsApp' : fmt(n);
 const id = new URLSearchParams(location.search).get('id');
 const p = byId[id] || D.products[0];
 const mood = D.moods.find(m => m.id === p.mood);
@@ -8,6 +9,7 @@ document.querySelector('meta[name="description"]').content = `${p.name} mirror b
 
 const media = p.images.map((src, i) => ({type: 'img', src, alt: i ? `${p.name} mirror, close-up of the frame` : p.alt}));
 if (p.video) media.splice(1, 0, {type: 'video', ...p.video});
+if (!media.length) media.push({type: 'ph'});
 const CW = D.colorways;
 
 function sizeBlock() {
@@ -26,9 +28,9 @@ function sizeBlock() {
 
 $('#pdp').innerHTML = `
   <div class="gallery">
-    <div class="thumbs" role="tablist" aria-label="Product images">${media.map((m, i) => `<button role="tab" data-i="${i}" aria-current="${i === 0}" aria-label="View image ${i + 1}"><img src="${m.type === 'video' ? m.poster : m.src}" alt="">${m.type === 'video' ? '<span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' : ''}</button>`).join('')}</div>
+    <div class="thumbs" role="tablist" aria-label="Product images">${media.map((m, i) => `<button role="tab" data-i="${i}" aria-current="${i === 0}" aria-label="View image ${i + 1}">${m.type === 'ph' ? '' : `<img src="${m.type === 'video' ? m.poster : m.src}" alt="">`}${m.type === 'video' ? '<span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' : ''}</button>`).join('')}</div>
     <div>
-      <div class="stage" id="stage">${media.map((m, i) => `<div class="slide" data-i="${i}" ${i ? 'hidden' : ''}>${m.type === 'video'
+      <div class="stage" id="stage">${media.map((m, i) => `<div class="slide" data-i="${i}" ${i ? 'hidden' : ''}>${m.type === 'ph' ? phImg('photos coming soon') : m.type === 'video'
         ? `<video src="${m.src}" poster="${m.poster}" muted loop playsinline controls preload="none" aria-label="${esc(p.name)} reel"></video>`
         : `<img src="${m.src}" alt="${esc(m.alt)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="825" height="1100">`}</div>`).join('')}
         ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}<span class="stage-hint">Click to zoom</span></div>
@@ -39,7 +41,7 @@ $('#pdp').innerHTML = `
     <p class="crumbs"><a href="index.html">Home</a> / <a href="shop.html">Shop</a> / ${mood ? `<a href="shop.html?mood=${mood.id}">${esc(mood.name)}</a> / ` : ''}${esc(p.name)}</p>
     <div class="card-tags" style="margin:0">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
     <h1 class="display words">${esc(p.name)} <em>${esc(p.line)}</em></h1>
-    <div class="price-row"><b>${fmt(p.price)}</b><span>starting price · final price confirmed on WhatsApp</span></div>
+    <div class="price-row">${p.price == null ? '<b>Ask us</b><span>price shared on WhatsApp</span>' : `<b>${fmt(p.price)}</b><span>starting price · final price confirmed on WhatsApp</span>`}</div>
     <div class="stock"><i></i>Made to order · hand-built for you, one piece at a time</div>
     <p class="desc">${esc(p.desc)}</p>
     <div class="opts">
@@ -49,7 +51,7 @@ $('#pdp').innerHTML = `
     </div>
     <div class="buy-row">
       <div class="qty"><button type="button" data-qd="-1" aria-label="Decrease quantity">−</button><span id="qty">1</span><button type="button" data-qd="1" aria-label="Increase quantity">+</button></div>
-      <button class="btn" id="addBtn">Add to bag · <span id="addPrice">${fmt(p.price)}</span></button>
+      <button class="btn" id="addBtn">Add to bag<span id="addPrice">${p.price == null ? '' : ' · ' + fmt(p.price)}</span></button>
     </div>
     <a class="btn btn-wa btn-block" id="buyNow" href="#" target="_blank" rel="noopener">Buy now on WhatsApp <span class="arr">→</span></a>
     <a class="ulink" style="justify-self:start" href="custom.html?from=${p.id}#build">Change the shape or trim in the builder</a>
@@ -102,9 +104,9 @@ let qty = 1;
 const cw = () => document.querySelector('input[name="cw"]:checked').value;
 function sync() {
   $('#qty').textContent = qty;
-  $('#addPrice').textContent = fmt(p.price * qty);
+  $('#addPrice').textContent = p.price == null ? '' : ' · ' + fmt(p.price * qty);
   $('#cwName').textContent = CW[cw()].label;
-  $('#buyNow').href = waLink(`Hi Aayena! I'd like to order:\n• ${qty} × ${p.name} mirror (from ${fmt(p.price * qty)})\n   ${CW[cw()].label} colourway${$('#pers').value.trim() ? `\n   Personalise: “${$('#pers').value.trim()}”` : ''}\n\nCould you confirm the final price, delivery date and payment details?`);
+  $('#buyNow').href = waLink(`Hi Aayena! I'd like to order:\n• ${qty} × ${p.name} mirror (${p.price == null ? 'price please' : 'from ' + fmt(p.price * qty)})\n   ${CW[cw()].label} colourway${$('#pers').value.trim() ? `\n   Personalise: “${$('#pers').value.trim()}”` : ''}\n\nCould you confirm the final price, delivery date and payment details?`);
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-qd]'); if (b) { qty = Math.max(1, Math.min(20, qty + +b.dataset.qd)); sync(); } });
 $$('input[name="cw"]').forEach(r => r.addEventListener('change', sync));
@@ -115,7 +117,7 @@ sync();
 
 /* sticky mobile bar */
 const sb = $('#stickyBuy');
-sb.innerHTML = `<img src="${p.images[0]}" alt=""><div><b>${esc(p.name)}</b><span>from ${fmt(p.price)}</span></div><button class="btn btn-sm" id="sbAdd">Add to bag</button>`;
+sb.innerHTML = `${p.images[0] ? `<img src="${p.images[0]}" alt="">` : '<span></span>'}<div><b>${esc(p.name)}</b><span>${p.price == null ? 'price on WhatsApp' : 'from ' + fmt(p.price)}</span></div><button class="btn btn-sm" id="sbAdd">Add to bag</button>`;
 $('#sbAdd').addEventListener('click', add);
 if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => sb.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < 0)).observe($('#addBtn'));
 

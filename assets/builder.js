@@ -2,7 +2,7 @@
 const {D, $, fmt, esc, byId, addItem, waLink, reduce} = window.Aayena;
 /* ---------- builder ---------- */
 const SHAPES = [['round','Round'],['rect','Rectangle']];
-const TRIMS = [['florals','Crochet florals',3499],['cars','Toy cars',3499],['shells','Shells & pearls',2499],['pearls','Pearl beads',1999]];
+const TRIMS = [['florals','Crochet florals',3499],['pearls','Pearl beads',1999]];
 const COLORS = D.colorways;
 const radio = (name, id, label, extra='') => `<div class="opt"><input type="radio" name="${name}" id="${name}-${id}" value="${id}"><label for="${name}-${id}">${extra}${label}</label></div>`;
 $('#opt-shape').innerHTML = SHAPES.map(([id,l]) => radio('shape', id, l)).join('');
@@ -204,9 +204,9 @@ if (document.fonts && document.fonts.load) document.fonts.load('italic 40px "DM 
 
 /* ---------- quiz ---------- */
 const QUIZ = [
-  {q:'Pick your perfect Sunday.', a:[['Hunting for rare toy cars','fast'],['Brunch on a garden patio','garden'],['Beach, obviously','mermaid'],['Getting ready for a wedding','pearl']]},
-  {q:'Your room, in one word?', a:[['Glossy','pearl'],['Loud','fast'],['Cozy','garden'],['Salty','mermaid']]},
-  {q:'Caption for your mirror selfie?', a:[['main character energy','pearl'],['salt in my hair','mermaid'],['zoom zoom','fast'],['touch grass','garden']]},
+  {q:'Pick your perfect Sunday.', a:[['Brunch on a garden patio','garden'],['Getting ready for a wedding','pearl'],['Rearranging my whole room','convex']]},
+  {q:'Your room, in one word?', a:[['Cozy','garden'],['Glossy','pearl'],['Bold','convex']]},
+  {q:'Caption for your mirror selfie?', a:[['touch grass','garden'],['soft launch','pearl'],['the whole room in one shot','convex']]},
 ];
 let qi = 0, picks = [];
 const qcard = $('#qcard');
@@ -221,9 +221,9 @@ function renderQuiz() {
     const tally = {}; picks.forEach(p => tally[p] = (tally[p] || 0) + 1);
     let best = picks[picks.length - 1]; Object.entries(tally).forEach(([k, v]) => { if (v > tally[best]) best = k; });
     const p = byId[best];
-    qcard.innerHTML = `${dots()}<div class="qres" style="margin-top:30px"><img src="${p.images[0]}" alt="${esc(p.alt)}">
+    qcard.innerHTML = `${dots()}<div class="qres" style="margin-top:30px">${p.images[0] ? `<img src="${p.images[0]}" alt="${esc(p.alt)}">` : `<div style="position:relative;aspect-ratio:3/4;width:100%;max-width:220px">${window.Aayena.phImg()}</div>`}
       <div><p class="eyebrow" style="color:var(--butter);margin-bottom:10px">Your match</p><h3>You’re a <span class="it">${esc(p.name)}.</span></h3><p>${esc(p.desc)}</p>
-      <div class="cta-row"><button class="btn btn-paper btn-sm" data-add="${p.id}">Add to bag · ${fmt(p.price)}</button><a class="btn btn-sm" style="--bg:transparent;border-color:rgba(247,241,230,.5)" href="product.html?id=${p.id}">See it</a></div>
+      <div class="cta-row"><button class="btn btn-paper btn-sm" data-add="${p.id}">Add to bag${p.price == null ? '' : ' · ' + fmt(p.price)}</button><a class="btn btn-sm" style="--bg:transparent;border-color:rgba(247,241,230,.5)" href="product.html?id=${p.id}">See it</a></div>
       <div class="cta-row" style="gap:22px"><button class="ulink" data-preset="${p.id}" style="color:var(--butter)">Customise it</button><button class="ulink" id="retake">Retake</button></div></div></div>`;
   }
 }
@@ -236,5 +236,5 @@ document.addEventListener('click', e => {
   const p = e.target.closest('[data-preset]');
   if (p) { preset(p.dataset.preset); document.getElementById('build').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); }
 });
-const start = new URLSearchParams(location.search).get('from'); if (start) preset(start);
+const start = new URLSearchParams(location.search).get('from'); if (start && TRIMS.some(t => t[0] === byId[start]?.trim)) preset(start);
 })();
