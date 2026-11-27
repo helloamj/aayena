@@ -10,7 +10,9 @@
 | Urbanic | Campaign-style hero, huge condensed type, image-first pacing, very little UI chrome | Fast-fashion density |
 | Also considered: Ban.do, Areaware, Urban Outfitters Home, Nicobar, The Souled Store, Doodlage, Ikai Asai, Paper Planes zines | Zine/editorial grids, issue numbering, handwritten annotations, tape-and-pin moodboard collage, single-product "drop" pages | Mascot-everywhere and sticker overload that read childish |
 
-## Direction: "The Reflection Issue"
+## Direction: "The Reflection Issue" (clean pass)
+
+Tagline: **Make your space speak like you.** Following Forbidden Reflections, each section is one headline, one line and one button; product and category grids are uniform; colours are only the brand palette (cream, ink, maroon, soft butter).
 
 The site reads like a printed zine about self-expression — cream paper, maroon ink,
 grass-green and sky-blue photography, one hot-pink accent.
