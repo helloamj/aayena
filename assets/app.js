@@ -35,6 +35,7 @@ function chrome() {
   <div class="announce" role="region" aria-label="Announcements">${D.announcements.map((a, i) => `<span class="${i ? '' : 'on'}">${esc(a)}</span>`).join('')}</div>
   <header class="site-head" id="head">
     <div class="wrap head-in">
+      <a class="logo" href="index.html" aria-label="Aayena home">${swan()}<b>aayena</b></a>
       <nav class="nav" aria-label="Main">
         <div class="has-mega">
           <a class="navlink" href="shop.html"${cur('shop')}>Shop</a>
@@ -47,7 +48,6 @@ function chrome() {
         <a href="affirmation.html"${cur('affirm')}>Affirmation mirrors</a>
         <a href="story.html"${cur('story')}>Our story</a>
       </nav>
-      <a class="logo" href="index.html" aria-label="Aayena home">${swan()}<b>aayena</b></a>
       <div class="tools">
         <button class="icon-btn" data-open-search aria-label="Search">${ICON.search}</button>
         <a class="icon-btn hide-m" href="${igLink}" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r=".6" fill="currentColor"/></svg></a>

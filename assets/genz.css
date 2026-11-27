@@ -281,3 +281,8 @@ body[data-page="home"] .site-head:not(.solid) .count{background:var(--paper);col
 .card-info{grid-template-columns:minmax(0,1fr) auto}
 @media (max-width:1080px){.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.shop-grid .card-info{grid-template-columns:minmax(0,1fr)}.shop-grid .card-info .price{justify-self:start;font-size:13px}}
+/* logo on the left, menu next to it, icons on the right */
+.head-in{grid-template-columns:auto 1fr auto}
+.logo{justify-self:start}
+.nav{margin-left:clamp(16px,2.5vw,40px)}
+.tools{grid-column:3;justify-self:end}
