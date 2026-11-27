@@ -288,22 +288,15 @@ body[data-page="home"] .site-head:not(.solid) .count{background:var(--paper);col
 .tools{grid-column:3;justify-self:end}
 
 /* ==========================================================================
-   Framed layout (like Forbidden Reflections): the whole site sits on the
-   brand oxblood; each section is an inset rounded card.
+   Cover only, framed like Forbidden Reflections: scrolling cream strip,
+   menu on the brand oxblood, and the hero as an inset card. The rest of
+   the page keeps the full-width sections.
    ========================================================================== */
-:root{--frame:clamp(10px,1.6vw,26px)}
-body{background:var(--maroon)}
-main{padding:0 var(--frame)}
-main>*{background:var(--paper);border-radius:var(--r-lg);margin-bottom:var(--frame);overflow:hidden}
-main>.band{overflow-x:clip;overflow-y:visible;border-radius:var(--r-lg);border:0}
-main>.collection,main>.affirm-sec,main>.finale{background:transparent;border-radius:0;margin-bottom:0}
-main>.board-sec{background:var(--blush)}
-main>.reviews{background:var(--blush-3)}
-main>.reflect{background:var(--maroon-2)}
-main>.toolbar{position:sticky;overflow:visible}
+:root{--frame:clamp(10px,1.6vw,26px);--head-h:76px}
 
 /* scrolling announcement: cream strip, oxblood text */
 .announce{background:var(--paper);color:var(--maroon);height:38px;border-bottom:0;font:600 14px/38px var(--f-body)}
+.announce span{position:static!important;opacity:1!important;transform:none!important;padding:0;overflow:visible}
 .ann-track{display:inline-flex;gap:18px;white-space:nowrap;animation:tick 70s linear infinite}
 .ann-track i{font-style:normal;opacity:.6}
 
@@ -312,33 +305,21 @@ main>.toolbar{position:sticky;overflow:visible}
 .site-head .icon-btn:hover{background:rgba(251,246,240,.12)}
 .site-head .count{background:var(--paper);color:var(--maroon)}
 .site-head .nav a,.site-head .navlink{font-weight:600;font-size:16px}
-body[data-page="home"] .site-head:not(.solid){color:var(--paper)}
 .mega{color:var(--ink)}
-:root{--head-h:76px}
 
-/* hero is an inset card with the headline centred */
+/* hero: an inset card on oxblood, headline centred */
+.hero-frame{background:var(--maroon);padding:0 var(--frame) var(--frame)}
 .fw-hero{margin-top:0;min-height:min(78vh,820px);align-items:center;border-radius:var(--r-lg)}
 .fw-hero::after{background:radial-gradient(ellipse at center,rgba(46,13,11,.45) 0,rgba(46,13,11,.15) 60%,rgba(46,13,11,.35) 100%)}
 .fw-hero-copy{justify-items:center;text-align:center;padding:70px var(--gutter)}
 .fw-hero h1{max-width:12ch;margin:0 auto}
 .fw-hero .cta-row{justify-content:center}
 
-/* the sticker sign now hangs into the brand-colour gap */
-.band{border-block:0}
-.sign{bottom:-50px}
-.collection{padding-top:clamp(100px,11vw,160px)}
-
-/* footer as the last card */
-.site-foot{margin:0 var(--frame) var(--frame);border-radius:var(--r-lg)}
-.page-head{border-bottom:0}
-.toolbar{border-bottom:0;border-radius:var(--r-lg)}
-
 @media (max-width:900px){
   :root{--head-h:64px}
   .fw-hero{min-height:72vh}
   .fw-hero-copy{padding:56px 18px}
+  .fw-hero::after{background:rgba(46,13,11,.48)}
 }
-@media (max-width:560px){ main>*{border-radius:22px} .site-foot{border-radius:22px} }
+@media (max-width:560px){ .fw-hero{border-radius:22px} }
 @media (prefers-reduced-motion:reduce){.ann-track{animation:none}}
-.announce span{position:static!important;opacity:1!important;transform:none!important;padding:0;overflow:visible}
-@media (max-width:900px){.fw-hero::after{background:rgba(46,13,11,.48)}}
