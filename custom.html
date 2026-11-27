@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Build your own mirror · Aayena</title>
+<meta name="description" content="Design your own Aayena mirror: pick a shape, a trim, a colourway and a message, see it live, then send it to us on WhatsApp.">
+<meta name="theme-color" content="#F7F1E6">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<meta property="og:image" content="https://helloamj.github.io/aayena/img/og.jpg">
+<link rel="preload" href="assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="custom">
+<main id="main">
+  <header class="page-head">
+    <div class="wrap">
+      <p class="crumbs"><a href="index.html">Home</a> / Build your own</p>
+      <div class="row">
+        <h1 class="display h-xl words">Make it <span class="it maroon">yours.</span></h1>
+        <p class="lede rv">Play with a shape, a trim and a colourway. Add a name or a date for a gift. Send the design to us and we hand-build it.</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="wrap builder" id="build">
+    <div class="canvas-wrap rv"><span class="tag">Live preview</span><canvas id="mirror" aria-label="Live preview of your custom mirror" role="img"></canvas></div>
+    <form class="cfg rv" id="cfg" style="--d:.1s">
+      <fieldset><legend>01 Shape</legend><div class="opt-row" id="opt-shape"></div></fieldset>
+      <fieldset><legend>02 Trim <small>what goes on the edge</small></legend><div class="opt-row" id="opt-trim"></div></fieldset>
+      <fieldset><legend>03 Colourway</legend><div class="opt-row" id="opt-color"></div></fieldset>
+      <fieldset><legend>04 Message <small>optional</small></legend>
+        <div class="field"><label for="msg" class="sr-only">Name, date or message</label><input id="msg" name="msg" maxlength="28" placeholder="Name, date or a tiny message"></div>
+      </fieldset>
+      <div class="cfg-total"><span class="eyebrow">Starts at</span><b id="cfgPrice">₹3,499</b></div>
+      <div class="cta-row">
+        <button type="button" class="btn" id="cfgAdd">Add to bag</button>
+        <a class="btn btn-wa" id="cfgWa" href="#" target="_blank" rel="noopener">Send on WhatsApp <span class="arr">→</span></a>
+      </div>
+      <p class="fine">Want something not listed here? Send us your Pinterest board on WhatsApp — size, shape and trinkets are all up for change.</p>
+    </form>
+  </section>
+
+  <section class="sec quiz" id="quiz">
+    <div class="wrap">
+      <p class="eyebrow" style="text-align:center;color:var(--butter);margin-bottom:12px">Mirror, mirror</p>
+      <h2 class="display h-md words" style="text-align:center;margin-bottom:36px">Which Aayena <span class="it">are you?</span></h2>
+      <div class="qcard" id="qcard" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/builder.js"></script>
+</body>
+</html>

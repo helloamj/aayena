@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shop all mirrors · Aayena</title>
+<meta name="description" content="Shop Aayena's handmade statement mirrors by aesthetic: soft girl florals, main-character toy cars, mermaidcore shells and clean-girl pearls.">
+<meta name="theme-color" content="#F7F1E6">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<meta property="og:image" content="https://helloamj.github.io/aayena/img/og.jpg">
+<link rel="preload" href="assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="shop">
+<main id="main">
+  <header class="page-head">
+    <div class="wrap">
+      <p class="crumbs"><a href="index.html">Home</a> / Shop</p>
+      <div class="row">
+        <h1 class="display h-xl words" id="shopTitle">All <span class="it maroon">mirrors.</span></h1>
+        <p class="lede rv" id="shopLede">Every design is a starting point. Pick the one closest to your vibe, then tell us what to change.</p>
+      </div>
+    </div>
+  </header>
+  <div class="toolbar">
+    <div class="wrap">
+      <div class="filters" id="filters" role="group" aria-label="Filter by aesthetic"></div>
+      <label class="sort"><span>Sort</span>
+        <select id="sort" aria-label="Sort mirrors">
+          <option value="featured">Featured</option>
+          <option value="low">Price: low to high</option>
+          <option value="high">Price: high to low</option>
+        </select>
+      </label>
+    </div>
+  </div>
+  <section class="wrap">
+    <div class="shop-meta"><span id="count"></span><button class="ulink" id="clearQ" hidden>Clear search</button></div>
+    <div class="shop-grid" id="grid"></div>
+  </section>
+  <section class="sec" style="padding-top:clamp(40px,6vw,80px)">
+    <div class="wrap">
+      <p class="sec-num">How ordering works</p>
+      <div class="howto">
+        <div><b>01</b><h3>Pick a base</h3><p>Choose a design, or send us your Pinterest board.</p></div>
+        <div><b>02</b><h3>Make it yours</h3><p>Swap colours, trinkets, size and shape. Add a name or a date.</p></div>
+        <div><b>03</b><h3>Confirm on WhatsApp</h3><p>We send the final price and timeline before anything is made.</p></div>
+        <div><b>04</b><h3>Hang it up</h3><p>It arrives padded and pre-wired for mounting.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(() => {
+const {D, $, esc, card, searchProducts, observeNew} = window.Aayena;
+const params = new URLSearchParams(location.search);
+let mood = params.get('mood') || 'all', q = params.get('q') || '', sort = params.get('sort') || 'featured';
+const moodsById = Object.fromEntries(D.moods.map(m => [m.id, m]));
+if (mood !== 'all' && !moodsById[mood]) mood = 'all';
+
+$('#filters').innerHTML = [`<button class="chip" data-mood="all">All</button>`, ...D.moods.map(m => `<button class="chip" data-mood="${m.id}">${esc(m.name)}</button>`)].join('');
+$('#sort').value = sort;
+
+function render() {
+  let list = searchProducts(q);
+  if (mood !== 'all') list = list.filter(p => p.mood === mood);
+  if (sort === 'low') list = [...list].sort((a, b) => a.price - b.price);
+  if (sort === 'high') list = [...list].sort((a, b) => b.price - a.price);
+  document.querySelectorAll('[data-mood]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mood === mood));
+  const m = moodsById[mood];
+  $('#shopTitle').innerHTML = q ? `“${esc(q)}”` : m ? `${esc(m.name.split(' ').slice(0, -1).join(' '))} <span class="it maroon">${esc(m.name.split(' ').pop())}.</span>` : `All <span class="it maroon">mirrors.</span>`;
+  $('#shopLede').textContent = q ? 'Search results across every design.' : m ? `${m.note[0].toUpperCase() + m.note.slice(1)}. Made to order, changed until it feels like you.` : 'Every design is a starting point. Pick the one closest to your vibe, then tell us what to change.';
+  $('#count').textContent = `${list.length} ${list.length === 1 ? 'design' : 'designs'}${q ? ` matching “${q}”` : ''}`;
+  $('#clearQ').hidden = !q;
+  const extra = `<a class="tile-text build rv" href="custom.html"><span class="ring"></span><span class="eyebrow">Custom</span><div><h3>Build <em>your</em> own</h3><p style="margin-top:10px">Shape, trim, colourway and a message. See it live, then send it to us.</p></div><span class="ulink">Start building</span></a>
+    <a class="tile-text soon rv" href="index.html#reflect"><span class="ring"></span><span class="eyebrow" style="color:var(--butter)">Coming soon</span><div><h3>Reflect <em>2027</em></h3><p style="margin-top:10px">The vision board with a mirror at its centre. Dropping this New Year.</p></div><span class="ulink">Get early access</span></a>`;
+  $('#grid').innerHTML = (list.length ? list.map((p, i) => card(p, i, {tags: true})).join('') : `<div class="empty-shop"><p>Nothing matches that yet.</p><p class="fine">But we make custom pieces — <a href="custom.html">build your own</a>.</p></div>`) + extra;
+  observeNew($('#grid'));
+  const u = new URLSearchParams(); if (mood !== 'all') u.set('mood', mood); if (q) u.set('q', q); if (sort !== 'featured') u.set('sort', sort);
+  history.replaceState(null, '', location.pathname + (u.toString() ? '?' + u : ''));
+}
+$('#filters').addEventListener('click', e => { const b = e.target.closest('[data-mood]'); if (b) { mood = b.dataset.mood; render(); } });
+$('#sort').addEventListener('change', e => { sort = e.target.value; render(); });
+$('#clearQ').addEventListener('click', () => { q = ''; render(); });
+render();
+})();
+</script>
+</body>
+</html>
