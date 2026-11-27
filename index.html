@@ -16,29 +16,48 @@
 <meta property="og:url" content="https://helloamj.github.io/aayena/">
 <meta property="og:image" content="https://helloamj.github.io/aayena/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/genz.css">
 </head>
 <body data-page="home">
 <main id="main">
 
-<!-- HERO -->
-<section class="hero2" data-in>
-  <div class="wrap hero2-copy">
-    <a class="kicker rv" href="affirmation.html"><span class="dot"></span>affirmation mirrors are coming soon <span aria-hidden="true">→</span></a>
-    <h1 class="display words">make your space <span class="it maroon">speak like you.</span></h1>
-    <p class="tagline rv" style="--d:.35s" aria-live="polite"><span id="tagline">your reflection, your rules.</span></p>
-    <div class="cta-row rv" style="--d:.45s">
-      <a class="btn" href="shop.html">shop the mirrors <span class="arr">→</span></a>
-      <a class="btn btn-ghost" href="affirmation.html">write your affirmation</a>
+<!-- HERO (full-bleed, nav floats on top) -->
+<section class="fw-hero" data-in>
+  <div class="fw-hero-bg" aria-hidden="true">
+    <img src="img/garden.jpg" alt="" fetchpriority="high">
+    <img src="img/pearl.jpg" alt="">
+    <img src="img/garden-detail.jpg" alt="">
+  </div>
+  <div class="wrap fw-hero-copy">
+    <a class="kicker" href="affirmation.html"><span class="dot"></span>affirmation mirrors are coming soon <span aria-hidden="true">→</span></a>
+    <h1 class="display words">make your space <span class="it">speak like you.</span></h1>
+    <p class="tagline" aria-live="polite"><span id="tagline">your reflection, your rules.</span></p>
+    <div class="cta-row">
+      <a class="btn btn-paper" href="shop.html">shop the mirrors <span class="arr">→</span></a>
+      <a class="btn btn-line" href="affirmation.html">write your affirmation</a>
     </div>
   </div>
-  <div class="tiles" aria-label="Aayena mirrors"><div class="tiles-track" id="heroStrip"></div></div>
 </section>
 
-<div class="ribbon" aria-hidden="true"><div class="ribbon-track" id="ribbon"></div></div>
+<!-- BAND with sticker -->
+<div class="band">
+  <div class="band-track" id="band"></div>
+  <div class="sign" aria-hidden="true"><span>aayena ave.</span><small>speak like you</small></div>
+</div>
+
+<!-- THE COLLECTION (brand colour block) -->
+<section class="sec collection" id="drop">
+  <div class="wrap">
+    <h2 class="display mega-h words">the live <span class="it">collection</span></h2>
+    <div class="coll-row rv">
+      <p class="lede">made with love, one piece at a time. every design can change: colours, trinkets, size, shape.</p>
+      <a class="btn btn-paper btn-sm" href="shop.html">see all mirrors <span class="arr">→</span></a>
+    </div>
+    <div class="drop-grid" id="dropGrid"></div>
+  </div>
+</section>
 
 <!-- REMINDERS -->
 <section class="sec reminders" id="reminders">
@@ -65,23 +84,6 @@
       <p>mirror, mirror on the wall, <em class="it">make it yours.</em></p>
       <a class="btn" href="custom.html">Build your own <span class="arr">→</span></a>
     </div>
-  </div>
-</section>
-
-<!-- THE DROP -->
-<section class="sec" id="drop" style="padding-top:0">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="sec-num">live now</p>
-        <h2 class="display h-lg words">mirrors with <span class="it maroon">a personality.</span></h2>
-      </div>
-      <div class="rv" style="display:grid;gap:14px;justify-items:start">
-        <p class="lede" style="margin:0">made with love, one piece at a time. every design can change: colours, trinkets, size, shape.</p>
-        <a class="ulink" href="shop.html">See all mirrors</a>
-      </div>
-    </div>
-    <div class="drop-grid" id="dropGrid"></div>
   </div>
 </section>
 

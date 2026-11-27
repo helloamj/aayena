@@ -1,21 +1,15 @@
 (() => {
 const {D, $, fmt, esc, byId, card, waLink, igLink, pUrl, reduce, affirmBuilder} = window.Aayena;
 
-/* hero tiles: an endless, slow row of rounded photo tiles with little captions */
-const tiles = [
-  {id: 'garden', src: 'img/garden.jpg', cap: 'for the soft girls'},
-  {id: 'pearl', src: 'img/pearl-detail.jpg', cap: 'made by hand'},
-  {id: 'garden', src: 'img/garden-detail.jpg', cap: 'for your cosy corner'},
-  {id: 'pearl', src: 'img/pearl.jpg', cap: 'for the main character'},
-  {id: 'garden', src: 'img/garden.jpg', cap: 'made with love <3', pos: '50% 20%'},
-  {id: 'pearl', src: 'img/pearl-detail.jpg', cap: 'for the dreamers', pos: '30% 70%'},
+/* band: "for the dreamers" style marquee with little brand stickers */
+const icons = [
+  '<img class="b-ico" src="img/swan.png" alt="">',
+  '<span class="b-mirror"></span>',
+  '<svg class="b-ico" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.3-9.3C1.4 8.3 3.6 5 7 5c2 0 3.6 1.2 5 3 1.4-1.8 3-3 5-3 3.4 0 5.6 3.3 4.3 6.7C19.5 16.4 12 21 12 21z" fill="#4A1714"/></svg>',
+  '<svg class="b-ico" viewBox="0 0 24 24"><path d="M12 1l2.8 8.2L23 12l-8.2 2.8L12 23l-2.8-8.2L1 12l8.2-2.8z" fill="#4A1714"/></svg>',
 ];
-const tileHTML = tiles.map(t => { const p = byId[t.id]; return `<a class="tile" href="${pUrl(p)}" tabindex="-1"><img src="${t.src}" alt="" loading="lazy" style="${t.pos ? `object-position:${t.pos}` : ''}"><span>${esc(t.cap)}</span></a>`; }).join('');
-$('#heroStrip').innerHTML = tileHTML + tileHTML;
-
-/* ribbon */
-const rib = ['handmade with love', 'made to order', 'customise everything', 'arrives ready to hang', 'affirmation mirrors coming soon'];
-$('#ribbon').innerHTML = (rib.map(r => `<span>${r}</span><i>✦</i>`).join('')).repeat(4);
+const words = ['for the dreamers', 'made by hand', 'for your space', 'made with love'];
+$('#band').innerHTML = words.map((w, i) => `<span class="b-word">${w}</span>${icons[i % icons.length]}`).join('').repeat(4);
 
 /* tap for a reminder */
 const notes = ['you’re allowed to take up space.', 'soft, not small.', 'look who’s doing it.', 'proud of you, btw.', 'this is your year.', 'main character, obviously.'];
