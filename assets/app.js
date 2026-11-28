@@ -413,7 +413,19 @@ function observeNew(root) {
   $$('.rv,.words', root).forEach(el => { if (el.classList.contains('words')) splitWords(el); if (reduce || !window.__observe) el.classList.add('in'); else window.__observe(el); });
 }
 
-chrome(); announce(); header(); search(); bagEvents();
+/* ice-blue checker stripe between page sections */
+function dividers() {
+  document.querySelectorAll('main > section').forEach(sec => {
+    const prev = sec.previousElementSibling;
+    if (!prev || prev.matches('.band, .checker') || sec.matches('.manifesto')) return;
+    const d = document.createElement('div'); d.className = 'checker'; d.setAttribute('aria-hidden', 'true');
+    sec.before(d);
+  });
+  const foot = document.querySelector('.site-foot');
+  if (foot) { const d = document.createElement('div'); d.className = 'checker'; d.setAttribute('aria-hidden', 'true'); foot.before(d); }
+}
+
+chrome(); announce(); header(); search(); bagEvents(); dividers();
 window.Aayena = {affirmBuilder, priceText, phImg, reviewWall, feelForm, D, $, $$, fmt, esc, byId, card, addItem, addProduct, waLink, igLink, pUrl, ICON, swan, reduce, observeNew, searchProducts, toast};
 let ran = false;
 const start = () => { if (!ran) { ran = true; motion(); } };

@@ -382,3 +382,7 @@ body[data-page="home"] .site-head:not(.solid) .count{background:var(--paper);col
 .m-bubble{width:max-content;max-width:240px}
 .s-bow{left:30%;top:7%}
 @media (max-width:760px){.manifesto h2{max-width:11ch}.s-bow{left:40%;top:3%}.m-bubble{max-width:200px;font-size:17px}}
+/* section divider: oxblood + ice blue checker */
+.checker{height:16px;background:repeating-linear-gradient(90deg,#4A1714 0 26px,#B5D0F3 26px 52px);position:relative;z-index:1}
+.manifesto .checker{height:22px;background:repeating-linear-gradient(90deg,#4A1714 0 30px,#B5D0F3 30px 60px)}
+@media (max-width:560px){.checker{height:12px;background-size:auto}}
