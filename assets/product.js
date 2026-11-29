@@ -1,6 +1,5 @@
 (() => {
 const {D, $, $$, fmt, esc, byId, card, addProduct, waLink, observeNew, reduce, phImg} = window.Aayena;
-const money = n => p.price == null ? 'on WhatsApp' : fmt(n);
 const id = new URLSearchParams(location.search).get('id');
 const p = byId[id] || D.products[0];
 const mood = D.moods.find(m => m.id === p.mood);
@@ -11,10 +10,11 @@ const media = p.images.map((src, i) => ({type: 'img', src, alt: i ? `${p.name} m
 if (p.video) media.splice(1, 0, {type: 'video', ...p.video});
 if (!media.length) media.push({type: 'ph'});
 const CW = D.colorways;
+const SIZES = ['as shown', 'a little bigger', 'a little smaller', 'not sure yet'];
 
 function sizeBlock() {
-  if (!p.size) return `<p>Every Aayena is made to order, so the size can change to suit your wall. Tell us where it’s going and we’ll confirm the exact dimensions on WhatsApp before we start.</p>
-    <p><a href="${waLink(`Hi Aayena! What size is the ${p.name} mirror, and can you make it bigger/smaller?`)}" target="_blank" rel="noopener">Ask about sizes ↗</a></p>`;
+  if (!p.size) return `<p>every aayena is made to order, so the size can change to suit your wall. tell us where it’s going under “anything extra?” and we’ll confirm the exact dimensions before we start.</p>
+`;
   const {w, h} = p.size, S = 2.2, round = p.shape === 'Round';
   const mw = w * S, mh = (round ? w : h) * S, a4w = 21 * S, a4h = 29.7 * S, H = Math.max(mh, a4h) + 30;
   return `<dl><dt>Size</dt><dd>${w} × ${round ? w : h} cm</dd></dl>
@@ -38,39 +38,65 @@ $('#pdp').innerHTML = `
     </div>
   </div>
   <div class="buy">
-    <p class="crumbs"><a href="index.html">Home</a> / <a href="shop.html">Shop</a> / ${mood ? `<a href="shop.html?mood=${mood.id}">${esc(mood.name)}</a> / ` : ''}${esc(p.name)}</p>
+    <p class="crumbs"><a href="index.html">home</a> / <a href="shop.html">shop</a> / ${mood ? `<a href="shop.html?mood=${mood.id}">${esc(mood.name.toLowerCase())}</a> / ` : ''}${esc(p.name.toLowerCase())}</p>
     <div class="card-tags" style="margin:0">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
     <h1 class="display words">${esc(p.name)} <em>${esc(p.line)}</em></h1>
-    <div class="price-row">${p.price == null ? '<b>Ask us</b><span>price shared on WhatsApp</span>' : `<b>${fmt(p.price)}</b><span>starting price · final price confirmed on WhatsApp</span>`}</div>
-    <div class="stock"><i></i>Made to order · hand-built for you, one piece at a time</div>
-    <p class="desc">${esc(p.desc)}</p>
-    <div class="opts">
-      <div class="lab">Colourway <span id="cwName">${esc(CW[p.color].label)}</span></div>
-      <div class="swatches" role="radiogroup" aria-label="Colourway">${Object.entries(CW).map(([k, o]) => `<label><input type="radio" name="cw" value="${k}" ${k === p.color ? 'checked' : ''}><span class="sw"><i>${o.c.slice(0, 4).map(c => `<b style="background:${c}"></b>`).join('')}</i>${esc(o.label)}</span></label>`).join('')}</div>
-      <div class="field" style="margin-top:8px"><label for="pers">Personalise it <span style="font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted)">(optional)</span></label><input id="pers" maxlength="40" placeholder="A name, a date, a tiny message"></div>
+    <div class="price-row">${p.price == null ? '<b>ask us</b><span>price shared in your DMs</span>' : `<b>${fmt(p.price)}</b><span>starting price · final price confirmed before we make it</span>`}</div>
+    <div class="stock"><i></i>made to order · hand-built for you, one piece at a time</div>
+    <div class="pstory">${(p.story || [p.desc]).map(t => `<p>${esc(t)}</p>`).join('')}</div>
+    ${p.perfectFor ? `<div class="pfor"><span>perfect for</span>${p.perfectFor.map(t => `<b>${esc(t)}</b>`).join('')}</div>` : ''}
+
+    <form class="mio" id="mio" novalidate>
+      <div class="mio-head"><h2>make it yours</h2><span>all optional</span></div>
+      <div class="mio-row">
+        <div class="lab">colourway <span id="cwName">${esc(CW[p.color].label.toLowerCase())}</span></div>
+        <div class="swatches" role="radiogroup" aria-label="Colourway">${Object.entries(CW).map(([k, o]) => `<label><input type="radio" name="cw" value="${k}" ${k === p.color ? 'checked' : ''}><span class="sw"><i>${o.c.slice(0, 4).map(c => `<b style="background:${c}"></b>`).join('')}</i>${esc(o.label.toLowerCase())}</span></label>`).join('')}</div>
+      </div>
+      <div class="mio-row">
+        <div class="lab">size</div>
+        <div class="moodpick" role="radiogroup" aria-label="Size">${SIZES.map((t, i) => `<input type="radio" name="size" id="sz${i}" value="${t}" ${i ? '' : 'checked'}><label for="sz${i}">${t}</label>`).join('')}</div>
+      </div>
+      <div class="mio-row field">
+        <label for="pers">personalise it</label>
+        <input id="pers" maxlength="40" placeholder="a name, a date, a tiny message" autocomplete="off">
+      </div>
+      <div class="mio-row field">
+        <label for="extra">anything extra?</label>
+        <textarea id="extra" maxlength="300" placeholder="a different trim, a colour from your room, a deadline, a gift note…"></textarea>
+        <span class="counter" id="extraCount">300 characters left</span>
+      </div>
+      <details class="msg-preview"><summary>preview your message</summary><pre id="msgPreview"></pre></details>
+      <a class="btn btn-block btn-ig" id="inqBtn" href="#" target="_blank" rel="noopener"><svg class="ig" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor"/></svg> send inquiry on instagram</a>
+      <p class="fine mio-note">opens a DM with <b>@${esc(D.instagram)}</b> with your choices and this mirror’s link. no payment yet — we reply with the price and timeline.</p>
+      <div class="inq-done" id="inqDone" hidden>
+        <b>your message is copied ✦</b>
+        <p>if it isn’t already typed in the chat, just paste it and hit send. we usually reply the same day.</p>
+        <div class="inq-actions"><button type="button" class="btn btn-sm" id="copyAgain">copy message again</button><a class="ulink" id="openAgain" href="#" target="_blank" rel="noopener">open instagram again</a></div>
+      </div>
+    </form>
+
+    <div class="alt-row">
+      <button class="btn btn-ghost btn-sm" id="addBtn" type="button">add to bag</button>
+      <a class="ulink" id="waLink" href="#" target="_blank" rel="noopener">or ask on whatsapp</a>
     </div>
-    <div class="buy-row">
-      <div class="qty"><button type="button" data-qd="-1" aria-label="Decrease quantity">−</button><span id="qty">1</span><button type="button" data-qd="1" aria-label="Increase quantity">+</button></div>
-      <button class="btn" id="addBtn">Add to bag<span id="addPrice">${p.price == null ? '' : ' · ' + fmt(p.price)}</span></button>
-    </div>
-    <a class="btn btn-wa btn-block" id="buyNow" href="#" target="_blank" rel="noopener">Buy now on WhatsApp <span class="arr">→</span></a>
+
     <div class="perks">
-      <div><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.5-7 10-7 10z"/></svg>Handmade to order, never mass-produced</div>
-      <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Final price &amp; timeline confirmed before we start</div>
-      <div><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Arrives padded &amp; pre-wired to hang</div>
+      <div><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.5-7 10-7 10z"/></svg>handmade to order, never mass-produced</div>
+      <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>price &amp; timeline confirmed before we start</div>
+      <div><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>arrives padded &amp; pre-wired to hang</div>
     </div>
     <div class="acc">
-      <details open><summary>Details &amp; materials<i></i></summary><div class="in"><dl><dt>Materials</dt><dd>${esc(p.mat)}</dd><dt>Shape</dt><dd>${esc(p.shape)}</dd><dt>Made</dt><dd>By hand, piece by piece</dd><dt>Customise</dt><dd>Colours, trinkets, size and shape</dd></dl></div></details>
-      <details><summary>Size &amp; scale<i></i></summary><div class="in">${sizeBlock()}</div></details>
-      <details><summary>Delivery &amp; packaging<i></i></summary><div class="in"><p>Every mirror is made to order, so we share the delivery timeline on WhatsApp when you order. It arrives padded and pre-wired for mounting — just find your wall.</p><p>Ordering a gift? Tell us in the order notes.</p></div></details>
-      <details><summary>FAQs<i></i></summary><div class="in">
-        <p><b>Can I change the design?</b><br>Yes. Every base design can change: colours, trinkets, size and shape. You can also send us your Pinterest board.</p>
-        <p><b>Can you add a name or date?</b><br>Yes — use “Personalise it” above, or tell us on WhatsApp.</p>
-        <p><b>How do I pay?</b><br>Send your order on WhatsApp. We confirm the final price and timeline first, then share payment details.</p>
+      <details open><summary>details &amp; materials<i></i></summary><div class="in"><dl><dt>materials</dt><dd>${esc(p.mat)}</dd><dt>shape</dt><dd>${esc(p.shape.toLowerCase())}</dd><dt>made</dt><dd>by hand, piece by piece</dd><dt>customise</dt><dd>colours, trinkets, size and shape</dd></dl></div></details>
+      <details><summary>size &amp; scale<i></i></summary><div class="in">${sizeBlock()}</div></details>
+      <details><summary>delivery &amp; packaging<i></i></summary><div class="in"><p>every mirror is made to order, so we share the delivery timeline when we reply to your inquiry. it arrives padded and pre-wired for mounting — just find your wall.</p><p>ordering a gift? add it under “anything extra?”.</p></div></details>
+      <details><summary>faqs<i></i></summary><div class="in">
+        <p><b>how do i order?</b><br>pick your touches above and tap “send inquiry on instagram”. we reply in your DMs with the final price and timeline, then share payment details.</p>
+        <p><b>can i change the design?</b><br>yes — colours, trinkets, size and shape can all change. tell us under “anything extra?”, or send us your pinterest board in the DM.</p>
+        <p><b>can you add a name or date?</b><br>yes — use “personalise it”.</p>
       </div></details>
-      <details id="revAcc"><summary>Reviews<i></i></summary><div class="in"><div class="rev-wall" id="pRevWall" style="margin-top:0"></div></div></details>
+      <details id="revAcc"><summary>reviews<i></i></summary><div class="in"><div class="rev-wall" id="pRevWall" style="margin-top:0"></div></div></details>
     </div>
-  </div>`;
+  </div></div>`;
 
 /* gallery */
 const stage = $('#stage'), slides = $$('.slide', stage), thumbs = $$('.thumbs button'), dots = $$('.stage-dots i');
@@ -98,35 +124,79 @@ stage.addEventListener('scroll', () => { if (mobile()) { const i = Math.round(st
 const syncMode = () => { slides.forEach((s, k) => s.hidden = !mobile() && k !== +(thumbs.find(t => t.getAttribute('aria-current') === 'true')?.dataset.i || 0)); };
 addEventListener('resize', syncMode); syncMode();
 
-/* buy box */
-let qty = 1;
+/* make it yours → instagram inquiry */
 const cw = () => document.querySelector('input[name="cw"]:checked').value;
-function sync() {
-  $('#qty').textContent = qty;
-  $('#addPrice').textContent = p.price == null ? '' : ' · ' + fmt(p.price * qty);
-  $('#cwName').textContent = CW[cw()].label;
-  $('#buyNow').href = waLink(`Hi Aayena! I'd like to order:\n• ${qty} × ${p.name} mirror (${p.price == null ? 'price please' : 'from ' + fmt(p.price * qty)})\n   ${CW[cw()].label} colourway${$('#pers').value.trim() ? `\n   Personalise: “${$('#pers').value.trim()}”` : ''}\n\nCould you confirm the final price, delivery date and payment details?`);
+const val = sel => $(sel).value.trim();
+const pageUrl = `${D.siteUrl}product.html?id=${p.id}`;
+function message() {
+  const lines = [
+    `hi aayena! ✨ i’d love the ${p.name} mirror.`,
+    pageUrl, '',
+    'my choices:',
+    `• colourway: ${CW[cw()].label.toLowerCase()}`,
+    `• size: ${document.querySelector('input[name="size"]:checked').value}`,
+  ];
+  if (val('#pers')) lines.push(`• personalise: “${val('#pers')}”`);
+  if (val('#extra')) lines.push(`• extra: ${val('#extra')}`);
+  lines.push('', 'could you share the price and timeline?');
+  return lines.join('\n');
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-qd]'); if (b) { qty = Math.max(1, Math.min(20, qty + +b.dataset.qd)); sync(); } });
-$$('input[name="cw"]').forEach(r => r.addEventListener('change', sync));
-$('#pers').addEventListener('input', sync);
-const add = () => addProduct(p.id, qty, {colour: cw() !== p.color ? CW[cw()].label : '', personal: $('#pers').value.trim()});
+const igUrl = () => `https://ig.me/m/${D.instagram}?text=${encodeURIComponent(message())}`;
+function sync() {
+  $('#cwName').textContent = CW[cw()].label.toLowerCase();
+  const left = 300 - $('#extra').value.length;
+  $('#extraCount').textContent = `${left} characters left`;
+  $('#extraCount').classList.toggle('low', left < 40);
+  $('#msgPreview').textContent = message();
+  const u = igUrl();
+  $('#inqBtn').href = u; $('#openAgain').href = u;
+  const sbI = $('#sbInq'); if (sbI) sbI.href = u;
+  $('#waLink').href = waLink(message().replace('hi aayena! ✨', 'hi aayena!'));
+}
+async function copy() {
+  try { await navigator.clipboard.writeText(message()); return true; }
+  catch (e) {
+    const t = document.createElement('textarea'); t.value = message(); t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) {} t.remove(); return ok;
+  }
+}
+function sent() {
+  copy();
+  const d = $('#inqDone'); d.hidden = false;
+  d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop');
+}
+$('#mio').addEventListener('input', sync);
+$('#mio').addEventListener('change', sync);
+$('#mio').addEventListener('submit', e => e.preventDefault());
+$('#inqBtn').addEventListener('click', sent);
+$('#copyAgain').addEventListener('click', async e => { const ok = await copy(); e.target.textContent = ok ? 'copied ✓' : 'select the preview to copy'; setTimeout(() => e.target.textContent = 'copy message again', 1800); if (!ok) $('.msg-preview').open = true; });
+const add = () => addProduct(p.id, 1, {colour: cw() !== p.color ? CW[cw()].label : '', personal: [val('#pers'), val('#extra')].filter(Boolean).join(' · ')});
 $('#addBtn').addEventListener('click', add);
-sync();
 
 /* sticky mobile bar */
 const sb = $('#stickyBuy');
-sb.innerHTML = `${p.images[0] ? `<img src="${p.images[0]}" alt="">` : '<span></span>'}<div><b>${esc(p.name)}</b><span>${p.price == null ? 'price on WhatsApp' : 'from ' + fmt(p.price)}</span></div><button class="btn btn-sm" id="sbAdd">Add to bag</button>`;
-$('#sbAdd').addEventListener('click', add);
-if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => sb.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < 0)).observe($('#addBtn'));
+sb.innerHTML = `${p.images[0] ? `<img src="${p.images[0]}" alt="">` : '<span></span>'}<div><b>${esc(p.name)}</b><span>${p.price == null ? 'price in your DMs' : 'from ' + fmt(p.price)}</span></div><a class="btn btn-sm btn-ig" id="sbInq" href="#" target="_blank" rel="noopener">send inquiry</a>`;
+$('#sbInq').addEventListener('click', sent);
+if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => sb.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < 0)).observe($('#inqBtn'));
+sync();
+
+/* how it works */
+const steps = [
+  ['pick your mirror', 'start with the design closest to your vibe.'],
+  ['add your touches', 'colour, size, a name or anything extra.'],
+  ['we reply in your DMs', 'final price and timeline, before anything is made.'],
+  ['handmade, then home', 'packed with care and pre-wired to hang.'],
+];
+$('#steps4').innerHTML = steps.map(([t, d], i) => `<div class="step rv" style="--d:${i * .08}s"><span>${i + 1}</span><h3>${t}</h3><p>${d}</p></div>`).join('');
 
 /* reviews */
 window.Aayena.reviewWall($('#pRevWall'), p.id);
 const nRev = (D.reviews || []).filter(r => r.mirror === p.id).length;
-if (nRev) $('#pRevLede').textContent = `${nRev} ${nRev === 1 ? 'note' : 'notes'} so far — open “Reviews” above to read them. Add yours here.`;
+if (nRev) $('#pRevLede').textContent = `${nRev} ${nRev === 1 ? 'note' : 'notes'} so far — open “reviews” above to read them. add yours here.`;
 window.Aayena.feelForm($('#pFeel'), p.id);
 
 /* related */
 $('#related').innerHTML = D.products.filter(x => x.id !== p.id).map((x, i) => card(x, i)).join('');
+document.querySelector('link[rel="canonical"]')?.setAttribute('href', pageUrl);
 observeNew($('#related'));
 })();

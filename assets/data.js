@@ -3,6 +3,8 @@ window.AAYENA = {
   whatsapp: '919828881138',
   phone: '+91 98288 81138',
   instagram: 'theaayena',
+  /* Live site address, used in the product link inside Instagram inquiries. */
+  siteUrl: 'https://helloamj.github.io/aayena/',
 
   announcements: [
     'Affirmation mirrors are coming soon ✦',
@@ -32,6 +34,8 @@ window.AAYENA = {
       desc: 'Handmade daisies, sunflowers and butterflies wired right onto the frame edge. Soft, textured, and made for a room that feels like a hug.',
       mat: 'Cotton yarn florals · round glass mirror',
       alt: 'Round mirror edged with crochet flowers and butterflies, lying on dry grass',
+      story: ['Every daisy, sunflower and butterfly on Garden is crocheted and wired onto the frame by hand, so no two are exactly alike.', 'It’s soft, textured and a little dreamy — the kind of mirror that makes a corner feel like a hug.'],
+      perfectFor: ['cosy bedrooms', 'vanity corners', 'gifting a soft girl'],
       size: null,
     },
     {
@@ -43,6 +47,8 @@ window.AAYENA = {
       desc: 'Triple rows of pearl beads wrap the glass in a soft, bridal halo. Minimal, glossy, and the most-gifted design in the studio. Pairs perfectly with a ribbon bow.',
       mat: 'Pearl beads · rectangle mirror',
       alt: 'Rectangular mirror framed in white pearl beads, on grass with pink flowers',
+      story: ['Triple rows of pearl beads wrap the glass in a soft, bridal halo. Clean, glossy and quietly dramatic.', 'It’s the most-gifted design in the studio, and it looks even better with a ribbon bow.'],
+      perfectFor: ['minimal rooms', 'bridal gifts', 'study desks'],
       size: null,
     },
     {
@@ -54,6 +60,8 @@ window.AAYENA = {
       desc: 'A curved convex mirror that pulls your whole room into one frame. Bold on the wall, fun up close, and customisable like every Aayena piece.',
       mat: 'Convex mirror · handmade frame',
       alt: 'Aayena convex mirror',
+      story: ['A curved convex mirror that pulls your whole room into one reflection — bold on the wall, fun up close.', 'Like every Aayena piece, it’s handmade and can be customised to fit your space.'],
+      perfectFor: ['statement walls', 'entryways', 'rooms that need a moment'],
       size: null,
     },
   ],
