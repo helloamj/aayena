@@ -4,7 +4,7 @@ window.AAYENA = {
   phone: '+91 98288 81138',
   instagram: 'theaayena',
   /* Live site address, used in the product link inside Instagram inquiries. */
-  siteUrl: 'https://helloamj.github.io/aayena/',
+  siteUrl: 'https://aayena.vercel.app/',
   /* Order backend (Render). Set after deploy; localhost is detected automatically. */
   apiBase: 'https://aayena-api.onrender.com',
 
