@@ -1,0 +1,125 @@
+/* ==========================================================================
+   aayena — responsive & mobile-browser layer
+   Loaded last on every page. Changes no colours, fonts or layout choices;
+   it only makes the existing design fit every screen and keeps buttons
+   clear of Safari / Chrome toolbars, notches and home indicators.
+   ========================================================================== */
+
+:root{
+  --sa-top:env(safe-area-inset-top,0px);
+  --sa-bottom:env(safe-area-inset-bottom,0px);
+  --sa-left:env(safe-area-inset-left,0px);
+  --sa-right:env(safe-area-inset-right,0px);
+}
+
+/* never scroll sideways, never auto-inflate text on rotation */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{overflow-x:clip}
+@supports not (overflow:clip){html,body{overflow-x:hidden}}
+img,video,svg,canvas{max-width:100%}
+h1,h2,h3,h4,p,li,a,b,span,label{overflow-wrap:break-word}
+button,a,label,summary,input,select,textarea{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+
+/* landscape phones with a notch: keep content off the curved edges */
+@media (orientation:landscape) and (max-width:1000px){
+  .wrap{padding-left:max(var(--gutter),var(--sa-left));padding-right:max(var(--gutter),var(--sa-right))}
+}
+
+/* --------------------------------------------------------------------------
+   1. Viewport height.  "vh" on iPhone = the height with the toolbar hidden,
+   so anything sized to it sits partly under Safari's bottom bar on load.
+   svh = the visible height with the toolbar showing.
+   -------------------------------------------------------------------------- */
+@supports (height:100svh){
+  .fw-hero{min-height:min(78svh,820px)}
+  .story-photo img{max-height:86svh}
+}
+@supports (height:100dvh){
+  .adm-list{max-height:calc(100dvh - 220px)}
+  .sheet,.search,.drawer{height:100dvh;max-height:100dvh}
+}
+@media (max-width:900px){
+  @supports (height:100svh){ .fw-hero{min-height:72svh} }
+}
+/* short screens (landscape phones, small laptops): don't force a tall hero */
+@media (max-height:560px){
+  .fw-hero{min-height:0!important}
+  .fw-hero-copy{padding-top:40px;padding-bottom:40px}
+  .fw-hero h1{font-size:clamp(40px,7vw,72px)}
+}
+
+/* --------------------------------------------------------------------------
+   2. Everything pinned to the bottom clears the home indicator / toolbar
+   -------------------------------------------------------------------------- */
+.drawer-foot{padding-bottom:calc(22px + var(--sa-bottom))}
+.sheet{padding-top:calc(18px + var(--sa-top));padding-bottom:calc(28px + var(--sa-bottom))}
+.search{padding-bottom:calc(clamp(18px,5vw,60px) + var(--sa-bottom))}
+.drawer-head{padding-top:calc(18px + var(--sa-top))}
+.toast{bottom:calc(20px + var(--sa-bottom))}
+.sticky-buy{padding-bottom:calc(12px + var(--sa-bottom));padding-left:max(var(--gutter),var(--sa-left));padding-right:max(var(--gutter),var(--sa-right))}
+
+@media (max-width:900px){
+  /* product page: leave room so the sticky "order this" bar never covers the footer */
+  body[data-page="product"] .site-foot{padding-bottom:calc(110px + var(--sa-bottom))}
+  body[data-page="product"] .toast{bottom:calc(96px + var(--sa-bottom))}
+  .sticky-buy{grid-template-columns:auto minmax(0,1fr) auto}
+  .sticky-buy b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sticky-buy .btn{min-height:46px;padding-inline:18px;white-space:nowrap}
+  /* page ends get breathing room above the browser bar */
+  .site-foot{padding-bottom:calc(28px + var(--sa-bottom))}
+  .co-submit{margin-bottom:var(--sa-bottom)}
+}
+
+/* --------------------------------------------------------------------------
+   3. Touch: comfortable tap targets, no iOS zoom on focus
+   -------------------------------------------------------------------------- */
+@media (pointer:coarse){
+  .btn,.btn-sm{min-height:46px}
+  .icon-btn{min-width:44px;min-height:44px}
+  .chip,.pill-opt,.moodpick label,.swatches label,.aff-styles label{min-height:44px}
+  .ulink,.kicker{padding-block:10px}
+  .card-info h3 a{display:inline-block;padding-block:6px}
+  .foot-grid a,.site-foot a{display:inline-block;padding-block:6px}
+  .acc summary{min-height:48px}
+  .qty button{min-width:40px;min-height:40px}
+  .rm{padding:8px 0}
+}
+/* iOS zooms the page when a field under 16px gets focus */
+input,select,textarea{font-size:max(16px,1em)}
+.sort select{font-size:16px}
+.search input{font-size:max(16px,clamp(38px,6vw,76px))}
+
+/* --------------------------------------------------------------------------
+   4. Small phones (iPhone SE, mini, older Androids)
+   -------------------------------------------------------------------------- */
+@media (max-width:380px){
+  :root{--gutter:16px}
+  .logo{padding:6px 14px 6px 10px}
+  .logo b{font-size:25px}
+  .logo img{width:20px}
+  .site-head .icon-btn{min-width:40px}
+  .fw-hero h1{font-size:clamp(40px,13vw,54px)}
+  .fw-hero-copy{padding:44px 14px}
+  .fw-hero .cta-row{flex-direction:column;align-items:stretch;width:100%}
+  .fw-hero .cta-row .btn{width:100%;justify-content:center}
+  .mega-h{font-size:clamp(48px,16vw,64px)!important}
+  .sign{padding:8px 18px 10px}
+  .sign span{font-size:24px}
+  .shop-grid{gap:18px 10px}
+  .shop-grid .card-info h3{font-size:17px}
+  .sticky-buy img{display:none}
+  .sticky-buy{grid-template-columns:minmax(0,1fr) auto}
+  .drawer-head,.drawer-body,.drawer-foot{padding-left:16px;padding-right:16px}
+  .sheet nav a{font-size:32px}
+  .foot-grid{grid-template-columns:1fr}
+  .howto{grid-template-columns:minmax(0,1fr)!important}
+  .howto div{border-right:0!important;padding-left:0!important}
+  .co-card,.ord-card,.adm-card{padding-left:16px!important;padding-right:16px!important}
+}
+
+/* grids and flex children must be allowed to shrink */
+.co-grid>*,.ord-grid>*,.adm-grid>*,.pdp>*,.builder>*,.cta-row>*{min-width:0}
+.cta-row{flex-wrap:wrap}
+@media (max-width:900px){.howto{grid-template-columns:repeat(2,minmax(0,1fr))}}
+table{max-width:100%}
+.adm-table,.ord-items{overflow-x:auto;-webkit-overflow-scrolling:touch}
