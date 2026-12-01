@@ -5,6 +5,8 @@ window.AAYENA = {
   instagram: 'theaayena',
   /* Live site address, used in the product link inside Instagram inquiries. */
   siteUrl: 'https://helloamj.github.io/aayena/',
+  /* Order backend (Render). Set after deploy; localhost is detected automatically. */
+  apiBase: '',
 
   announcements: [
     'Affirmation mirrors are coming soon ✦',

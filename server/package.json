@@ -1,0 +1,21 @@
+{
+  "name": "aayena-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Order backend for aayena (orders, call checklist, design approval, status emails)",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "migrate": "node src/migrate.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "nodemailer": "^10.6.2",
+    "pg": "^8.23.1"
+  }
+}

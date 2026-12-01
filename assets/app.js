@@ -11,6 +11,13 @@ const page = document.body.dataset.page || '';
 const waLink = text => `https://wa.me/${D.whatsapp}?text=${encodeURIComponent(text)}`;
 const igLink = `https://instagram.com/${D.instagram}`;
 const pUrl = p => `product.html?id=${p.id}`;
+const API = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : (D.apiBase || '')).replace(/\/$/, '');
+async function api(path, opts = {}) {
+  const r = await fetch(API + path, {...opts, headers: {'content-type': 'application/json', ...(opts.headers || {})}});
+  let data = {}; try { data = await r.json(); } catch (e) {}
+  if (!r.ok) { const err = new Error(data.error || 'something went wrong, please try again'); err.fields = data.fields || {}; err.status = r.status; throw err; }
+  return data;
+}
 const priceText = (p, qty = 1) => p.price == null ? 'Price on WhatsApp' : `from ${fmt(p.price * qty)}`;
 const phImg = (label = 'photo coming soon') => `<div class="ph"><span class="ph-m"></span><small>${label}</small></div>`;
 
@@ -82,7 +89,7 @@ function chrome() {
   <div class="scrim" id="scrim"></div>
   <aside class="drawer" id="drawer" aria-label="Your bag" aria-hidden="true">
     <div class="drawer-head"><h2>Your bag <em id="bagNote"></em></h2><button class="icon-btn" id="closeBag" aria-label="Close bag">${ICON.close}</button></div>
-    <div class="steps" id="steps"><span data-step="bag">Bag</span><i></i><span data-step="details">Details</span><i></i><span data-step="done">Sent</span></div>
+    
     <div class="drawer-body" id="drawerBody"></div>
     <div class="drawer-foot" id="drawerFoot"></div>
   </aside>
@@ -94,7 +101,7 @@ function chrome() {
   foot.innerHTML = `
   <div class="wrap">
     <div class="foot-grid">
-      <div class="foot-intro"><p>Make your space <em>speak like you.</em></p><a class="btn btn-paper btn-sm" href="${waLink('Hi Aayena! I have a question 👋')}" target="_blank" rel="noopener">Say hi on WhatsApp</a></div>
+      <div class="foot-intro"><p>Make your space <em>speak like you.</em></p><a class="btn btn-paper btn-sm" href="https://ig.me/m/${esc(D.instagram)}" target="_blank" rel="noopener">DM us on instagram</a></div>
       <div><h4>Shop</h4><ul><li><a href="shop.html">All mirrors</a></li>${D.products.map(p => `<li><a href="${pUrl(p)}">${esc(p.name)}</a></li>`).join('')}</ul></div>
       <div><h4>Explore</h4><ul><li><a href="affirmation.html">Affirmation mirrors</a></li><li><a href="story.html">Our story</a></li></ul></div>
       <div><h4>Order &amp; help</h4><ul><li><a href="${waLink('Hi Aayena! 👋')}" target="_blank" rel="noopener">WhatsApp ${esc(D.phone)}</a></li><li><a href="${igLink}" target="_blank" rel="noopener">Instagram @${esc(D.instagram)}</a></li><li><a href="story.html#how">How ordering works</a></li><li><a href="story.html#faq">FAQs</a></li></ul></div>
@@ -183,8 +190,8 @@ function addItem(item, qty = 1) {
 }
 function addProduct(id, qty = 1, opts = {}) {
   const p = byId[id]; if (!p) return;
-  const extra = [opts.colour && `${opts.colour} colourway`, opts.personal && `Personalise: “${opts.personal}”`].filter(Boolean);
-  addItem({key: [p.id, ...extra].join('|'), id: p.id, name: p.name + ' mirror', img: p.images[0], price: p.price, note: [p.mat, ...extra].join(' · ')}, qty);
+  const extra = [opts.colour && `${opts.colour} colourway`, opts.size && opts.size !== 'as shown' && `size: ${opts.size}`, opts.personal && `personalise: “${opts.personal}”`, opts.extra && `extra: ${opts.extra}`].filter(Boolean);
+  addItem({key: [p.id, ...extra].join('|'), id: p.id, name: p.name + ' mirror', img: p.images[0], price: p.price, note: extra.join(" · ")}, qty);
 }
 const orderRef = () => 'AYN-' + Date.now().toString(36).toUpperCase().slice(-6);
 function orderText(ref) {
@@ -205,7 +212,7 @@ function renderBag() {
   const n = count(), c = $('#bagCount');
   c.textContent = n; c.dataset.n = n;
   $('#bagNote').textContent = n ? `(${n})` : '';
-  $$('#steps span').forEach(s => s.classList.toggle('on', ['bag', 'details', 'done'].indexOf(s.dataset.step) <= ['bag', 'details', 'done'].indexOf(stage)));
+
   const body = $('#drawerBody'), foot = $('#drawerFoot');
   if (stage === 'done' && lastOrder) {
     body.innerHTML = `<div class="done"><div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
@@ -246,8 +253,8 @@ function renderBag() {
       </div>
     </div>`).join('');
   foot.innerHTML = `<div class="totals"><span class="eyebrow">Estimated total</span><b>${totalText()}</b></div>
-    <p class="fine">Prices are starting prices. Every mirror is made to order — we confirm the final price, delivery date and payment on WhatsApp.</p>
-    <button class="btn btn-block" data-checkout>Checkout <span class="arr">→</span></button>`;
+    <p class="fine">starting prices. no payment today — we call you to confirm every detail and the final price before we make anything.</p>
+    <a class="btn btn-block" href="checkout.html">checkout <span class="arr">→</span></a>`;
 }
 const drawer = () => $('#drawer');
 function openBag() { renderBag(); drawer().classList.add('open'); $('#scrim').classList.add('open'); drawer().setAttribute('aria-hidden', 'false'); $('#closeBag').focus(); document.body.style.overflow = 'hidden'; }
@@ -426,7 +433,7 @@ function dividers() {
 }
 
 chrome(); announce(); header(); search(); bagEvents(); dividers();
-window.Aayena = {affirmBuilder, priceText, phImg, reviewWall, feelForm, D, $, $$, fmt, esc, byId, card, addItem, addProduct, waLink, igLink, pUrl, ICON, swan, reduce, observeNew, searchProducts, toast};
+window.Aayena = {API, api, bagApi: {get: () => bag, clear: () => { bag = []; save(); renderBag(); }}, affirmBuilder, priceText, phImg, reviewWall, feelForm, D, $, $$, fmt, esc, byId, card, addItem, addProduct, waLink, igLink, pUrl, ICON, swan, reduce, observeNew, searchProducts, toast};
 let ran = false;
 const start = () => { if (!ran) { ran = true; motion(); } };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start);

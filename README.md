@@ -32,3 +32,19 @@ then opens WhatsApp with the full order (items, personalisation, order ref) read
 Price, delivery date and payment are confirmed in the chat.
 
 See `DESIGN.md` for the design direction and reasoning.
+
+## Ordering (checkout → call → design approval)
+
+| File | What it is |
+|---|---|
+| `checkout.html` | Checkout form: details, address, call time, reference photos |
+| `order.html?o=…&t=…` | Customer's private order page: timeline, reschedule call, approve design |
+| `admin.html` | Anisha's order panel: call checklist, price, status updates |
+| `assets/orders.js` | Logic for the three pages above |
+| `server/` | Order API (Node + Postgres), deployed on Render |
+
+Statuses: new → call done → design sent → approved → paid → being made → shipped → delivered
+(plus couldn't reach, changes asked, cancelled). Every status change emails the customer.
+
+Frontend is static (Vercel / GitHub Pages). Set `apiBase` in `assets/data.js` to the Render URL.
+Backend env vars are listed in `server/.env.example`.

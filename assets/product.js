@@ -66,8 +66,9 @@ $('#pdp').innerHTML = `
         <span class="counter" id="extraCount">300 characters left</span>
       </div>
       <details class="msg-preview"><summary>preview your message</summary><pre id="msgPreview"></pre></details>
-      <a class="btn btn-block btn-ig" id="inqBtn" href="#" target="_blank" rel="noopener"><svg class="ig" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor"/></svg> send inquiry on instagram</a>
-      <p class="fine mio-note">opens a DM with <b>@${esc(D.instagram)}</b> with your choices and this mirror’s link. no payment yet — we reply with the price and timeline.</p>
+      <button class="btn btn-block btn-order" id="orderBtn" type="button">order this mirror <span class="arr">→</span></button>
+      <a class="btn btn-block btn-ghost btn-ig2" id="inqBtn" href="#" target="_blank" rel="noopener"><svg class="ig" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor"/></svg> or ask us on instagram first</a>
+      <p class="fine mio-note">no payment today. after you order, we <b>call you</b> to get every detail right, then send your design to approve.</p>
       <div class="inq-done" id="inqDone" hidden>
         <b>your message is copied ✦</b>
         <p>if it isn’t already typed in the chat, just paste it and hit send. we usually reply the same day.</p>
@@ -76,8 +77,7 @@ $('#pdp').innerHTML = `
     </form>
 
     <div class="alt-row">
-      <button class="btn btn-ghost btn-sm" id="addBtn" type="button">add to bag</button>
-      <a class="ulink" id="waLink" href="#" target="_blank" rel="noopener">or ask on whatsapp</a>
+      <button class="ulink" id="addBtn" type="button">add to bag &amp; keep browsing</button>
     </div>
 
     <div class="perks">
@@ -88,9 +88,9 @@ $('#pdp').innerHTML = `
     <div class="acc">
       <details open><summary>details &amp; materials<i></i></summary><div class="in"><dl><dt>materials</dt><dd>${esc(p.mat)}</dd><dt>shape</dt><dd>${esc(p.shape.toLowerCase())}</dd><dt>made</dt><dd>by hand, piece by piece</dd><dt>customise</dt><dd>colours, trinkets, size and shape</dd></dl></div></details>
       <details><summary>size &amp; scale<i></i></summary><div class="in">${sizeBlock()}</div></details>
-      <details><summary>delivery &amp; packaging<i></i></summary><div class="in"><p>every mirror is made to order, so we share the delivery timeline when we reply to your inquiry. it arrives padded and pre-wired for mounting — just find your wall.</p><p>ordering a gift? add it under “anything extra?”.</p></div></details>
+      <details><summary>delivery &amp; packaging<i></i></summary><div class="in"><p>every mirror is made to order, so we confirm the delivery date on our call and in your design email. it arrives padded and pre-wired for mounting — just find your wall.</p><p>ordering a gift? add it under “anything extra?”.</p></div></details>
       <details><summary>faqs<i></i></summary><div class="in">
-        <p><b>how do i order?</b><br>pick your touches above and tap “send inquiry on instagram”. we reply in your DMs with the final price and timeline, then share payment details.</p>
+        <p><b>how do i order?</b><br>pick your touches above and tap “order this mirror”. we call you to get every detail right, send your design to approve by email, and only then start making it.</p>
         <p><b>can i change the design?</b><br>yes — colours, trinkets, size and shape can all change. tell us under “anything extra?”, or send us your pinterest board in the DM.</p>
         <p><b>can you add a name or date?</b><br>yes — use “personalise it”.</p>
       </div></details>
@@ -151,7 +151,6 @@ function sync() {
   const u = igUrl();
   $('#inqBtn').href = u; $('#openAgain').href = u;
   const sbI = $('#sbInq'); if (sbI) sbI.href = u;
-  $('#waLink').href = waLink(message().replace('hi aayena! ✨', 'hi aayena!'));
 }
 async function copy() {
   try { await navigator.clipboard.writeText(message()); return true; }
@@ -170,21 +169,22 @@ $('#mio').addEventListener('change', sync);
 $('#mio').addEventListener('submit', e => e.preventDefault());
 $('#inqBtn').addEventListener('click', sent);
 $('#copyAgain').addEventListener('click', async e => { const ok = await copy(); e.target.textContent = ok ? 'copied ✓' : 'select the preview to copy'; setTimeout(() => e.target.textContent = 'copy message again', 1800); if (!ok) $('.msg-preview').open = true; });
-const add = () => addProduct(p.id, 1, {colour: cw() !== p.color ? CW[cw()].label : '', personal: [val('#pers'), val('#extra')].filter(Boolean).join(' · ')});
+const add = () => addProduct(p.id, 1, {colour: CW[cw()].label, size: document.querySelector('input[name="size"]:checked').value, personal: val('#pers'), extra: val('#extra')});
 $('#addBtn').addEventListener('click', add);
+$('#orderBtn').addEventListener('click', () => { add(); location.href = 'checkout.html'; });
 
 /* sticky mobile bar */
 const sb = $('#stickyBuy');
-sb.innerHTML = `${p.images[0] ? `<img src="${p.images[0]}" alt="">` : '<span></span>'}<div><b>${esc(p.name)}</b><span>${p.price == null ? 'price in your DMs' : 'from ' + fmt(p.price)}</span></div><a class="btn btn-sm btn-ig" id="sbInq" href="#" target="_blank" rel="noopener">send inquiry</a>`;
-$('#sbInq').addEventListener('click', sent);
-if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => sb.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < 0)).observe($('#inqBtn'));
+sb.innerHTML = `${p.images[0] ? `<img src="${p.images[0]}" alt="">` : '<span></span>'}<div><b>${esc(p.name)}</b><span>${p.price == null ? 'price in your DMs' : 'from ' + fmt(p.price)}</span></div><button class="btn btn-sm btn-order" id="sbOrder" type="button">order this</button>`;
+$('#sbOrder').addEventListener('click', () => { add(); location.href = 'checkout.html'; });
+if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => sb.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < 0)).observe($('#orderBtn'));
 sync();
 
 /* how it works */
 const steps = [
   ['pick your mirror', 'start with the design closest to your vibe.'],
-  ['add your touches', 'colour, size, a name or anything extra.'],
-  ['we reply in your DMs', 'final price and timeline, before anything is made.'],
+  ['add your touches', 'colour, size, a name or anything extra — then order.'],
+  ['we call you', 'we go over every detail, then email your design to approve.'],
   ['handmade, then home', 'packed with care and pre-wired to hang.'],
 ];
 $('#steps4').innerHTML = steps.map(([t, d], i) => `<div class="step rv" style="--d:${i * .08}s"><span>${i + 1}</span><h3>${t}</h3><p>${d}</p></div>`).join('');
