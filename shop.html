@@ -44,10 +44,10 @@
     <div class="wrap">
       <p class="sec-num">How ordering works</p>
       <div class="howto">
-        <div><b>01</b><h3>Pick a base</h3><p>Choose a design, or send us your Pinterest board.</p></div>
-        <div><b>02</b><h3>Make it yours</h3><p>Swap colours, trinkets, size and shape. Add a name or a date.</p></div>
-        <div><b>03</b><h3>Confirm on WhatsApp</h3><p>We send the final price and timeline before anything is made.</p></div>
-        <div><b>04</b><h3>Hang it up</h3><p>It arrives padded and pre-wired for mounting.</p></div>
+        <div><b>01</b><h3>Pick a mirror</h3><p>Each design is made exactly as shown.</p></div>
+        <div><b>02</b><h3>Pay securely</h3><p>UPI, cards and netbanking, after a quick Google sign-in.</p></div>
+        <div><b>03</b><h3>Handmade for you</h3><p>Made in our studio, with tracking the day it ships.</p></div>
+        <div><b>04</b><h3>Hang it up</h3><p>It arrives padded and ready for your wall. Want something different? <a href="custom.html">Go custom</a>.</p></div>
       </div>
     </div>
   </section>
@@ -77,7 +77,7 @@ function render() {
   $('#count').textContent = `${list.length} ${list.length === 1 ? 'design' : 'designs'}${q ? ` matching “${q}”` : ''}`;
   $('#clearQ').hidden = !q;
   const extra = `<a class="tile-text soon rv" href="affirmation.html"><span class="ring"></span><span class="eyebrow" style="color:#E8CFCB">Coming soon</span><div><h3>Affirmation <em>mirrors</em></h3><p style="margin-top:10px">Your catchphrase on a handmade mirror. Try yours before it drops.</p></div><span class="ulink">Write yours</span></a>`;
-  $('#grid').innerHTML = (list.length ? list.map((p, i) => card(p, i, {tags: true})).join('') : `<div class="empty-shop"><p>Nothing matches that yet.</p><p class="fine">But we make custom pieces — <a href="#" onclick="this.href=window.Aayena.waLink('Hi Aayena! I’d love a custom mirror.')" target="_blank" rel="noopener">message us your idea</a>.</p></div>`) + extra;
+  $('#grid').innerHTML = (list.length ? list.map((p, i) => card(p, i, {tags: true})).join('') : `<div class="empty-shop"><p>Nothing matches that yet.</p><p class="fine">But we make custom pieces — <a href="custom.html">request a custom mirror</a>.</p></div>`) + extra;
   observeNew($('#grid'));
   const u = new URLSearchParams(); if (mood !== 'all') u.set('mood', mood); if (q) u.set('q', q); if (sort !== 'featured') u.set('sort', sort);
   history.replaceState(null, '', location.pathname + (u.toString() ? '?' + u : ''));

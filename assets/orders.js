@@ -37,31 +37,36 @@ function fieldErrors(form, fields = {}) {
 /* ======================================================================
    CHECKOUT
    ====================================================================== */
-function checkout() {
+function customRequest() {
   const root = $('#co');
+  const base = new URLSearchParams(location.search).get('base');
+  const me = A.auth.user();
   const saved = store.get('aayena-checkout', {});
   let photos = [];
 
   function render() {
-    const bag = A.bagApi.get();
-    if (!bag.length) {
-      root.innerHTML = `<div class="co-empty"><span class="ph-m"></span><h2>your bag is empty</h2><p class="lede">pick a mirror first — then come back here to place your order.</p><a class="btn" href="shop.html">shop the mirrors <span class="arr">→</span></a></div>`;
-      return;
-    }
-    const est = bag.reduce((s, b) => s + lineTotal(b), 0), unpriced = bag.some(b => b.price == null);
     root.innerHTML = `
     <form class="co-form" id="coForm" novalidate>
       <div class="co-banner" id="coErr" hidden></div>
       <fieldset class="co-card">
-        <legend><span>1</span>your details</legend>
+        <legend><span>1</span>your idea</legend>
+        <div class="field"><span class="flabel">start from</span>${chips('base', [...D.products.map(p => p.name), 'something new'], saved.base || (byId[base]?.name) || 'something new', true)}</div>
+        <div class="field"><label for="cIdea">what would you like?</label><textarea id="cIdea" name="idea" rows="4" maxlength="400" required placeholder="size, colours, a name or date, the occasion, where it will hang…">${esc(saved.idea)}</textarea></div>
         <div class="co-grid">
-          <div class="field co-full"><label for="cName">full name</label><input id="cName" name="name" autocomplete="name" value="${esc(saved.name)}" required></div>
-          <div class="field"><label for="cPhone">mobile number</label><div class="pre"><span>+91</span><input id="cPhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" value="${esc(saved.phone)}" required></div><small>we’ll call you on this number</small></div>
-          <div class="field"><label for="cEmail">email</label><input id="cEmail" name="email" type="email" autocomplete="email" value="${esc(saved.email)}" required><small>for your order updates</small></div>
+          <div class="field"><label for="cBudget">budget <em>optional</em></label><input id="cBudget" name="budget" inputmode="numeric" placeholder="e.g. ₹3,000–4,000" value="${esc(saved.budget)}"></div>
+          <div class="field"><label for="cBy">needed by <em>optional</em></label><input id="cBy" name="needed_by" placeholder="e.g. 14 feb, a birthday" value="${esc(saved.needed_by)}"></div>
         </div>
       </fieldset>
       <fieldset class="co-card">
-        <legend><span>2</span>delivery address</legend>
+        <legend><span>2</span>your details</legend>
+        <div class="co-grid">
+          <div class="field co-full"><label for="cName">full name</label><input id="cName" name="name" autocomplete="name" value="${esc(saved.name || me?.name || '')}" required></div>
+          <div class="field"><label for="cPhone">mobile number</label><div class="pre"><span>+91</span><input id="cPhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" value="${esc(saved.phone || me?.phone || '')}" required></div><small>we’ll call you on this number</small></div>
+          <div class="field"><label for="cEmail">email</label><input id="cEmail" name="email" type="email" autocomplete="email" value="${esc(saved.email || me?.email || '')}" required><small>for your design and updates</small></div>
+        </div>
+      </fieldset>
+      <fieldset class="co-card">
+        <legend><span>3</span>delivery address</legend>
         <div class="co-grid">
           <div class="field co-full"><label for="cAddr">house, street, area</label><textarea id="cAddr" name="address" autocomplete="street-address" rows="2" required>${esc(saved.address)}</textarea></div>
           <div class="field"><label for="cCity">city</label><input id="cCity" name="city" autocomplete="address-level2" value="${esc(saved.city)}" required></div>
@@ -69,35 +74,29 @@ function checkout() {
         </div>
       </fieldset>
       <fieldset class="co-card">
-        <legend><span>3</span>a quick call</legend>
-        <p class="co-hint">a 5-minute call so we get your mirror exactly right — size, colours, every letter of your name. when should we ring?</p>
+        <legend><span>4</span>a quick call</legend>
+        <p class="co-hint">we’ll call to design it with you — size, colours, every letter of your name. when should we ring?</p>
         <div class="field"><span class="flabel">best time</span>${chips('call_slot', SLOTS, saved.call_slot || SLOTS[2], true)}</div>
         <div class="field"><span class="flabel">best days</span>${chips('call_days', DAYS, saved.call_days || DAYS[2])}</div>
       </fieldset>
       <fieldset class="co-card">
-        <legend><span>4</span>show us your vibe <em>optional</em></legend>
+        <legend><span>5</span>show us your vibe <em>optional</em></legend>
         <p class="co-hint">pinterest pins, your room, a colour you love — up to 4 photos.</p>
         <div class="drop" id="drop">
           <input type="file" id="cPhotos" accept="image/*" multiple hidden>
           <div class="drop-thumbs" id="thumbs"></div>
           <button type="button" class="drop-add" id="addPhotos"><b>+</b><span>add photos</span></button>
         </div>
-        <div class="field" style="margin-top:16px"><label for="cNotes">anything else?</label><textarea id="cNotes" name="notes" rows="3" maxlength="600" placeholder="a deadline, an occasion, where it’s going to hang…">${esc(saved.notes)}</textarea></div>
+        <div class="field" style="margin-top:16px"><label for="cNotes">anything else?</label><textarea id="cNotes" name="notes" rows="2" maxlength="600" placeholder="anything else we should know">${esc(saved.notes)}</textarea></div>
         <label class="co-check"><input type="checkbox" name="is_gift" ${saved.is_gift ? 'checked' : ''}><span>this is a gift 🎁</span></label>
         <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
       </fieldset>
-      <button class="btn btn-block btn-order co-submit" type="submit" id="coSubmit">place order request <span class="arr">→</span></button>
-      <p class="fine co-fine">no payment today. by placing a request you agree to a quick call from aayena to confirm your design.</p>
+      <button class="btn btn-block btn-order co-submit" type="submit" id="coSubmit">send my request <span class="arr">→</span></button>
+      <p class="fine co-fine">no payment today. you’ll approve the design and price by email before we make anything.</p>
     </form>
     <aside class="co-sum">
-      <div class="co-sum-card">
-        <div class="co-sum-head"><h2>your bag</h2><button type="button" class="ulink" id="editBag">edit</button></div>
-        <ul class="co-items">${bag.map(b => `<li>${b.img ? `<img src="${b.img}" alt="">` : '<span class="co-noimg"></span>'}<div><b>${esc(b.name)}${b.qty > 1 ? ` × ${b.qty}` : ''}</b>${b.note ? `<small>${esc(b.note)}</small>` : ''}</div><span>${priceText(b)}</span></li>`).join('')}</ul>
-        <div class="co-total"><span>estimated</span><b>${est ? 'from ' + fmt(est) : 'on call'}${est && unpriced ? ' +' : ''}</b></div>
-        <p class="fine">final price confirmed on our call — nothing to pay now.</p>
-      </div>
       <div class="co-next">
-        <h3>what happens next</h3>
+        <h3>how custom orders work</h3>
         <ol>
           <li><b>we call you</b> within 24 hours</li>
           <li><b>you approve</b> your design by email</li>
@@ -129,7 +128,6 @@ function checkout() {
 
   function bind() {
     const f = $('#coForm');
-    $('#editBag').addEventListener('click', () => $('#bagBtn').click());
     $('#addPhotos').addEventListener('click', () => $('#cPhotos').click());
     $('#cPhotos').addEventListener('change', async e => {
       for (const file of [...e.target.files].slice(0, 4 - photos.length)) {
@@ -154,8 +152,10 @@ function checkout() {
       address: fd.get('address').trim(), city: fd.get('city').trim(), pincode: fd.get('pincode').trim(),
       call_slot: fd.get('call_slot') || '', call_days: fd.get('call_days') || '',
       notes: fd.get('notes').trim(), is_gift: !!fd.get('is_gift'), website: fd.get('website'),
+      base: fd.get('base') || 'something new', idea: fd.get('idea').trim(), budget: fd.get('budget').trim(), needed_by: fd.get('needed_by').trim(),
     };
     const errs = {};
+    if (data.idea.length < 5) errs.idea = 'tell us a little about what you’d like';
     if (data.name.length < 2) errs.name = 'add your name';
     if (!/^[6-9]\d{9}$/.test(data.phone)) errs.phone = 'add a valid 10-digit mobile number';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email)) errs.email = 'add a valid email';
@@ -169,26 +169,26 @@ function checkout() {
     const btn = $('#coSubmit'), banner = $('#coErr');
     banner.hidden = true;
     if (noApi()) { banner.hidden = false; banner.textContent = 'ordering isn’t switched on yet — please DM us on instagram for now.'; return; }
-    btn.disabled = true; btn.classList.add('busy'); btn.innerHTML = 'placing your order…';
+    btn.disabled = true; btn.classList.add('busy'); btn.innerHTML = 'sending your request…';
     try {
-      const bag = A.bagApi.get();
+      const bp = D.products.find(p => p.name === data.base);
+      const note = [data.idea, data.budget && `budget: ${data.budget}`, data.needed_by && `needed by: ${data.needed_by}`].filter(Boolean).join(' · ');
+      const {base: _b, idea: _i, budget: _bu, needed_by: _n, ...rest} = data;
       const res = await api('/api/orders', {method: 'POST', body: JSON.stringify({
-        ...data, images: photos,
-        items: bag.map(b => ({id: b.id || '', name: b.name, qty: b.qty, price: b.price, note: b.note})),
+        ...rest, images: photos,
+        items: [{id: bp?.id || 'custom', name: bp ? `custom ${bp.name}` : 'custom mirror', qty: 1, price: null, note}],
       })});
       const mine = store.get('aayena-orders', []); mine.unshift({code: res.code, token: res.token, at: Date.now()}); store.set('aayena-orders', mine.slice(0, 10));
-      A.bagApi.clear();
+      store.del('aayena-checkout');
       location.href = `order.html?o=${encodeURIComponent(res.code)}&t=${encodeURIComponent(res.token)}&new=1`;
     } catch (x) {
-      btn.disabled = false; btn.classList.remove('busy'); btn.innerHTML = 'place order request <span class="arr">→</span>';
+      btn.disabled = false; btn.classList.remove('busy'); btn.innerHTML = 'send my request <span class="arr">→</span>';
       if (x.fields && Object.keys(x.fields).length) fieldErrors(f, x.fields);
       banner.hidden = false; banner.textContent = x.status ? x.message : 'we couldn’t reach our server. check your connection and try again — your details are saved.';
       banner.scrollIntoView({behavior: 'smooth', block: 'center'});
     }
   }
   render();
-  addEventListener('storage', e => { if (e.key === 'aayena-bag') render(); });
-  document.addEventListener('click', e => { if (e.target.closest('[data-q], [data-rm]') && e.target.closest('#drawer')) setTimeout(render, 0); });
 }
 
 /* ======================================================================
@@ -335,37 +335,20 @@ function orderPage() {
 /* ======================================================================
    ADMIN
    ====================================================================== */
-function adminPage() {
-  const root = $('#adm');
-  let key = store.get('aayena-admin', '');
+function adminPage(root, key) {
   let filter = 'active', list = [], counts = {}, cur = null;
   const auth = () => ({authorization: 'Bearer ' + key});
   const aapi = (path, opts = {}) => api(path, {...opts, headers: {...auth(), ...(opts.headers || {})}}).catch(e => { if (e.status === 401) { key = ''; store.del('aayena-admin'); login(); } throw e; });
   const ACTIVE = ['new', 'no_answer', 'call_done', 'changes_requested', 'design_sent', 'confirmed', 'paid', 'making', 'shipped'];
 
-  function login(msg = '') {
-    root.innerHTML = `<form class="adm-login" id="login" novalidate>
-      <p class="sec-num">aayena studio</p><h1 class="display h-md">orders</h1>
-      <div class="field"><label for="pw">password</label><input id="pw" name="password" type="password" autocomplete="current-password" required></div>
-      ${msg ? `<p class="ferr">${esc(msg)}</p>` : ''}
-      <button class="btn btn-block" type="submit">log in</button>
-    </form>`;
-    $('#login').addEventListener('submit', async e => {
-      e.preventDefault();
-      if (noApi()) return login('the order server isn’t connected yet.');
-      try { key = (await api('/api/admin/login', {method: 'POST', body: JSON.stringify({password: $('#pw').value})})).token; store.set('aayena-admin', key); boot(); }
-      catch (x) { login(x.message); }
-    });
-    $('#pw')?.focus();
-  }
+  function login() { document.dispatchEvent(new Event('admin-logout')); }
 
   async function boot() {
     root.innerHTML = `<div class="adm-shell">
-      <div class="adm-top"><div><p class="sec-num">aayena studio</p><h1 class="display h-md">orders</h1></div><div class="adm-top-r"><button class="btn btn-ghost btn-sm" id="refresh">refresh</button><button class="ulink" id="logout">log out</button></div></div>
+      <div class="adm-sub"><p class="lede">made-to-order requests: call, design approval, then making.</p><button class="btn btn-ghost btn-sm" id="refresh">refresh</button></div>
       <div class="filters adm-filters" id="filters"></div>
       <div class="adm-grid"><div class="adm-list" id="list"></div><div class="adm-detail" id="detail"><div class="adm-empty"><span class="ph-m"></span><p>pick an order to see it here</p></div></div></div>
     </div>`;
-    $('#logout').addEventListener('click', () => { store.del('aayena-admin'); key = ''; location.hash = ''; login(); });
     $('#refresh').addEventListener('click', refresh);
     $('#filters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; drawList(); } });
     $('#list').addEventListener('click', e => { const r = e.target.closest('[data-code]'); if (r) location.hash = r.dataset.code; });
@@ -389,6 +372,7 @@ function adminPage() {
   }
   function route() {
     const code = decodeURIComponent(location.hash.slice(1));
+    if (code && !code.startsWith('AYN-')) return;
     if (code) open(code); else { cur = null; $('#detail').innerHTML = '<div class="adm-empty"><span class="ph-m"></span><p>pick an order to see it here</p></div>'; root.querySelector('.adm-grid')?.classList.remove('open'); }
   }
   async function open(code) {
@@ -506,11 +490,12 @@ function adminPage() {
     } catch (x) { b.disabled = false; toast(x.message, null, false); }
   }
 
-  addEventListener('hashchange', () => { if (key) route(); });
-  key ? boot() : login();
+  const onHash = () => { if (!root.isConnected || !root.querySelector('.adm-grid')) return removeEventListener('hashchange', onHash); route(); };
+  addEventListener('hashchange', onHash);
+  boot();
 }
 
-if (page === 'checkout') checkout();
+if (page === 'custom') customRequest();
 if (page === 'order') orderPage();
-if (page === 'admin') adminPage();
+window.AayenaCustomAdmin = adminPage;
 })();

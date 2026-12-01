@@ -12,13 +12,20 @@ const waLink = text => `https://wa.me/${D.whatsapp}?text=${encodeURIComponent(te
 const igLink = `https://instagram.com/${D.instagram}`;
 const pUrl = p => `product.html?id=${p.id}`;
 const API = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : (D.apiBase || '')).replace(/\/$/, '');
+let session = null;
+try { session = JSON.parse(localStorage.getItem('aayena-user') || 'null'); } catch (e) {}
 async function api(path, opts = {}) {
-  const r = await fetch(API + path, {...opts, headers: {'content-type': 'application/json', ...(opts.headers || {})}});
+  const auth = session?.token && !opts.noAuth ? {authorization: 'Bearer ' + session.token} : {};
+  let r;
+  try { r = await fetch(API + path, {...opts, headers: {'content-type': 'application/json', ...auth, ...(opts.headers || {})}}); }
+  catch (e) { const err = new Error('we couldn’t reach our server — check your internet and try again'); err.fields = {}; err.status = 0; throw err; }
   let data = {}; try { data = await r.json(); } catch (e) {}
+  if (r.status === 401 && auth.authorization && !path.startsWith('/api/admin')) setSession(null);
   if (!r.ok) { const err = new Error(data.error || 'something went wrong, please try again'); err.fields = data.fields || {}; err.status = r.status; throw err; }
   return data;
 }
-const priceText = (p, qty = 1) => p.price == null ? 'Price on WhatsApp' : `from ${fmt(p.price * qty)}`;
+const buyable = p => !!p && Number.isFinite(p.price) && p.price > 0 && p.available !== false;
+const priceText = (p, qty = 1) => buyable(p) ? fmt(p.price * qty) : 'launching soon';
 const phImg = (label = 'photo coming soon') => `<div class="ph"><span class="ph-m"></span><small>${label}</small></div>`;
 
 const ICON = {
@@ -26,6 +33,7 @@ const ICON = {
   bag: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg>',
   menu: '<svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg>',
   close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.3 7.5-5.3s6.3 1.7 7.5 5.3"/></svg>',
   plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
   arrow: '<svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg>',
   star: '<svg class="star" viewBox="0 0 24 24"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>',
@@ -48,16 +56,18 @@ function chrome() {
           <a class="navlink" href="shop.html"${cur('shop')}>Shop</a>
           <div class="mega">
             <div><h4>Shop by mood</h4><ul>${moodLinks}</ul></div>
-            <div><h4>Shop</h4><ul><li><a href="shop.html">All mirrors</a></li><li><a href="affirmation.html">Affirmation mirrors</a></li></ul></div>
+            <div><h4>Shop</h4><ul><li><a href="shop.html">All mirrors</a></li><li><a href="custom.html">Custom orders</a></li><li><a href="affirmation.html">Affirmation mirrors</a></li></ul></div>
             <figure><img src="img/garden-detail.jpg" alt="" loading="lazy"><figcaption>every petal hand-set ✿</figcaption></figure>
           </div>
         </div>
+        <a href="custom.html"${cur('custom')}>Custom orders</a>
         <a href="affirmation.html"${cur('affirm')}>Affirmation mirrors</a>
         <a href="story.html"${cur('story')}>Our story</a>
       </nav>
       <div class="tools">
         <button class="icon-btn" data-open-search aria-label="Search">${ICON.search}</button>
         <a class="icon-btn hide-m" href="${igLink}" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r=".6" fill="currentColor"/></svg></a>
+        <button class="icon-btn acct-btn" id="acctBtn" aria-label="Your account">${ICON.user}</button>
         <button class="icon-btn" id="bagBtn" aria-label="Open bag">${ICON.bag}<span class="count" id="bagCount" data-n="0">0</span></button>
         <button class="icon-btn burger" id="burger" aria-label="Open menu" aria-expanded="false">${ICON.menu}</button>
       </div>
@@ -67,13 +77,15 @@ function chrome() {
     <div class="sheet-top"><a class="logo" href="index.html">${swan()}<b>aayena</b></a><button class="icon-btn" data-close-sheet aria-label="Close menu">${ICON.close}</button></div>
     <nav>
       <a href="shop.html">Shop <small>all mirrors</small></a>
+      <a href="custom.html">Custom <small>made for you</small></a>
+      <a href="account.html">Account <small>orders &amp; addresses</small></a>
       <a href="affirmation.html">Affirmations <small>coming soon</small></a>
       <a href="story.html">Our story <small>meet Anisha</small></a>
     </nav>
     <p class="eyebrow" style="margin:26px 0 0">Shop your aesthetic</p>
     <div class="moods">${D.moods.map(m => `<a class="chip" href="shop.html?mood=${m.id}">${esc(m.name)}</a>`).join('')}</div>
     <div class="sheet-foot">
-      <a class="btn btn-wa btn-block" href="${waLink('Hi Aayena! 👋')}" target="_blank" rel="noopener">Chat on WhatsApp</a>
+      <a class="btn btn-block" href="account.html">my orders</a>
       <a class="btn btn-ghost btn-block" href="${igLink}" target="_blank" rel="noopener">@${D.instagram}</a>
     </div>
   </div>
@@ -104,10 +116,10 @@ function chrome() {
       <div class="foot-intro"><p>Make your space <em>speak like you.</em></p><a class="btn btn-paper btn-sm" href="https://ig.me/m/${esc(D.instagram)}" target="_blank" rel="noopener">DM us on instagram</a></div>
       <div><h4>Shop</h4><ul><li><a href="shop.html">All mirrors</a></li>${D.products.map(p => `<li><a href="${pUrl(p)}">${esc(p.name)}</a></li>`).join('')}</ul></div>
       <div><h4>Explore</h4><ul><li><a href="affirmation.html">Affirmation mirrors</a></li><li><a href="story.html">Our story</a></li></ul></div>
-      <div><h4>Order &amp; help</h4><ul><li><a href="${waLink('Hi Aayena! 👋')}" target="_blank" rel="noopener">WhatsApp ${esc(D.phone)}</a></li><li><a href="${igLink}" target="_blank" rel="noopener">Instagram @${esc(D.instagram)}</a></li><li><a href="story.html#how">How ordering works</a></li><li><a href="story.html#faq">FAQs</a></li></ul></div>
+      <div><h4>Order &amp; help</h4><ul><li><a href="account.html">My orders</a></li><li><a href="custom.html">Custom orders</a></li><li><a href="${igLink}" target="_blank" rel="noopener">Instagram @${esc(D.instagram)}</a></li><li><a href="policies.html#shipping">Shipping</a></li><li><a href="policies.html#returns">Returns &amp; refunds</a></li><li><a href="story.html#faq">FAQs</a></li></ul></div>
     </div>
     <div class="wordmark" aria-hidden="true">aayena</div>
-    <div class="foot-base"><span>© ${new Date().getFullYear()} Aayena · Handmade mirrors, made to order.</span><span>Every piece hand-set, one at a time.</span></div>
+    <div class="foot-base"><span>© ${new Date().getFullYear()} Aayena · Handmade mirrors, made to order.</span><span><a href="policies.html#terms">Terms</a> · <a href="policies.html#privacy">Privacy</a> · <a href="policies.html#contact">Contact</a></span></div>
   </div>`;
   document.body.append(foot);
 }
@@ -147,7 +159,7 @@ function search() {
   const render = () => {
     const list = searchProducts(q.value);
     res.innerHTML = list.length ? list.map(p => `<a class="result" href="${pUrl(p)}">${p.images[0] ? `<img src="${p.images[0]}" alt="" loading="lazy">` : phImg()}<b>${esc(p.name)}</b><span>${esc(p.mat)} · ${priceText(p)}</span></a>`).join('')
-      : `<p class="noresult">Nothing yet for “${esc(q.value)}”. We make custom pieces though — <a href="${waLink('Hi Aayena! I’d love a custom mirror.')}" target="_blank" rel="noopener">message us your idea</a>.</p>`;
+      : `<p class="noresult">Nothing yet for “${esc(q.value)}”. We make custom pieces though — <a href="custom.html">request a custom mirror</a>.</p>`;
   };
   const open = v => { box.classList.toggle('open', v); document.body.style.overflow = v ? 'hidden' : ''; if (v) { render(); setTimeout(() => q.focus(), 50); } };
   $$('[data-open-search]').forEach(b => b.addEventListener('click', () => open(true)));
@@ -164,15 +176,13 @@ function search() {
 /* ---------- bag ---------- */
 let bag = [];
 try { bag = JSON.parse(localStorage.getItem('aayena-bag') || '[]'); if (!Array.isArray(bag)) bag = []; } catch (e) { bag = []; }
-let stage = 'bag', lastOrder = null;
-let details = {};
-try { details = JSON.parse(localStorage.getItem('aayena-details') || '{}') || {}; } catch (e) {}
+let stage = 'bag';
 const save = () => { try { localStorage.setItem('aayena-bag', JSON.stringify(bag)); } catch (e) {} };
 const count = () => bag.reduce((s, b) => s + b.qty, 0);
 const total = () => bag.reduce((s, b) => s + (b.price || 0) * b.qty, 0);
 const unpriced = () => bag.some(b => b.price == null);
 const totalText = () => (total() ? fmt(total()) : '') + (unpriced() ? (total() ? ' + ' : '') + 'quote' : '');
-const lineText = b => b.price == null ? 'Price on WhatsApp' : fmt(b.price * b.qty);
+const lineText = b => b.price == null ? 'launching soon' : fmt(b.price * b.qty);
 
 let tt;
 function toast(msg, img, action = true) {
@@ -188,25 +198,10 @@ function addItem(item, qty = 1) {
   const c = $('#bagCount'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
   toast(`${item.name} is in your bag`, item.img);
 }
-function addProduct(id, qty = 1, opts = {}) {
+function addProduct(id, qty = 1) {
   const p = byId[id]; if (!p) return;
-  const extra = [opts.colour && `${opts.colour} colourway`, opts.size && opts.size !== 'as shown' && `size: ${opts.size}`, opts.personal && `personalise: “${opts.personal}”`, opts.extra && `extra: ${opts.extra}`].filter(Boolean);
-  addItem({key: [p.id, ...extra].join('|'), id: p.id, name: p.name + ' mirror', img: p.images[0], price: p.price, note: extra.join(" · ")}, qty);
-}
-const orderRef = () => 'AYN-' + Date.now().toString(36).toUpperCase().slice(-6);
-function orderText(ref) {
-  const lines = bag.map(b => `• ${b.qty} × ${b.name} — ${b.price == null ? 'price please' : 'from ' + fmt(b.price * b.qty)}${b.note ? `\n   ${b.note}` : ''}`);
-  return [
-    `Hi Aayena! I'd like to place an order ✨`,
-    `Order ref: ${ref}`, '',
-    ...lines, '',
-    `Estimated total: from ${totalText()}`, '',
-    `Name: ${details.name || ''}`,
-    details.city ? `City / PIN: ${details.city}` : null,
-    details.gift ? `This is a gift 🎁` : null,
-    details.notes ? `Notes: ${details.notes}` : null,
-    '', `Could you confirm the final price, delivery date and payment details?`,
-  ].filter(l => l !== null).join('\n');
+  if (!buyable(p)) { toast(`${p.name} is launching soon — not on sale yet`, p.images[0], false); return; }
+  addItem({key: p.id, id: p.id, name: p.name + ' mirror', img: p.images[0], price: p.price, note: p.specs?.size || ''}, qty);
 }
 function renderBag() {
   const n = count(), c = $('#bagCount');
@@ -214,32 +209,12 @@ function renderBag() {
   $('#bagNote').textContent = n ? `(${n})` : '';
 
   const body = $('#drawerBody'), foot = $('#drawerFoot');
-  if (stage === 'done' && lastOrder) {
-    body.innerHTML = `<div class="done"><div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-      <h3>Order sent <span class="it maroon">to WhatsApp</span></h3>
-      <p class="lede" style="font-size:16px">Ref <b>${lastOrder.ref}</b>. Hit send in WhatsApp and we'll reply with the final price, delivery date and payment details. Every mirror is made to order, so this is where we make it yours.</p>
-      <p class="fine">WhatsApp didn't open? <a href="${lastOrder.link}" target="_blank" rel="noopener">Tap here to try again</a> or message ${esc(D.phone)}.</p></div>`;
-    foot.innerHTML = `<button class="btn btn-block" data-finish>Clear bag &amp; keep browsing</button><button class="btn btn-ghost btn-block" data-back-bag>Back to my bag</button>`;
-    return;
-  }
   if (!bag.length) {
     stage = 'bag';
     body.innerHTML = `<div class="empty"><div class="ring"></div><p class="big">Nothing here yet.</p><p class="fine">Your walls are waiting.</p><a class="btn btn-sm" href="shop.html">Shop the mirrors</a></div>`;
     foot.innerHTML = ''; foot.hidden = true; return;
   }
   foot.hidden = false;
-  if (stage === 'details') {
-    body.innerHTML = `<form class="form" id="detailsForm" novalidate>
-      <div class="summary">${bag.map(b => `<div><span>${b.qty} × ${esc(b.name)}</span><span>${lineText(b)}</span></div>`).join('')}<div style="border-top:1px solid rgba(30,27,38,.15);padding-top:6px;font-weight:600"><span>Estimated total</span><span>from ${totalText()}</span></div></div>
-      <div class="field"><label for="dName">Your name *</label><input id="dName" name="name" required autocomplete="name" value="${esc(details.name)}"></div>
-      <div class="field"><label for="dCity">City &amp; PIN code</label><input id="dCity" name="city" autocomplete="postal-code" placeholder="e.g. Jaipur 302001" value="${esc(details.city)}"></div>
-      <div class="field"><label for="dNotes">Anything we should know?</label><textarea id="dNotes" name="notes" placeholder="Wall size, colours, a date you need it by…">${esc(details.notes)}</textarea></div>
-      <label style="display:flex;gap:10px;align-items:center;font-size:14.5px"><input type="checkbox" name="gift" ${details.gift ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--maroon)"> This is a gift</label>
-    </form>`;
-    foot.innerHTML = `<button class="btn btn-wa btn-block" data-send>Send order on WhatsApp <span class="arr">→</span></button><button class="ulink" data-back-bag style="justify-self:center">Back to bag</button>
-      <p class="fine">No payment here. We confirm the final price and timeline on WhatsApp first.</p>`;
-    return;
-  }
   body.innerHTML = bag.map((b, i) => `
     <div class="line">
       ${b.img ? `<img src="${b.img}" alt="">` : `<div class="swatch">${esc(b.name.replace(/ mirror$/, ''))}</div>`}
@@ -252,20 +227,14 @@ function renderBag() {
         <button class="rm" data-rm="${i}">Remove</button>
       </div>
     </div>`).join('');
-  foot.innerHTML = `<div class="totals"><span class="eyebrow">Estimated total</span><b>${totalText()}</b></div>
-    <p class="fine">starting prices. no payment today — we call you to confirm every detail and the final price before we make anything.</p>
+  const ship = D.shop?.shippingFee ? (D.shop.freeShippingAbove && total() >= D.shop.freeShippingAbove ? 'free delivery' : `+ ${fmt(D.shop.shippingFee)} delivery`) : 'free delivery';
+  foot.innerHTML = `<div class="totals"><span class="eyebrow">Subtotal</span><b>${totalText()}</b></div>
+    <p class="fine">${unpriced() ? 'items marked “launching soon” can’t be bought yet and will be left out. ' : ''}${ship} · ${esc(D.shop?.dispatch || 'handmade to order')}</p>
     <a class="btn btn-block" href="checkout.html">checkout <span class="arr">→</span></a>`;
 }
 const drawer = () => $('#drawer');
 function openBag() { renderBag(); drawer().classList.add('open'); $('#scrim').classList.add('open'); drawer().setAttribute('aria-hidden', 'false'); $('#closeBag').focus(); document.body.style.overflow = 'hidden'; }
 function closeBag() { drawer()?.classList.remove('open'); $('#scrim')?.classList.remove('open'); drawer()?.setAttribute('aria-hidden', 'true'); if (!$('#search').classList.contains('open') && !$('#sheet').classList.contains('open')) document.body.style.overflow = ''; }
-function captureDetails() {
-  const f = $('#detailsForm'); if (!f) return true;
-  details = {name: f.name.value.trim(), city: f.city.value.trim(), notes: f.notes.value.trim(), gift: f.gift.checked};
-  try { localStorage.setItem('aayena-details', JSON.stringify(details)); } catch (e) {}
-  if (!details.name) { f.name.focus(); f.name.style.borderColor = 'var(--pink)'; toast('Add your name so we know who it’s for', null, false); return false; }
-  return true;
-}
 function bagEvents() {
   $('#bagBtn').addEventListener('click', openBag);
   $('#closeBag').addEventListener('click', closeBag);
@@ -280,20 +249,94 @@ function bagEvents() {
     if (q) { const i = +q.dataset.q; bag[i].qty += +q.dataset.d; if (bag[i].qty <= 0) bag.splice(i, 1); save(); renderBag(); }
     const rm = e.target.closest('[data-rm]');
     if (rm) { bag.splice(+rm.dataset.rm, 1); save(); renderBag(); }
-    if (e.target.closest('[data-checkout]')) { stage = 'details'; renderBag(); setTimeout(() => $('#dName')?.focus(), 50); }
-    if (e.target.closest('[data-back-bag]')) { captureDetails(); stage = 'bag'; renderBag(); }
-    if (e.target.closest('[data-send]')) {
-      if (!captureDetails()) return;
-      const ref = orderRef(), link = waLink(orderText(ref));
-      lastOrder = {ref, link}; stage = 'done'; renderBag();
-      window.open(link, '_blank', 'noopener');
-    }
-    if (e.target.closest('[data-finish]')) { bag = []; save(); stage = 'bag'; lastOrder = null; renderBag(); closeBag(); }
   });
   addEventListener('storage', e => { if (e.key === 'aayena-bag') { try { bag = JSON.parse(e.newValue || '[]'); } catch (x) {} renderBag(); } });
   renderBag();
 }
 
+
+/* ---------- account: Google sign-in ---------- */
+const listeners = new Set();
+function setSession(v) {
+  session = v;
+  try { v ? localStorage.setItem('aayena-user', JSON.stringify(v)) : localStorage.removeItem('aayena-user'); } catch (e) {}
+  paintAccount(); listeners.forEach(f => f(v?.user || null));
+}
+function paintAccount() {
+  const b = $('#acctBtn'); if (!b) return;
+  const u = session?.user;
+  b.classList.toggle('in', !!u);
+  b.setAttribute('aria-label', u ? 'Your account' : 'Sign in');
+  b.innerHTML = u?.picture ? `<img src="${esc(u.picture)}" alt="" referrerpolicy="no-referrer">` : u ? `<span class="initial">${esc((u.name || u.email)[0].toUpperCase())}</span>` : ICON.user;
+}
+let cfgP = null;
+const authConfig = () => cfgP || (cfgP = api('/api/auth/config', {noAuth: true}).catch(() => ({google: !!D.googleClientId, googleClientId: D.googleClientId || null, dev: false})));
+let gsiP = null;
+const loadGsi = () => gsiP || (gsiP = new Promise((ok, no) => {
+  if (window.google?.accounts?.id) return ok();
+  const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
+  sc.onload = ok; sc.onerror = () => { gsiP = null; no(new Error('Google sign-in couldn’t load — check your connection and try again')); };
+  document.head.append(sc);
+}));
+let pending = null;
+function signIn(reason) {
+  if (session?.user) return Promise.resolve(session.user);
+  if (pending) return pending.p;
+  let resolve; const p = new Promise(r => (resolve = r)); pending = {p, resolve};
+  const m = $('#signin');
+  $('#siReason').textContent = reason || 'to place orders, track deliveries and leave comments.';
+  $('#siErr').hidden = true;
+  m.classList.add('open'); $('#scrim').classList.add('open', 'top'); document.body.style.overflow = 'hidden';
+  const btn = $('#gsiBtn'); btn.innerHTML = '<span class="si-load">one sec…</span>';
+  authConfig().then(async cfg => {
+    const id = D.googleClientId || cfg.googleClientId;
+    $('#siDev').hidden = !cfg.dev;
+    if (!id) { btn.innerHTML = cfg.dev ? '' : `<p class="fine">sign-in is being set up — please check back very soon, or <a href="https://ig.me/m/${esc(D.instagram)}" target="_blank" rel="noopener">DM us on instagram</a>.</p>`; return; }
+    try {
+      await loadGsi();
+      google.accounts.id.initialize({client_id: id, callback: onGoogle, ux_mode: 'popup', auto_select: false, itp_support: true, context: 'signin'});
+      btn.innerHTML = '';
+      google.accounts.id.renderButton(btn, {theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'center', width: Math.min(320, btn.clientWidth || 300)});
+    } catch (e) { btn.innerHTML = `<p class="fine">${esc(e.message)}</p>`; }
+  });
+  return p;
+}
+async function onGoogle({credential}) {
+  try { finish(await api('/api/auth/google', {method: 'POST', body: JSON.stringify({credential}), noAuth: true})); }
+  catch (e) { const er = $('#siErr'); er.textContent = e.message; er.hidden = false; }
+}
+function finish(r) {
+  setSession(r); const u = r.user;
+  closeSignin(); toast(`hi ${String(u.name || '').split(' ')[0].toLowerCase() || 'there'}, you’re signed in ✦`, null, false);
+}
+function closeSignin() {
+  $('#signin').classList.remove('open'); $('#scrim').classList.remove('top');
+  if (!$('#drawer').classList.contains('open')) { $('#scrim').classList.remove('open'); document.body.style.overflow = ''; }
+  if (pending) { const r = pending.resolve; pending = null; r(session?.user || null); }
+}
+function signOut() { setSession(null); try { window.google?.accounts?.id?.disableAutoSelect(); } catch (e) {} }
+function accountUi() {
+  const m = document.createElement('div');
+  m.className = 'signin'; m.id = 'signin'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'siTitle');
+  m.innerHTML = `<button class="icon-btn si-x" type="button" data-close-signin aria-label="Close">${ICON.close}</button>
+    ${swan('si-swan')}<h2 id="siTitle">sign in to <span class="it">aayena</span></h2>
+    <p class="si-why" id="siReason"></p>
+    <div class="si-btn" id="gsiBtn"></div>
+    <form class="si-dev" id="siDev" hidden><p class="fine">test sign-in (only on a test server)</p><input name="email" type="email" placeholder="email" value="test@example.com" aria-label="test email"><button class="btn btn-sm" type="submit">sign in for testing</button></form>
+    <p class="si-err" id="siErr" role="alert" hidden></p>
+    <p class="fine si-fine">we only use your name and email for your orders. by continuing you agree to our <a href="policies.html#terms">terms</a> and <a href="policies.html#privacy">privacy policy</a>.</p>`;
+  document.body.append(m);
+  m.addEventListener('click', e => { if (e.target.closest('[data-close-signin]')) closeSignin(); });
+  $('#siDev').addEventListener('submit', async e => {
+    e.preventDefault();
+    try { finish(await api('/api/auth/dev', {method: 'POST', body: JSON.stringify({email: e.target.email.value, name: e.target.email.value.split('@')[0]}), noAuth: true})); }
+    catch (x) { const er = $('#siErr'); er.textContent = x.message; er.hidden = false; }
+  });
+  $('#scrim').addEventListener('click', () => { if (m.classList.contains('open')) closeSignin(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && m.classList.contains('open')) closeSignin(); });
+  $('#acctBtn').addEventListener('click', () => { if (session?.user) location.href = 'account.html'; else signIn(); });
+  paintAccount();
+}
 
 /* ---------- reviews ---------- */
 function reviewWall(el, only) {
@@ -374,10 +417,10 @@ function card(p, i, opts = {}) {
       ${alt ? `<img class="alt" src="${alt}" alt="" loading="lazy" width="825" height="1100">` : ''}
       ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}
     </a>
-    <button class="quick" data-add="${p.id}" aria-label="Add ${esc(p.name)} to bag">${ICON.plus}<span>Add to bag</span></button></div>
+    ${buyable(p) ? `<button class="quick" data-add="${p.id}" aria-label="Add ${esc(p.name)} to bag">${ICON.plus}<span>Add to bag</span></button>` : ''}</div>
     <div class="card-info">
       <h3><a href="${pUrl(p)}">${esc(p.name)} <em>mirror</em></a></h3>
-      <span class="price">${p.price == null ? '<small>price on WhatsApp</small>' : `<small>from</small>${fmt(p.price)}`}</span>
+      <span class="price">${buyable(p) ? fmt(p.price) : '<small>launching soon</small>'}</span>
       <p>${esc(p.line)}</p>
       ${opts.tags ? `<div class="card-tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
     </div>
@@ -432,8 +475,8 @@ function dividers() {
   if (foot) { const d = document.createElement('div'); d.className = 'checker'; d.setAttribute('aria-hidden', 'true'); foot.before(d); }
 }
 
-chrome(); announce(); header(); search(); bagEvents(); dividers();
-window.Aayena = {API, api, bagApi: {get: () => bag, clear: () => { bag = []; save(); renderBag(); }}, affirmBuilder, priceText, phImg, reviewWall, feelForm, D, $, $$, fmt, esc, byId, card, addItem, addProduct, waLink, igLink, pUrl, ICON, swan, reduce, observeNew, searchProducts, toast};
+chrome(); announce(); header(); search(); bagEvents(); accountUi(); dividers();
+window.Aayena = {auth: {user: () => session?.user || null, signIn, signOut, onChange: f => listeners.add(f), setUser: u => session && setSession({...session, user: u})}, buyable, API, api, bagApi: {get: () => bag, clear: () => { bag = []; save(); renderBag(); }}, affirmBuilder, priceText, phImg, reviewWall, feelForm, D, $, $$, fmt, esc, byId, card, addItem, addProduct, waLink, igLink, pUrl, ICON, swan, reduce, observeNew, searchProducts, toast};
 let ran = false;
 const start = () => { if (!ran) { ran = true; motion(); } };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start);

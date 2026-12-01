@@ -3,6 +3,7 @@ import cors from 'cors';
 import crypto from 'node:crypto';
 import {q, migrate} from './db.js';
 import {customerEmail, sendMail, notifyAdmin, rupees} from './notify.js';
+import {mountShop} from './shop.js';
 
 const env = process.env;
 const app = express();
@@ -13,10 +14,10 @@ app.disable('x-powered-by');
 const origins = (env.CORS_ORIGINS || env.SITE_URL || '*').split(',').map(s => s.trim().replace(/\/$/, '')).filter(Boolean);
 app.use(cors({
   origin: (o, cb) => cb(null, !o || origins.includes('*') || origins.includes(o) || /^http:\/\/localhost(:\d+)?$/.test(o)),
-  methods: ['GET', 'POST', 'PATCH'],
+  methods: ['GET', 'POST', 'PATCH', 'DELETE'],
   allowedHeaders: ['content-type', 'authorization'],
 }));
-app.use(express.json({limit: '14mb'}));
+app.use(express.json({limit: '14mb', verify: (req, _res, buf) => { if (req.originalUrl.startsWith('/api/razorpay/')) req.rawBody = buf; }}));
 
 /* ---------- statuses ---------- */
 export const STATUSES = ['new', 'no_answer', 'call_done', 'design_sent', 'changes_requested', 'confirmed', 'paid', 'making', 'shipped', 'delivered', 'cancelled'];
@@ -111,18 +112,19 @@ app.post('/api/orders', async (req, res) => {
   if (Object.keys(errors).length) return res.status(422).json({error: 'please check the highlighted fields', fields: errors});
   const {rows: [{nextval}]} = await q("select nextval('order_code_seq')");
   const code = 'AYN-' + nextval, tok = token();
+  const who = await shop.currentUser(req);
   const history = JSON.stringify([{status: 'new', at: now(), by: 'customer'}]);
   const {rows: [saved]} = await q(
-    `insert into orders (code, token, name, phone, email, address, city, pincode, call_slot, call_days, items, notes, is_gift, history)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) returning *`,
-    [code, tok, o.name, o.phone, o.email, o.address, o.city, o.pincode, o.call_slot, o.call_days, JSON.stringify(o.items), o.notes, o.is_gift, history]);
+    `insert into orders (code, token, name, phone, email, address, city, pincode, call_slot, call_days, items, notes, is_gift, history, user_id)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) returning *`,
+    [code, tok, o.name, o.phone, o.email, o.address, o.city, o.pincode, o.call_slot, o.call_days, JSON.stringify(o.items), o.notes, o.is_gift, history, who?.id || null]);
   for (const img of images) await q('insert into order_images (order_id, mime, data) values ($1,$2,$3)', [saved.id, img.mime, img.data]);
 
   res.status(201).json({code, token: tok});
 
   const est = o.items.reduce((s, i) => s + (i.price || 0) * i.qty, 0);
   sendMail(saved.email, customerEmail('received', saved));
-  notifyAdmin(`new order ${code} ✦ ${o.name}`, [
+  notifyAdmin(`new custom request ${code} ✦ ${o.name}`, [
     `${o.items.map(i => `${i.qty} × ${i.name}${i.note ? ` (${i.note})` : ''}`).join('; ')}`,
     `estimate: ${est ? 'from ' + rupees(est) : 'price on call'}`,
     `call: ${o.phone} · ${o.call_slot || 'any time'}${o.call_days ? ', ' + o.call_days : ''}`,
@@ -247,6 +249,9 @@ app.post('/api/admin/orders/:code/status', admin, async (req, res) => {
   res.json(rest);
   if (EMAIL_ON.has(status) && req.body?.notify !== false) sendMail(u.email, customerEmail(status, u));
 });
+
+/* ---------- shop ---------- */
+const shop = mountShop(app, {admin, limit, bad, str});
 
 /* ---------- errors ---------- */
 app.use((err, _req, res, _next) => {

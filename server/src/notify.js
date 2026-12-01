@@ -22,7 +22,7 @@ export const orderLink = o => `${SITE}/order.html?o=${encodeURIComponent(o.code)
 export const adminLink = o => `${SITE}/admin.html#${encodeURIComponent(o.code)}`;
 
 /* ---------- email layout in the site's look ---------- */
-function layout({title, preheader = '', body, cta}) {
+export function layout({title, preheader = '', body, cta}) {
   return `<!doctype html><html><body style="margin:0;background:${CREAM};font-family:Helvetica,Arial,sans-serif;color:#1E1B26">
   <span style="display:none;opacity:0;font-size:1px">${esc(preheader)}</span>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${CREAM}"><tr><td align="center" style="padding:24px 12px">
@@ -37,13 +37,13 @@ function layout({title, preheader = '', body, cta}) {
     <tr><td style="padding:18px 28px 26px;font-size:13px;color:#7A7280;line-height:1.5">made by hand, made for you · <a href="https://instagram.com/${esc(env.INSTAGRAM || 'theaayena')}" style="color:${BRAND}">@${esc(env.INSTAGRAM || 'theaayena')}</a><br>reply to this email if anything looks off.</td></tr>
   </table></td></tr></table></body></html>`;
 }
-const p = t => `<p style="margin:0 0 12px;font-size:16px;line-height:1.6">${t}</p>`;
+export const p = t => `<p style="margin:0 0 12px;font-size:16px;line-height:1.6">${t}</p>`;
 
 function itemsTable(o) {
   const rows = (o.items || []).map(i => `<tr><td style="padding:10px 0;border-bottom:1px solid ${BLUSH}"><b>${esc(i.qty)} × ${esc(i.name)}</b>${i.note ? `<br><span style="color:#7A7280;font-size:14px">${esc(i.note)}</span>` : ''}</td><td align="right" style="padding:10px 0;border-bottom:1px solid ${BLUSH};white-space:nowrap">${i.price ? 'from ' + rupees(i.price * i.qty) : 'price on call'}</td></tr>`).join('');
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 16px;font-size:15px">${rows}</table>`;
 }
-function summaryBox(rows) {
+export function summaryBox(rows) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BLUSH};border-radius:14px;margin:6px 0 14px">${rows.filter(r => r[1]).map(([k, v]) => `<tr><td style="padding:10px 16px;font-size:14px;color:#4A4552;width:38%;vertical-align:top">${esc(k)}</td><td style="padding:10px 16px;font-size:15px;color:#1E1B26">${v}</td></tr>`).join('')}</table>`;
 }
 
@@ -53,8 +53,8 @@ export function customerEmail(kind, o) {
   const first = esc(String(o.name).split(' ')[0].toLowerCase());
   const T = {
     received: {
-      subject: `order ${o.code} received ✦`,
-      title: `we got your order, ${first}!`,
+      subject: `custom request ${o.code} received ✦`,
+      title: `we got your custom request, ${first}!`,
       body: p(`order <b>${esc(o.code)}</b> is in. we’ll <b>call you within 24 hours</b>${o.call_slot ? ` (you picked <b>${esc(o.call_slot)}</b>${o.call_days ? `, ${esc(o.call_days)}` : ''})` : ''} to get every detail exactly right.`) + itemsTable(o) + p('no payment yet — we confirm everything with you first.'),
       cta: {label: 'track your order', href: link},
     },

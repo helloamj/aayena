@@ -95,5 +95,4 @@ window.Aayena.reviewWall($('#revWall'));
 window.Aayena.feelForm($('#feel'));
 
 /* finale */
-$('#customWa').href = `https://ig.me/m/${D.instagram}`;
 })();

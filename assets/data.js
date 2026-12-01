@@ -7,6 +7,25 @@ window.AAYENA = {
   siteUrl: 'https://aayena.vercel.app/',
   /* Order backend (Render). Set after deploy; localhost is detected automatically. */
   apiBase: 'https://aayena-api.onrender.com',
+  /* Google sign-in "Client ID" from Google Cloud (public, safe to keep here). */
+  googleClientId: '',
+
+  /* Shown on the policies & contact page (Razorpay checks these). Leave '' to hide a line. */
+  business: {
+    legalName: '',          // e.g. 'Anisha <surname>' (as on the PAN / bank account used for Razorpay)
+    email: '',              // support email customers can write to
+    address: '',            // business / pickup address, city, state, PIN
+    hours: 'Mon–Sat, 11am–7pm IST',
+  },
+
+  /* Shop settings. shippingFee in ₹ (0 = free). freeShippingAbove: ₹ amount or null.
+     dispatch: what we promise on every product page. */
+  shop: {
+    shippingFee: 0,
+    freeShippingAbove: null,
+    dispatch: 'handmade to order · ships in 5–7 days',
+    returns: 'Because every piece is handmade to order, we don’t take returns. If your mirror arrives damaged, send us your unboxing video within 48 hours and we’ll replace it free.',
+  },
 
   announcements: [
     'Affirmation mirrors are coming soon ✦',
@@ -38,6 +57,17 @@ window.AAYENA = {
       alt: 'Round mirror edged with crochet flowers and butterflies, lying on dry grass',
       story: ['Every daisy, sunflower and butterfly on Garden is crocheted and wired onto the frame by hand, so no two are exactly alike.', 'It’s soft, textured and a little dreamy — the kind of mirror that makes a corner feel like a hug.'],
       perfectFor: ['cosy bedrooms', 'vanity corners', 'gifting a soft girl'],
+      /* Product details shown on the page. Leave a value null to hide that row. */
+      specs: {
+        size: null,
+        mirror: 'Round glass mirror',
+        material: 'Crocheted cotton-yarn daisies, sunflowers and butterflies, wired onto the frame by hand',
+        finish: 'Soft, textured florals · every piece slightly different',
+        hanging: null,
+        weight: null,
+        care: 'Dust the flowers with a soft dry brush. Wipe the glass with a barely damp cloth. Keep away from water and direct sun.',
+      },
+      available: true,
       size: null,
     },
     {
@@ -51,6 +81,16 @@ window.AAYENA = {
       alt: 'Rectangular mirror framed in white pearl beads, on grass with pink flowers',
       story: ['Triple rows of pearl beads wrap the glass in a soft, bridal halo. Clean, glossy and quietly dramatic.', 'It’s the most-gifted design in the studio, and it looks even better with a ribbon bow.'],
       perfectFor: ['minimal rooms', 'bridal gifts', 'study desks'],
+      specs: {
+        size: null,
+        mirror: 'Rectangle glass mirror',
+        material: 'Triple rows of pearl beads, set by hand around the glass',
+        finish: 'Glossy, bridal, minimal',
+        hanging: null,
+        weight: null,
+        care: 'Wipe the pearls and glass gently with a soft dry cloth. Keep away from water and perfume.',
+      },
+      available: true,
       size: null,
     },
     {
@@ -64,6 +104,17 @@ window.AAYENA = {
       alt: 'Aayena convex mirror',
       story: ['A curved convex mirror that pulls your whole room into one reflection — bold on the wall, fun up close.', 'Like every Aayena piece, it’s handmade and can be customised to fit your space.'],
       perfectFor: ['statement walls', 'entryways', 'rooms that need a moment'],
+      specs: {
+        size: null,
+        mirror: 'Convex (curved) mirror — shows the whole room',
+        material: 'Handmade frame',
+        finish: null,
+        hanging: null,
+        weight: null,
+        care: 'Wipe the glass with a barely damp cloth. Dust the frame with a soft dry brush.',
+      },
+      /* price is null, so this shows "launching soon" instead of a buy button */
+      available: true,
       size: null,
     },
   ],

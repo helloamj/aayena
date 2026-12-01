@@ -20,22 +20,30 @@
   <section class="sec how-inq" id="how">
     <div class="wrap">
       <div class="sec-head">
-        <div><p class="sec-num">how it works</p><h2 class="display h-md words">from your idea <span class="it maroon">to your wall.</span></h2></div>
-        <p class="lede rv">no checkout stress. you place an order request, we call you to get it exactly right, and only then do we start making it.</p>
+        <div><p class="sec-num">how it works</p><h2 class="display h-md words">from our studio <span class="it maroon">to your wall.</span></h2></div>
+        <p class="lede rv">order in a minute, pay securely, and we hand-make your mirror and ship it to your door with tracking.</p>
       </div>
       <div class="steps4" id="steps4"></div>
     </div>
   </section>
 
-  <section class="sec reviews" id="reviews">
-    <div class="wrap rev-grid">
-      <div class="rev-head">
-        <p class="sec-num">kind words</p>
-        <h2 class="display h-md">own this one? <span class="it maroon">tell us how it feels.</span></h2>
-        <p class="tag">made with love, read with love.</p>
-        <p class="lede" style="margin-top:16px" id="pRevLede">no reviews for this design yet. yours could be the first one pinned up on this page.</p>
+  <section class="sec comments" id="comments">
+    <div class="wrap cm-grid">
+      <div class="cm-head">
+        <p class="sec-num">comments</p>
+        <h2 class="display h-md">what people <span class="it maroon">are saying.</span></h2>
+        <div class="cm-summary" id="cmSummary"><p class="lede">questions, love notes, photos of where it hangs — say it here.</p></div>
       </div>
-      <div class="feel" id="pFeel"></div>
+      <div class="cm-main">
+        <form class="cm-form" id="cmForm" novalidate>
+          <div class="cm-rate" role="radiogroup" aria-label="Your rating (optional)"><span class="lab">your rating <small>optional</small></span>
+            <div class="stars-in" id="cmStars"></div></div>
+          <div class="field"><label for="cmBody" class="sr-only">your comment</label><textarea id="cmBody" name="body" maxlength="800" rows="3" placeholder="write a comment…"></textarea></div>
+          <div class="cm-actions"><span class="fine" id="cmWho"></span><button class="btn btn-sm" type="submit" id="cmPost">post comment</button></div>
+          <p class="cm-err" id="cmErr" role="alert" hidden></p>
+        </form>
+        <ol class="cm-list" id="cmList" aria-live="polite"><li class="cm-empty">loading comments…</li></ol>
+      </div>
     </div>
   </section>
 
@@ -43,7 +51,7 @@
     <div class="wrap">
       <h2 class="display mega-h words">more <span class="it">mirrors</span></h2>
       <div class="coll-row rv">
-        <p class="lede">every design is a starting point. pick the one closest to your vibe, then tell us what to change.</p>
+        <p class="lede">every piece is made by hand in our studio. want something different? <a href="custom.html" style="color:inherit">request a custom mirror</a>.</p>
         <a class="btn btn-paper btn-sm" href="shop.html">see all mirrors <span class="arr">→</span></a>
       </div>
       <div class="drop-grid" id="related"></div>

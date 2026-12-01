@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Policies & contact · Aayena</title>
+<meta name="description" content="Aayena terms, privacy, shipping, returns & refunds, and how to contact us.">
+<meta name="theme-color" content="#4A1714">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/genz.css">
+<link rel="stylesheet" href="assets/responsive.css">
+</head>
+<body data-page="policies">
+<main id="main">
+  <header class="page-head">
+    <div class="wrap">
+      <p class="crumbs"><a href="index.html">home</a> / policies</p>
+      <div class="row">
+        <h1 class="display h-lg words">the fine <span class="it maroon">print.</span></h1>
+        <p class="lede rv">short, plain and honest. last updated <span id="upd"></span>.</p>
+      </div>
+    </div>
+  </header>
+  <section class="wrap pol">
+    <nav class="pol-nav" aria-label="Policies"><a href="#contact">contact</a><a href="#shipping">shipping</a><a href="#returns">returns &amp; refunds</a><a href="#cancel">cancellations</a><a href="#terms">terms</a><a href="#privacy">privacy</a></nav>
+    <div class="pol-body">
+      <article id="contact"><h2>contact us</h2>
+        <dl class="pol-dl" id="contactDl"></dl>
+        <p>for anything about an order, reply to your order email or include your order number (like <b>AY-10001</b>) in your message. we reply within one working day.</p>
+      </article>
+
+      <article id="shipping"><h2>shipping &amp; delivery</h2>
+        <ul>
+          <li>we ship across india. every mirror is handmade to order, so it’s dispatched within the time shown on the product page (currently <b class="js-dispatch"></b>).</li>
+          <li>delivery charge: <b class="js-ship"></b>. any charge is shown in your bag and at checkout before you pay.</li>
+          <li>once dispatched, couriers usually take 3–7 working days depending on your PIN code. you’ll get a tracking link by email the day it ships, and you can follow it in <a href="account.html">your orders</a>.</li>
+          <li>every mirror is wrapped in protective padding for the journey. please check the address carefully at checkout — we can’t redirect a parcel once it has shipped.</li>
+        </ul>
+      </article>
+
+      <article id="returns"><h2>returns &amp; refunds</h2>
+        <p class="js-returns"></p>
+        <ul>
+          <li><b>damaged in transit:</b> record a video while unboxing and send it to us within <b>48 hours</b> of delivery. we’ll send a free replacement, or a full refund if a replacement isn’t possible.</li>
+          <li><b>wrong item:</b> if we sent the wrong design, tell us within 48 hours and we’ll fix it at no cost to you.</li>
+          <li><b>change of mind:</b> because each piece is made by hand for you, we can’t accept returns for a change of mind, and small differences between pieces are part of being handmade.</li>
+          <li><b>refunds</b> go back to the original payment method and usually reach you within <b>5–7 working days</b> after we approve them.</li>
+        </ul>
+      </article>
+
+      <article id="cancel"><h2>cancellations</h2>
+        <ul>
+          <li>an order that hasn’t been paid yet can be cancelled any time from <a href="account.html">your orders</a>.</li>
+          <li>a paid order can be cancelled for a full refund until we start making it — message us within <b>24 hours</b> of ordering.</li>
+          <li>custom orders can be cancelled until you approve the design. once you approve and we start, they can’t be cancelled.</li>
+        </ul>
+      </article>
+
+      <article id="terms"><h2>terms of use</h2>
+        <ul>
+          <li>this website is run by <span class="js-legal">aayena</span>. by placing an order you agree to these terms and the policies on this page.</li>
+          <li>prices are in indian rupees and shown at checkout before you pay. we may update prices or designs at any time; an order you’ve already paid for isn’t affected.</li>
+          <li>photos show the actual pieces, but every mirror is handmade, so colours, beads and flowers can vary slightly from piece to piece.</li>
+          <li>an order is confirmed once payment is received. if we can’t fulfil a paid order for any reason, we’ll refund you in full.</li>
+          <li>payments are processed securely by our payment partner (Razorpay). we never see or store your card or bank details.</li>
+          <li>comments you post on product pages must be your own and respectful. we may remove comments that are spam, abusive or off-topic.</li>
+          <li>designs, photos and text on this site belong to aayena — please don’t copy them for commercial use.</li>
+          <li>these terms are governed by the laws of india.</li>
+        </ul>
+      </article>
+
+      <article id="privacy"><h2>privacy</h2>
+        <ul>
+          <li><b>what we collect:</b> your name, email and profile photo from google when you sign in; the phone number and delivery addresses you give us; your orders and comments.</li>
+          <li><b>why:</b> only to make, ship and support your orders, to email you about them, and to show your comments with your first name.</li>
+          <li><b>who sees it:</b> our small team; the courier (name, phone and address, to deliver); and our payment partner when you pay. we never sell your data.</li>
+          <li><b>on your device:</b> we store your bag and sign-in on your browser so you don’t lose them. we don’t use advertising trackers.</li>
+          <li><b>your choices:</b> you can edit your phone and addresses in <a href="account.html">your account</a>, and ask us to delete your account and data any time.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(() => {
+  const {D, $, $$, esc, fmt} = window.Aayena, S = D.shop || {}, B = D.business || {};
+  $('#upd').textContent = '1 december 2026';
+  $$('.js-dispatch').forEach(e => e.textContent = (S.dispatch || 'handmade to order').replace(/^handmade to order · /, ''));
+  $$('.js-ship').forEach(e => e.textContent = S.shippingFee ? `${fmt(S.shippingFee)}${S.freeShippingAbove ? `, free above ${fmt(S.freeShippingAbove)}` : ''}` : 'free across india');
+  $$('.js-returns').forEach(e => e.textContent = S.returns || '');
+  if (B.legalName) $$('.js-legal').forEach(e => e.textContent = `${B.legalName} (aayena)`);
+  const rows = [['business', B.legalName ? `${B.legalName} · trading as aayena` : 'aayena'], ['email', B.email && `<a href="mailto:${esc(B.email)}">${esc(B.email)}</a>`],
+    ['phone', D.phone && `<a href="tel:${esc(D.phone.replace(/\s/g, ''))}">${esc(D.phone)}</a>`], ['instagram', `<a href="https://instagram.com/${esc(D.instagram)}" target="_blank" rel="noopener">@${esc(D.instagram)}</a>`],
+    ['address', B.address && esc(B.address)], ['hours', B.hours && esc(B.hours)]];
+  $('#contactDl').innerHTML = rows.filter(r => r[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+})();
+</script>
+</body>
+</html>
