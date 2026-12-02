@@ -5,7 +5,18 @@ const SITE = (env.SITE_URL || 'http://localhost:8765').replace(/\/$/, '');
 const BRAND = '#4A1714', CREAM = '#FBF6F0', BLUSH = '#F3E4E1';
 
 let transport = null;
-if (env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS) {
+// Resend over HTTPS (works on hosts that block SMTP ports, like Render's free plan)
+const RESEND_KEY = env.RESEND_API_KEY || (/resend\.com$/.test(env.SMTP_HOST || '') ? env.SMTP_PASS : '');
+if (RESEND_KEY) {
+  transport = {sendMail: async m => {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST', headers: {authorization: `Bearer ${RESEND_KEY}`, 'content-type': 'application/json'},
+      body: JSON.stringify({from: m.from, to: [m.to], subject: m.subject, html: m.html, ...(m.replyTo ? {reply_to: m.replyTo} : {})}),
+    });
+    if (!r.ok) throw new Error(`resend ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  }};
+  console.log('[mail] sending via Resend API');
+} else if (env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS) {
   transport = nodemailer.createTransport({
     host: env.SMTP_HOST,
     port: Number(env.SMTP_PORT || 465),
@@ -130,6 +141,7 @@ export async function sendMail(to, msg) {
   if (!transport) { console.log(`[mail:dev] to=${to} subject="${msg.subject}"`); return; }
   try {
     await transport.sendMail({from: env.MAIL_FROM || env.SMTP_USER, to, subject: msg.subject, html: msg.html, replyTo: env.REPLY_TO || env.ADMIN_EMAIL || undefined});
+    console.log(`[mail] sent "${msg.subject}" to ${to}`);
   } catch (e) { console.error('[mail] failed:', e.message); }
 }
 
