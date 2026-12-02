@@ -8,7 +8,7 @@ window.AAYENA = {
   /* Order backend (Render). Set after deploy; localhost is detected automatically. */
   apiBase: 'https://aayena-api.onrender.com',
   /* Google sign-in "Client ID" from Google Cloud (public, safe to keep here). */
-  googleClientId: '',
+  googleClientId: '520052706739-prn9aql3ui5bl55k34aapn3i9gdju28u.apps.googleusercontent.com',
 
   /* Shown on the policies & contact page (Razorpay checks these). Leave '' to hide a line. */
   business: {
