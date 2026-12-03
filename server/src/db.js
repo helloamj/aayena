@@ -127,6 +127,12 @@ create table if not exists comments (
 );
 create index if not exists comments_product_idx on comments(product_id, created_at desc);
 
+create table if not exists product_overrides (
+  product_id  text primary key,
+  data        jsonb not null default '{}',
+  updated_at  timestamptz not null default now()
+);
+
 alter table orders add column if not exists user_id integer references users(id);
 alter table orders add column if not exists kind text not null default 'custom';
 `;

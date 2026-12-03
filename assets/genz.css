@@ -846,3 +846,14 @@ body[data-page="admin"] .site-foot,body[data-page="admin"] .checker,body[data-pa
 @media (max-width:900px){.adm-search{flex:1 1 100%}}
 .adm-box textarea{font:400 15px/1.5 var(--f-body)}
 @media (max-width:560px){.adm-tiles{grid-template-columns:1fr 1fr}.adm-tile{padding:14px}.adm-tile b{font-size:26px}}
+
+/* admin: products */
+.adm-prods{display:grid;gap:16px}
+.adm-prod{gap:14px}
+.adm-prod-head{display:grid;grid-template-columns:72px 1fr;gap:14px;align-items:center}
+.adm-prod-head img,.adm-prod-head .co-noimg{width:72px;height:88px;border-radius:12px;object-fit:cover}
+.adm-prod-head h3 small{font:400 14px var(--f-body);color:var(--muted)}
+.adm-prod-head p{margin:2px 0 4px}
+.adm-miss{color:#9A5B00;font-weight:600}
+.adm-prod .co-check input{position:static!important;opacity:1!important;width:18px!important;height:18px!important;accent-color:var(--maroon)}
+.adm-prod [type=submit]{justify-self:start}

@@ -1,6 +1,19 @@
 /* Aayena shared chrome: header, menu, search, bag + WhatsApp checkout, motion. */
 (() => {
 const D = window.AAYENA;
+/* Product edits made in the admin panel: apply the last saved copy instantly, then fetch fresh ones. */
+const applyOv = map => {
+  for (const p of D.products) {
+    const o = map && map[p.id]; if (!o) continue;
+    if ('price' in o) p.price = o.price;
+    if ('available' in o) p.available = o.available;
+    if ('badge' in o) p.badge = o.badge || undefined;
+    p.specs = {...(p.specs || {}), ...(o.specs || {})};
+  }
+};
+let ovCache = null;
+try { ovCache = JSON.parse(localStorage.getItem('aayena-products') || 'null'); } catch (e) {}
+if (ovCache) applyOv(ovCache.o);
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const fmt = n => '₹' + Number(n).toLocaleString('en-IN');
@@ -24,6 +37,19 @@ async function api(path, opts = {}) {
   if (!r.ok) { const err = new Error(data.error || 'something went wrong, please try again'); err.fields = data.fields || {}; err.status = r.status; throw err; }
   return data;
 }
+(() => {
+  const t0 = performance.now();
+  fetch(API + '/api/products').then(r => (r.ok ? r.json() : null)).then(j => {
+    if (!j) return;
+    const fresh = j.overrides || {}, same = ovCache && JSON.stringify(ovCache.o) === JSON.stringify(fresh);
+    if (same) return;
+    try { localStorage.setItem('aayena-products', JSON.stringify({o: fresh, at: Date.now()})); } catch (e) {}
+    // only refresh the page if the visitor has just arrived, never mid-checkout or in admin
+    const busy = /^(admin|account|order|checkout|custom)$/.test(page) || document.activeElement?.matches?.('input,textarea,select');
+    let last = 0; try { last = +sessionStorage.getItem('aayena-ov-reloaded') || 0; } catch (e) {}
+    if (!busy && Date.now() - last > 15000 && performance.now() - t0 < 6000) { try { sessionStorage.setItem('aayena-ov-reloaded', String(Date.now())); } catch (e) {} location.reload(); }
+  }).catch(() => {});
+})();
 const buyable = p => !!p && Number.isFinite(p.price) && p.price > 0 && p.available !== false;
 const priceText = (p, qty = 1) => buyable(p) ? fmt(p.price * qty) : 'launching soon';
 const phImg = (label = 'photo coming soon') => `<div class="ph"><span class="ph-m"></span><small>${label}</small></div>`;

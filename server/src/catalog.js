@@ -24,7 +24,20 @@ export function catalog() {
   return cache;
 }
 
-export const product = id => catalog().products.find(p => p.id === id) || null;
+/* Admin edits (price, details, availability) stored in the database, merged on top of data.js. */
+let OV = {};
+export const setOverrides = map => { OV = map || {}; };
+export const overrides = () => OV;
+export function mergeProduct(base, ov) {
+  if (!ov) return base;
+  const out = {...base, specs: {...(base.specs || {}), ...(ov.specs || {})}};
+  if ('price' in ov) out.price = ov.price;
+  if ('available' in ov) out.available = ov.available;
+  if ('badge' in ov) out.badge = ov.badge;
+  return out;
+}
+export const product = id => { const b = catalog().products.find(p => p.id === id); return b ? mergeProduct(b, OV[id]) : null; };
+export const products = () => catalog().products.map(p => mergeProduct(p, OV[p.id]));
 export const buyable = p => !!p && Number.isFinite(p.price) && p.price > 0 && p.available !== false;
 
 export function shipping(subtotal) {

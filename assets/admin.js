@@ -12,7 +12,7 @@ const dateTime = d => d ? new Date(d).toLocaleString('en-IN', {day: 'numeric', m
 const img = id => byId[id]?.images?.[0];
 const LABEL = {placed: 'awaiting payment', confirmed: 'paid · to make', packed: 'packed', shipped: 'shipped', delivered: 'delivered', cancelled: 'cancelled'};
 const NEXT_LABEL = {confirmed: 'mark confirmed', packed: 'made & packed ✓', shipped: 'mark shipped →', delivered: 'mark delivered ✓', cancelled: 'cancel order'};
-const TABS = [['overview', 'overview'], ['orders', 'orders'], ['custom', 'custom requests'], ['comments', 'comments'], ['customers', 'customers']];
+const TABS = [['overview', 'overview'], ['orders', 'orders'], ['custom', 'custom requests'], ['products', 'products'], ['comments', 'comments'], ['customers', 'customers']];
 let tab = 'overview';
 const twice = (b, text) => { if (b.dataset.sure === '1') return true; b.dataset.sure = '1'; b.dataset.was = b.textContent; b.textContent = text; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.textContent = b.dataset.was; } }, 4000); return false; };
 
@@ -57,7 +57,7 @@ function route() {
   if (same && t === 'customers' && h.startsWith('C-')) return Customers.open(+h.slice(2));
   if (same && t === 'custom') return; // the custom module handles its own hash
   $('#pane').dataset.tab = t;
-  ({overview: Overview, orders: Orders, custom: Custom, comments: Comments, customers: Customers})[t].mount($('#pane'), h);
+  ({overview: Overview, orders: Orders, custom: Custom, products: Products, comments: Comments, customers: Customers})[t].mount($('#pane'), h);
 }
 addEventListener('hashchange', route);
 async function badges() {
@@ -90,6 +90,7 @@ const Overview = {
       <li>add the courier + tracking number and tap <b>mark shipped</b> — the customer gets the tracking email.</li>
       <li><b>custom requests:</b> call, fill the checklist, send the design to approve.</li>
       <li><b>comments:</b> reply to questions — replies show under the comment on the product page.</li>
+      <li><b>products:</b> keep sizes, prices and “on sale” up to date.</li>
     </ol></div>`;
   },
 };
@@ -203,6 +204,67 @@ const Orders = (() => {
 
 /* ---------- custom requests (existing call → design approval flow) ---------- */
 const Custom = {mount(el) { el.innerHTML = '<section class="adm" id="customAdm" style="padding:0"></section>'; window.AayenaCustomAdmin($('#customAdm'), key); }};
+
+
+/* ---------- products: details, price, availability ---------- */
+const Products = (() => {
+  const F = [
+    ['size', 'size', 'e.g. 18 × 18 in (46 × 46 cm) — outer size, frame included'],
+    ['hanging', 'how it hangs', 'e.g. comes with a hook at the back, ready to hang'],
+    ['weight', 'weight', 'e.g. about 1.2 kg'],
+    ['mirror', 'mirror', 'e.g. round glass mirror, 8 in across'],
+    ['material', 'material', 'what it’s made of'],
+    ['finish', 'finish / look', 'e.g. soft, textured florals'],
+    ['care', 'care', 'how to clean it', true],
+  ];
+  let el;
+  async function mount(pane) {
+    el = pane;
+    el.innerHTML = '<p class="lede">loading products…</p>';
+    let list;
+    try { ({products: list} = await aapi('/api/admin/products')); }
+    catch (e) { if (e.status !== 401) el.innerHTML = `<p class="adm-none">${esc(e.message)}</p>`; return; }
+    el.innerHTML = `<div class="adm-sub"><p class="lede">edit a mirror’s details and price, then save. the website updates within a minute.</p></div>
+      <div class="adm-prods">${list.map(card).join('')}</div>`;
+    el.addEventListener('submit', save);
+    el.addEventListener('input', e => { const f = e.target.closest('form'); if (f) f.querySelector('[type=submit]').textContent = 'save changes'; });
+  }
+  const card = p => {
+    const missing = ['size', 'hanging', 'weight'].filter(k => !p.specs[k]);
+    return `<form class="adm-box adm-prod" data-id="${esc(p.id)}" novalidate>
+      <div class="adm-prod-head">${p.image ? `<img src="${esc(p.image)}" alt="">` : '<span class="co-noimg"></span>'}
+        <div><h3>${esc(p.name)} <small>${esc(p.line || '')}</small></h3>
+          <p class="fine">${missing.length ? `<span class="adm-miss">still needed: ${missing.join(', ')}</span>` : '✓ all key details filled'}${p.updated_at ? ` · last saved ${new Date(p.updated_at).toLocaleString('en-IN', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'})}` : ''}</p>
+          <a class="ulink" href="product.html?id=${esc(p.id)}" target="_blank" rel="noopener">view on website ↗</a></div></div>
+      <div class="co-grid">
+        <div class="field"><label>price (₹)</label><input name="price" inputmode="numeric" value="${p.price ?? ''}" placeholder="empty = launching soon"></div>
+        <div class="field"><label>badge <em>optional</em></label><input name="badge" maxlength="30" value="${esc(p.badge)}" placeholder="e.g. Most gifted"></div>
+        <label class="co-check co-full"><input type="checkbox" name="available" ${p.available && p.price != null ? 'checked' : ''}><span>on sale — show the buy button</span></label>
+        ${F.map(([k, l, ph, big]) => `<div class="field ${big || k === 'material' ? 'co-full' : ''}"><label>${l}</label>${big
+          ? `<textarea name="${k}" rows="2" maxlength="500" placeholder="${esc(ph)}">${esc(p.specs[k] || '')}</textarea>`
+          : `<input name="${k}" maxlength="240" value="${esc(p.specs[k] || '')}" placeholder="${esc(ph)}">`}</div>`).join('')}
+      </div>
+      <button class="btn btn-sm" type="submit">saved ✓</button>
+    </form>`;
+  };
+  async function save(e) {
+    e.preventDefault();
+    const f = e.target.closest('form'), b = f.querySelector('[type=submit]');
+    $$('.ferr', f).forEach(x => x.remove()); $$('.field.err', f).forEach(x => x.classList.remove('err'));
+    const specs = Object.fromEntries(F.map(([k]) => [k, f[k].value.trim()]));
+    b.disabled = true; b.textContent = 'saving…';
+    try {
+      await aapi(`/api/admin/products/${encodeURIComponent(f.dataset.id)}`, {method: 'PUT', body: JSON.stringify({price: f.price.value.trim(), available: f.available.checked, badge: f.badge.value.trim(), specs})});
+      toast('saved — live on the website ✓', null, false);
+      mount(el);
+    } catch (x) {
+      b.disabled = false; b.textContent = 'save changes';
+      for (const [k, m] of Object.entries(x.fields || {})) { const fl = f[k]?.closest('.field'); if (fl) { fl.classList.add('err'); fl.insertAdjacentHTML('beforeend', `<small class="ferr">${esc(m)}</small>`); } }
+      toast(x.message, null, false);
+    }
+  }
+  return {mount};
+})();
 
 /* ---------- comments ---------- */
 const Comments = (() => {

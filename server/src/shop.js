@@ -3,7 +3,7 @@
 import crypto from 'node:crypto';
 import {q} from './db.js';
 import {verifyGoogle, issueSession, readSession} from './auth.js';
-import {catalog, product, buyable, shipping} from './catalog.js';
+import {catalog, product, products, buyable, shipping, setOverrides, overrides} from './catalog.js';
 import {layout, p, summaryBox, esc, rupees, sendMail, notifyAdmin} from './notify.js';
 
 const env = process.env;
@@ -457,6 +457,40 @@ export function mountShop(app, {admin, limit, bad, str}) {
     res.json(u);
   });
 
+
+  /* ---------- products: admin-editable details ---------- */
+  async function refreshOverrides() {
+    const {rows} = await q('select product_id, data, updated_at from product_overrides');
+    setOverrides(Object.fromEntries(rows.map(r => [r.product_id, {...r.data, updated_at: r.updated_at}])));
+  }
+  app.get('/api/products', (_req, res) => {
+    res.set('cache-control', 'no-cache');
+    res.json({overrides: overrides()});
+  });
+  app.get('/api/admin/products', admin, (_req, res) => {
+    res.json({products: products().map(p => ({id: p.id, name: p.name, line: p.line, image: p.images?.[0] || null, price: p.price ?? null,
+      available: p.available !== false, badge: p.badge || '', specs: p.specs || {}, updated_at: overrides()[p.id]?.updated_at || null}))});
+  });
+  const SPEC_KEYS = {size: 120, hanging: 160, weight: 60, mirror: 160, material: 240, finish: 160, care: 500};
+  app.put('/api/admin/products/:id', admin, async (req, res) => {
+    const id = req.params.id;
+    if (!catalog().products.some(p => p.id === id)) return bad(res, 'product not found', 404);
+    const b = req.body || {}, fields = {};
+    let price = null;
+    if (b.price !== '' && b.price != null) {
+      price = Math.round(Number(String(b.price).replace(/[₹,\s]/g, '')));
+      if (!Number.isFinite(price) || price < 1 || price > 1000000) fields.price = 'enter a price in rupees, e.g. 2499 (or leave it empty for “launching soon”)';
+    }
+    if (Object.keys(fields).length) return res.status(422).json({error: 'please check the highlighted fields', fields});
+    const specs = {};
+    for (const [k, n] of Object.entries(SPEC_KEYS)) specs[k] = str(b.specs?.[k], n) || null;
+    const data = {price, available: price != null && b.available !== false, badge: str(b.badge, 30) || null, specs};
+    await q(`insert into product_overrides (product_id, data, updated_at) values ($1, $2, now())
+             on conflict (product_id) do update set data = excluded.data, updated_at = now()`, [id, JSON.stringify(data)]);
+    await refreshOverrides();
+    res.json({ok: true, product: product(id)});
+  });
+
   /* ---------- emails ---------- */
   function itemsLine(o) { return (o.items || []).map(i => `${i.qty} × ${i.name}`).join(', '); }
   function itemsTable(o) {
@@ -492,5 +526,5 @@ export function mountShop(app, {admin, limit, bad, str}) {
     return {subject: T.subject, html: layout({title: T.title, preheader: T.subject, body: T.body, cta: T.cta})};
   }
 
-  return {currentUser};
+  return {currentUser, refreshOverrides};
 }

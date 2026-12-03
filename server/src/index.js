@@ -14,7 +14,7 @@ app.disable('x-powered-by');
 const origins = (env.CORS_ORIGINS || env.SITE_URL || '*').split(',').map(s => s.trim().replace(/\/$/, '')).filter(Boolean);
 app.use(cors({
   origin: (o, cb) => cb(null, !o || origins.includes('*') || origins.includes(o) || /^http:\/\/localhost(:\d+)?$/.test(o)),
-  methods: ['GET', 'POST', 'PATCH', 'DELETE'],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
   allowedHeaders: ['content-type', 'authorization'],
 }));
 app.use(express.json({limit: '14mb', verify: (req, _res, buf) => { if (req.originalUrl.startsWith('/api/razorpay/')) req.rawBody = buf; }}));
@@ -262,5 +262,6 @@ app.use((err, _req, res, _next) => {
 
 const port = Number(env.PORT || 8787);
 migrate()
+  .then(() => shop.refreshOverrides())
   .then(() => app.listen(port, () => console.log(`[api] listening on :${port}`)))
   .catch(e => { console.error('[db] migration failed:', e.message); process.exit(1); });
