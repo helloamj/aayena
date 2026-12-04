@@ -81,13 +81,6 @@ $('#dropGrid').innerHTML = D.products.map((p, i) => card(p, i)).join('');
 /* affirmation preview */
 affirmBuilder($('#affBuilder'));
 
-/* moodboard */
-const pins = D.lifestyle.map((l, i) => l.src
-  ? `<figure class="pin rv" style="--d:${(i % 3) * .08}s"><img src="${l.src}" alt="${esc(l.alt)}" loading="lazy"><figcaption>${esc(l.caption)}</figcaption></figure>`
-  : `<div class="pin ghost rv" style="--d:${(i % 3) * .08}s"><div class="mirror-ph"><span>${esc(l.caption)}<br>could be here</span></div><p class="fine" style="margin-bottom:10px">Got an Aayena on your wall? Send us a picture.</p><a href="${igLink}" target="_blank" rel="noopener">Tag @${esc(D.instagram)} ↗</a></div>`);
-pins.splice(2, 0, `<div class="board-quote rv"><p>Shot outside, <em class="it">on purpose.</em></p><small>Grass underneath, sky in the glass, a hand holding the phone. It’s the most honest way we know to show a mirror.</small></div>`);
-$('#board').innerHTML = pins.join('');
-
 /* reviews */
 window.Aayena.reviewWall($('#revWall'));
 window.Aayena.feelForm($('#feel'));

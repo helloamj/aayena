@@ -38,7 +38,8 @@ async function api(path, opts = {}) {
   return data;
 }
 (() => {
-  const t0 = performance.now();
+  let touched = false;
+  ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(ev => addEventListener(ev, () => { touched = true; }, {once: true, passive: true, capture: true}));
   fetch(API + '/api/products').then(r => (r.ok ? r.json() : null)).then(j => {
     if (!j) return;
     const fresh = j.overrides || {}, same = ovCache && JSON.stringify(ovCache.o) === JSON.stringify(fresh);
@@ -47,7 +48,8 @@ async function api(path, opts = {}) {
     // only refresh the page if the visitor has just arrived, never mid-checkout or in admin
     const busy = /^(admin|account|order|checkout|custom)$/.test(page) || document.activeElement?.matches?.('input,textarea,select');
     let last = 0; try { last = +sessionStorage.getItem('aayena-ov-reloaded') || 0; } catch (e) {}
-    if (!busy && Date.now() - last > 15000 && performance.now() - t0 < 6000) { try { sessionStorage.setItem('aayena-ov-reloaded', String(Date.now())); } catch (e) {} location.reload(); }
+    // the API can take a while to wake up, so a late answer still refreshes the page as long as the visitor hasn't started using it
+    if (!busy && !touched && Date.now() - last > 15000) { try { sessionStorage.setItem('aayena-ov-reloaded', String(Date.now())); } catch (e) {} location.reload(); }
   }).catch(() => {});
 })();
 const buyable = p => !!p && Number.isFinite(p.price) && p.price > 0 && p.available !== false;
