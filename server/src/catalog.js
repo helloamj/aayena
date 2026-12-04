@@ -36,7 +36,7 @@ export function mergeProduct(base, ov) {
   if ('badge' in ov) out.badge = ov.badge;
   return out;
 }
-export const product = id => { const b = catalog().products.find(p => p.id === id); return b ? mergeProduct(b, OV[id]) : null; };
+export const product = id => { const b = catalog().products.find(p => p.id === id) || (catalog().hiddenProducts || []).find(p => p.id === id); return b ? mergeProduct(b, OV[id]) : null; };
 export const products = () => catalog().products.map(p => mergeProduct(p, OV[p.id]));
 export const buyable = p => !!p && Number.isFinite(p.price) && p.price > 0 && p.available !== false;
 

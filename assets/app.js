@@ -18,7 +18,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const fmt = n => '₹' + Number(n).toLocaleString('en-IN');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const byId = Object.fromEntries(D.products.map(p => [p.id, p]));
+const byId = Object.fromEntries([...D.products, ...(D.hiddenProducts || [])].map(p => [p.id, p]));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const page = document.body.dataset.page || '';
 const waLink = text => `https://wa.me/${D.whatsapp}?text=${encodeURIComponent(text)}`;

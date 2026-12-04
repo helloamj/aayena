@@ -169,6 +169,22 @@ window.AAYENA = {
     },
   ],
 
+  /* Not listed anywhere on the site: reachable only by direct link (product.html?id=payment-test).
+     Used once to check real payments end to end. Remove after the test. */
+  hiddenProducts: [
+    {
+      id: 'payment-test', name: 'Payment Test', mood: 'statement', price: 1, shape: 'Round',
+      trim: 'none', color: 'cream', badge: 'Test only',
+      images: [], tags: ['test'],
+      line: 'Do not ship — payment check.',
+      desc: 'A ₹1 item used to check that real payments work. It is not a product and will not be shipped.',
+      mat: 'Test', alt: 'Payment test item',
+      story: ['A ₹1 item used to check that real payments work. Nothing is shipped.'],
+      specs: {size: null, mirror: null, material: null, finish: null, hanging: null, weight: null, care: null},
+      available: true, size: null,
+    },
+  ],
+
   /* Reminder Mirror: example lines people can tap in the line builder. */
   affirmations: ['boss lady', 'kaleshi aurat', 'main character', 'soft, not small', 'it’s my year', 'proud of you', 'stay unfiltered'],
 
