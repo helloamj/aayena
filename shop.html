@@ -73,7 +73,7 @@ function render() {
   document.querySelectorAll('[data-mood]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mood === mood));
   const m = moodsById[mood];
   $('#shopTitle').innerHTML = q ? `“${esc(q)}”` : m ? `${esc(m.name.split(' ').slice(0, -1).join(' '))} <span class="it maroon">${esc(m.name.split(' ').pop())}.</span>` : `All <span class="it maroon">mirrors.</span>`;
-  $('#shopLede').textContent = q ? 'Search results across every design.' : m ? `${m.note[0].toUpperCase() + m.note.slice(1)}. Made to order, changed until it feels like you.` : 'Every mirror is handmade in our studio. Want something different? <a href="custom.html" style="color:inherit">Go custom</a>.';
+  $('#shopLede').innerHTML = q ? 'Search results across every design.' : m ? `${m.note[0].toUpperCase() + m.note.slice(1)}. Handmade in our studio.` : 'Every mirror is handmade in our studio. Want something different? <a href="custom.html" style="color:inherit">Go custom</a>.';
   $('#count').textContent = `${list.length} ${list.length === 1 ? 'design' : 'designs'}${q ? ` matching “${q}”` : ''}`;
   $('#clearQ').hidden = !q;
   const extra = `<a class="tile-text soon rv" href="affirmation.html"><span class="ring"></span><span class="eyebrow" style="color:#E8CFCB">Coming soon</span><div><h3>Affirmation <em>mirrors</em></h3><p style="margin-top:10px">Your catchphrase on a handmade mirror. Try yours before it drops.</p></div><span class="ulink">Write yours</span></a>`;
