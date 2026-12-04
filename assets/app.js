@@ -23,7 +23,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const page = document.body.dataset.page || '';
 const waLink = text => `https://wa.me/${D.whatsapp}?text=${encodeURIComponent(text)}`;
 const igLink = `https://instagram.com/${D.instagram}`;
-const pUrl = p => `product.html?id=${p.id}`;
+const pUrl = p => `product?id=${p.id}`;
 const API = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : (D.apiBase || '')).replace(/\/$/, '');
 let session = null;
 try { session = JSON.parse(localStorage.getItem('aayena-user') || 'null'); } catch (e) {}
@@ -71,26 +71,26 @@ const swan = (cls = '') => `<img class="${cls}" src="img/swan.png" alt="" width=
 /* ---------- chrome ---------- */
 function chrome() {
   const cur = h => (page === h ? ' aria-current="page"' : '');
-  const moodLinks = D.moods.map(m => `<li><a href="shop.html?mood=${m.id}">${esc(m.name)}</a></li>`).join('');
+  const moodLinks = D.moods.map(m => `<li><a href="shop?mood=${m.id}">${esc(m.name)}</a></li>`).join('');
   const head = document.createElement('div');
   head.innerHTML = `
   <a class="skip" href="#main">Skip to content</a>
   <div class="announce" role="region" aria-label="Announcements"><div class="ann-track">${(D.announcements.map(a => `<span>${esc(a)}</span><i>/</i>`).join('')).repeat(6)}</div></div>
   <header class="site-head" id="head">
     <div class="wrap head-in">
-      <a class="logo" href="index.html" aria-label="Aayena home">${swan()}<b>aayena</b></a>
+      <a class="logo" href="/" aria-label="Aayena home">${swan()}<b>aayena</b></a>
       <nav class="nav" aria-label="Main">
         <div class="has-mega">
-          <a class="navlink" href="shop.html"${cur('shop')}>Shop</a>
+          <a class="navlink" href="shop"${cur('shop')}>Shop</a>
           <div class="mega">
             <div><h4>Shop by mood</h4><ul>${moodLinks}</ul></div>
-            <div><h4>Shop</h4><ul><li><a href="shop.html">All mirrors</a></li><li><a href="custom.html">Custom orders</a></li><li><a href="reminder.html">Reminder mirrors</a></li></ul></div>
+            <div><h4>Shop</h4><ul><li><a href="shop">All mirrors</a></li><li><a href="custom">Custom orders</a></li><li><a href="reminder">Reminder mirrors</a></li></ul></div>
             <figure><img src="img/garden-detail.jpg" alt="" loading="lazy"><figcaption>every petal hand-set ✿</figcaption></figure>
           </div>
         </div>
-        <a href="custom.html"${cur('custom')}>Custom orders</a>
-        <a href="reminder.html"${cur('affirm')}>Reminder mirrors</a>
-        <a href="story.html"${cur('story')}>Our story</a>
+        <a href="custom"${cur('custom')}>Custom orders</a>
+        <a href="reminder"${cur('affirm')}>Reminder mirrors</a>
+        <a href="story"${cur('story')}>Our story</a>
       </nav>
       <div class="tools">
         <button class="icon-btn" data-open-search aria-label="Search">${ICON.search}</button>
@@ -102,18 +102,18 @@ function chrome() {
     </div>
   </header>
   <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Menu">
-    <div class="sheet-top"><a class="logo" href="index.html">${swan()}<b>aayena</b></a><button class="icon-btn" data-close-sheet aria-label="Close menu">${ICON.close}</button></div>
+    <div class="sheet-top"><a class="logo" href="/">${swan()}<b>aayena</b></a><button class="icon-btn" data-close-sheet aria-label="Close menu">${ICON.close}</button></div>
     <nav>
-      <a href="shop.html">Shop <small>all mirrors</small></a>
-      <a href="custom.html">Custom <small>made for you</small></a>
-      <a href="account.html">Account <small>orders &amp; addresses</small></a>
-      <a href="reminder.html">Reminder mirrors <small>just launched</small></a>
-      <a href="story.html">Our story <small>meet Anisha</small></a>
+      <a href="shop">Shop <small>all mirrors</small></a>
+      <a href="custom">Custom <small>made for you</small></a>
+      <a href="account">Account <small>orders &amp; addresses</small></a>
+      <a href="reminder">Reminder mirrors <small>just launched</small></a>
+      <a href="story">Our story <small>meet Anisha</small></a>
     </nav>
     <p class="eyebrow" style="margin:26px 0 0">Shop your aesthetic</p>
-    <div class="moods">${D.moods.map(m => `<a class="chip" href="shop.html?mood=${m.id}">${esc(m.name)}</a>`).join('')}</div>
+    <div class="moods">${D.moods.map(m => `<a class="chip" href="shop?mood=${m.id}">${esc(m.name)}</a>`).join('')}</div>
     <div class="sheet-foot">
-      <a class="btn btn-block" href="account.html">my orders</a>
+      <a class="btn btn-block" href="account">my orders</a>
       <a class="btn btn-ghost btn-block" href="${igLink}" target="_blank" rel="noopener">@${D.instagram}</a>
     </div>
   </div>
@@ -142,12 +142,12 @@ function chrome() {
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-intro"><p>Make your space <em>speak like you.</em></p><a class="btn btn-paper btn-sm" href="https://ig.me/m/${esc(D.instagram)}" target="_blank" rel="noopener">DM us on instagram</a></div>
-      <div><h4>Shop</h4><ul><li><a href="shop.html">All mirrors</a></li>${D.products.map(p => `<li><a href="${pUrl(p)}">${esc(p.name)}</a></li>`).join('')}</ul></div>
-      <div><h4>Explore</h4><ul><li><a href="reminder.html">Reminder mirrors</a></li><li><a href="story.html">Our story</a></li></ul></div>
-      <div><h4>Order &amp; help</h4><ul><li><a href="account.html">My orders</a></li><li><a href="custom.html">Custom orders</a></li><li><a href="${igLink}" target="_blank" rel="noopener">Instagram @${esc(D.instagram)}</a></li><li><a href="policies.html#shipping">Shipping</a></li><li><a href="policies.html#returns">Returns &amp; refunds</a></li><li><a href="story.html#faq">FAQs</a></li></ul></div>
+      <div><h4>Shop</h4><ul><li><a href="shop">All mirrors</a></li>${D.products.map(p => `<li><a href="${pUrl(p)}">${esc(p.name)}</a></li>`).join('')}</ul></div>
+      <div><h4>Explore</h4><ul><li><a href="reminder">Reminder mirrors</a></li><li><a href="story">Our story</a></li></ul></div>
+      <div><h4>Order &amp; help</h4><ul><li><a href="account">My orders</a></li><li><a href="custom">Custom orders</a></li><li><a href="${igLink}" target="_blank" rel="noopener">Instagram @${esc(D.instagram)}</a></li><li><a href="policies#shipping">Shipping</a></li><li><a href="policies#returns">Returns &amp; refunds</a></li><li><a href="story#faq">FAQs</a></li></ul></div>
     </div>
     <div class="wordmark" aria-hidden="true">aayena</div>
-    <div class="foot-base"><span>© ${new Date().getFullYear()} Aayena · Handmade mirrors, made to order.</span><span><a href="policies.html#terms">Terms</a> · <a href="policies.html#privacy">Privacy</a> · <a href="policies.html#contact">Contact</a></span></div>
+    <div class="foot-base"><span>© ${new Date().getFullYear()} Aayena · Handmade mirrors, made to order.</span><span><a href="policies#terms">Terms</a> · <a href="policies#privacy">Privacy</a> · <a href="policies#contact">Contact</a></span></div>
   </div>`;
   document.body.append(foot);
 }
@@ -187,13 +187,13 @@ function search() {
   const render = () => {
     const list = searchProducts(q.value);
     res.innerHTML = list.length ? list.map(p => `<a class="result" href="${pUrl(p)}">${p.images[0] ? `<img src="${p.images[0]}" alt="" loading="lazy">` : phImg()}<b>${esc(p.name)}</b><span>${esc(p.mat)} · ${priceText(p)}</span></a>`).join('')
-      : `<p class="noresult">Nothing yet for “${esc(q.value)}”. We make custom pieces though — <a href="custom.html">request a custom mirror</a>.</p>`;
+      : `<p class="noresult">Nothing yet for “${esc(q.value)}”. We make custom pieces though — <a href="custom">request a custom mirror</a>.</p>`;
   };
   const open = v => { box.classList.toggle('open', v); document.body.style.overflow = v ? 'hidden' : ''; if (v) { render(); setTimeout(() => q.focus(), 50); } };
   $$('[data-open-search]').forEach(b => b.addEventListener('click', () => open(true)));
   $('[data-close-search]').addEventListener('click', () => open(false));
   q.addEventListener('input', render);
-  q.addEventListener('keydown', e => { if (e.key === 'Enter') location.href = `shop.html?q=${encodeURIComponent(q.value)}`; });
+  q.addEventListener('keydown', e => { if (e.key === 'Enter') location.href = `shop?q=${encodeURIComponent(q.value)}`; });
   box.addEventListener('click', e => { const s = e.target.closest('[data-suggest]'); if (s) { q.value = s.dataset.suggest; render(); } });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { open(false); closeBag(); $('#sheet').classList.remove('open'); document.body.style.overflow = ''; }
@@ -229,7 +229,7 @@ function addItem(item, qty = 1) {
 function addProduct(id, qty = 1) {
   const p = byId[id]; if (!p) return;
   if (!buyable(p)) { toast(`${p.name} is launching soon — not on sale yet`, p.images[0], false); return; }
-  if (p.personal) { location.href = 'reminder.html#try'; return; }  // needs a line first
+  if (p.personal) { location.href = 'reminder#try'; return; }  // needs a line first
   addItem({key: p.id, id: p.id, name: pName(p), img: p.images[0], price: p.price, note: p.specs?.size || ''}, qty);
 }
 const pName = p => /mirror$/i.test(p.name) ? p.name : p.name + ' mirror';
@@ -249,7 +249,7 @@ function renderBag() {
   const body = $('#drawerBody'), foot = $('#drawerFoot');
   if (!bag.length) {
     stage = 'bag';
-    body.innerHTML = `<div class="empty"><div class="ring"></div><p class="big">Nothing here yet.</p><p class="fine">Your walls are waiting.</p><a class="btn btn-sm" href="shop.html">Shop the mirrors</a></div>`;
+    body.innerHTML = `<div class="empty"><div class="ring"></div><p class="big">Nothing here yet.</p><p class="fine">Your walls are waiting.</p><a class="btn btn-sm" href="shop">Shop the mirrors</a></div>`;
     foot.innerHTML = ''; foot.hidden = true; return;
   }
   foot.hidden = false;
@@ -268,7 +268,7 @@ function renderBag() {
   const ship = D.shop?.shippingFee ? (D.shop.freeShippingAbove && total() >= D.shop.freeShippingAbove ? 'free delivery' : `+ ${fmt(D.shop.shippingFee)} delivery`) : 'free delivery';
   foot.innerHTML = `<div class="totals"><span class="eyebrow">Subtotal</span><b>${totalText()}</b></div>
     <p class="fine">${unpriced() ? 'items marked “launching soon” can’t be bought yet and will be left out. ' : ''}${ship} · ${esc(D.shop?.dispatch || 'handmade to order')}</p>
-    <a class="btn btn-block" href="checkout.html">checkout <span class="arr">→</span></a>`;
+    <a class="btn btn-block" href="checkout">checkout <span class="arr">→</span></a>`;
 }
 const drawer = () => $('#drawer');
 function openBag() { renderBag(); drawer().classList.add('open'); $('#scrim').classList.add('open'); drawer().setAttribute('aria-hidden', 'false'); $('#closeBag').focus(); document.body.style.overflow = 'hidden'; }
@@ -362,7 +362,7 @@ function accountUi() {
     <div class="si-btn" id="gsiBtn"></div>
     <form class="si-dev" id="siDev" hidden><p class="fine">test sign-in (only on a test server)</p><input name="email" type="email" placeholder="email" value="test@example.com" aria-label="test email"><button class="btn btn-sm" type="submit">sign in for testing</button></form>
     <p class="si-err" id="siErr" role="alert" hidden></p>
-    <p class="fine si-fine">we only use your name and email for your orders. by continuing you agree to our <a href="policies.html#terms">terms</a> and <a href="policies.html#privacy">privacy policy</a>.</p>`;
+    <p class="fine si-fine">we only use your name and email for your orders. by continuing you agree to our <a href="policies#terms">terms</a> and <a href="policies#privacy">privacy policy</a>.</p>`;
   document.body.append(m);
   m.addEventListener('click', e => { if (e.target.closest('[data-close-signin]')) closeSignin(); });
   $('#siDev').addEventListener('submit', async e => {
@@ -372,7 +372,7 @@ function accountUi() {
   });
   $('#scrim').addEventListener('click', () => { if (m.classList.contains('open')) closeSignin(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && m.classList.contains('open')) closeSignin(); });
-  $('#acctBtn').addEventListener('click', () => { if (session?.user) location.href = 'account.html'; else signIn(); });
+  $('#acctBtn').addEventListener('click', () => { if (session?.user) location.href = 'account'; else signIn(); });
   paintAccount();
 }
 
@@ -467,7 +467,7 @@ function affirmBuilder(el) {
     const msg = el.querySelector('.aff-msg'), line = inp.value.trim();
     if (!line) { inp.focus(); msg.textContent = 'write your line first'; return; }
     msg.textContent = '';
-    if (addPersonal('reminder', line, m.dataset.style) && go) location.href = 'checkout.html';
+    if (addPersonal('reminder', line, m.dataset.style) && go) location.href = 'checkout';
   };
   el.querySelector('#affBuy')?.addEventListener('click', () => buy(true));
   el.querySelector('#affAdd')?.addEventListener('click', () => buy(false));

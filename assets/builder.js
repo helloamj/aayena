@@ -223,7 +223,7 @@ function renderQuiz() {
     const p = byId[best];
     qcard.innerHTML = `${dots()}<div class="qres" style="margin-top:30px">${p.images[0] ? `<img src="${p.images[0]}" alt="${esc(p.alt)}">` : `<div style="position:relative;aspect-ratio:3/4;width:100%;max-width:220px">${window.Aayena.phImg()}</div>`}
       <div><p class="eyebrow" style="color:var(--butter);margin-bottom:10px">Your match</p><h3>You’re a <span class="it">${esc(p.name)}.</span></h3><p>${esc(p.desc)}</p>
-      <div class="cta-row"><button class="btn btn-paper btn-sm" data-add="${p.id}">Add to bag${p.price == null ? '' : ' · ' + fmt(p.price)}</button><a class="btn btn-sm" style="--bg:transparent;border-color:rgba(247,241,230,.5)" href="product.html?id=${p.id}">See it</a></div>
+      <div class="cta-row"><button class="btn btn-paper btn-sm" data-add="${p.id}">Add to bag${p.price == null ? '' : ' · ' + fmt(p.price)}</button><a class="btn btn-sm" style="--bg:transparent;border-color:rgba(247,241,230,.5)" href="product?id=${p.id}">See it</a></div>
       <div class="cta-row" style="gap:22px"><button class="ulink" data-preset="${p.id}" style="color:var(--butter)">Customise it</button><button class="ulink" id="retake">Retake</button></div></div></div>`;
   }
 }

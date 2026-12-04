@@ -70,7 +70,7 @@ if (tl && D.taglines.length > 1 && !reduce) {
 $('#moodGrid').innerHTML = D.moods.map((m, i) => {
   const words = m.name.split(' ');
   const last = words.pop();
-  return `<a class="mood2 rv" style="--d:${i * .08}s" href="${m.href || `shop.html?mood=${m.id}`}">
+  return `<a class="mood2 rv" style="--d:${i * .08}s" href="${m.href || `shop?mood=${m.id}`}">
     <b>${esc(words.join(' '))} <em>${esc(last)}</em></b><small>${esc(m.note)} →</small>
   </a>`;
 }).join('');

@@ -29,8 +29,8 @@ if (RESEND_KEY) {
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 export const rupees = n => (n == null || n === '' ? '' : '₹' + Number(n).toLocaleString('en-IN'));
-export const orderLink = o => `${SITE}/order.html?o=${encodeURIComponent(o.code)}&t=${encodeURIComponent(o.token)}`;
-export const adminLink = o => `${SITE}/admin.html#${encodeURIComponent(o.code)}`;
+export const orderLink = o => `${SITE}/order?o=${encodeURIComponent(o.code)}&t=${encodeURIComponent(o.token)}`;
+export const adminLink = o => `${SITE}/admin#${encodeURIComponent(o.code)}`;
 
 /* ---------- email layout in the site's look ---------- */
 export function layout({title, preheader = '', body, cta}) {
@@ -114,7 +114,7 @@ export function customerEmail(kind, o) {
       body: p('we hope it makes your space speak like you.') +
         p('<b>care tips:</b> dust gently with a soft dry brush, keep it away from direct water, and clean the glass with a barely damp cloth.') +
         p(`we’d love to see it on your wall — tag <b>@${esc(env.INSTAGRAM || 'theaayena')}</b> and tell us how it feels.`),
-      cta: {label: 'leave us a note', href: `${SITE}/index.html#reviews`},
+      cta: {label: 'leave us a note', href: `${SITE}/#reviews`},
     },
     cancelled: {
       subject: `order ${o.code} cancelled`,

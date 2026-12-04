@@ -180,7 +180,7 @@ function customRequest() {
       })});
       const mine = store.get('aayena-orders', []); mine.unshift({code: res.code, token: res.token, at: Date.now()}); store.set('aayena-orders', mine.slice(0, 10));
       store.del('aayena-checkout');
-      location.href = `order.html?o=${encodeURIComponent(res.code)}&t=${encodeURIComponent(res.token)}&new=1`;
+      location.href = `order?o=${encodeURIComponent(res.code)}&t=${encodeURIComponent(res.token)}&new=1`;
     } catch (x) {
       btn.disabled = false; btn.classList.remove('busy'); btn.innerHTML = 'send my request <span class="arr">→</span>';
       if (x.fields && Object.keys(x.fields).length) fieldErrors(f, x.fields);
@@ -232,7 +232,7 @@ function orderPage() {
     catch (x) { fail(x.status === 404 ? 'we couldn’t find that order. open the link from your order email.' : 'we couldn’t load your order right now. please try again in a minute.'); }
   }
   function fail(msg) {
-    root.innerHTML = `<div class="co-empty"><span class="ph-m"></span><h2>hmm.</h2><p class="lede">${esc(msg)}</p><a class="btn" href="index.html">back home</a></div>`;
+    root.innerHTML = `<div class="co-empty"><span class="ph-m"></span><h2>hmm.</h2><p class="lede">${esc(msg)}</p><a class="btn" href="/">back home</a></div>`;
   }
   function stepIndex() {
     if (o.status === 'cancelled') return -1;
@@ -304,7 +304,7 @@ function orderPage() {
     if (s === 'changes_requested') return `<div class="ord-card act"><h2>we got your changes</h2>${o.change_note ? `<p class="design-note">“${esc(o.change_note)}”</p>` : ''}<p>we’ll update your design and send it again — and call you if anything needs a chat.</p></div>`;
     if (s === 'confirmed') return `<div class="ord-card act"><h2>payment is next</h2><p>you approved your design ✦ we’ll share payment details with you shortly. your mirror goes on the making table right after.</p></div>`;
     if (s === 'shipped' && o.shipping) return `<div class="ord-card act"><h2>tracking</h2><dl class="ord-dl"><dt>courier</dt><dd>${esc(o.shipping.courier)}</dd><dt>tracking no.</dt><dd>${esc(o.shipping.tracking)}</dd></dl>${o.shipping.tracking_url ? `<a class="btn btn-sm" href="${esc(o.shipping.tracking_url)}" target="_blank" rel="noopener">track the parcel</a>` : ''}<p class="fine" style="margin-top:12px">please record a video while unboxing — if anything arrives damaged, we’ll make it right.</p></div>`;
-    if (s === 'delivered') return `<div class="ord-card act"><h2>enjoy it ✦</h2><p>dust gently with a soft dry brush and clean the glass with a barely damp cloth. tag <b>@${esc(D.instagram)}</b> — we’d love to see it on your wall.</p><a class="btn btn-sm" href="index.html#reviews">tell us how it feels</a></div>`;
+    if (s === 'delivered') return `<div class="ord-card act"><h2>enjoy it ✦</h2><p>dust gently with a soft dry brush and clean the glass with a barely damp cloth. tag <b>@${esc(D.instagram)}</b> — we’d love to see it on your wall.</p><a class="btn btn-sm" href="/#reviews">tell us how it feels</a></div>`;
     return '';
   }
   function bind() {

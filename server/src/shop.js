@@ -20,7 +20,7 @@ export const STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunach
 export function mountShop(app, {admin, limit, bad, str}) {
   const now = () => new Date().toISOString();
   const fail = (res, e) => bad(res, e.message || 'something went wrong', e.status || 500);
-  const accountLink = code => `${SITE}/account.html?o=${encodeURIComponent(code)}`;
+  const accountLink = code => `${SITE}/account?o=${encodeURIComponent(code)}`;
 
   /* ---------- who is calling ---------- */
   async function currentUser(req) {
@@ -248,7 +248,7 @@ export function mountShop(app, {admin, limit, bad, str}) {
     const {rows: custom} = await q(
       `select code, token, status, items, final_price, created_at from orders where user_id = $1 or lower(email) = $2 order by created_at desc limit 50`,
       [req.user.id, req.user.email]);
-    res.json({orders: shop.map(view), custom: custom.map(c => ({...c, link: `order.html?o=${encodeURIComponent(c.code)}&t=${encodeURIComponent(c.token)}`, token: undefined}))});
+    res.json({orders: shop.map(view), custom: custom.map(c => ({...c, link: `order?o=${encodeURIComponent(c.code)}&t=${encodeURIComponent(c.token)}`, token: undefined}))});
   });
 
   async function own(req, res) {
@@ -560,7 +560,7 @@ export function mountShop(app, {admin, limit, bad, str}) {
         cta: o.tracking_url ? {label: 'track the parcel', href: o.tracking_url} : {label: 'view your order', href: link}},
       delivered: {subject: `it’s home ✦ ${o.code}`, title: 'your mirror is home!',
         body: p('we hope it makes your space speak like you.') + p('<b>care tips:</b> dust gently with a soft dry brush, keep it away from water, and clean the glass with a barely damp cloth.') + p('loved it? leave a comment on the product page — it really helps a small studio.'),
-        cta: {label: 'leave a comment', href: `${SITE}/product.html?id=${encodeURIComponent(o.items?.[0]?.id || '')}#comments`}},
+        cta: {label: 'leave a comment', href: `${SITE}/product?id=${encodeURIComponent(o.items?.[0]?.id || '')}#comments`}},
       cancelled: {subject: `order ${o.code} cancelled`, title: 'your order is cancelled', body: p(o.payment_status === 'paid' ? 'your order has been cancelled and your refund is being processed.' : 'your order has been cancelled. if this is a surprise, just reply to this email.')},
       refunded: {subject: `refund issued · ${o.code}`, title: 'your refund is on its way', body: p(`we’ve refunded ${rupees(o.total)} for order <b>${esc(o.code)}</b>. it usually reaches your account in 5–7 working days.`)},
     }[kind];

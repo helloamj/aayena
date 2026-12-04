@@ -104,7 +104,7 @@ function checkout() {
           <li><b>order confirmed</b> by email</li>
           <li><b>we make it</b> by hand — ${esc((S.dispatch || '').replace(/^handmade to order · /, '') || 'ships in a few days')}</li>
           <li><b>tracking link</b> the day it ships</li>
-          <li><b>follow it</b> any time in <a href="account.html">your orders</a></li>
+          <li><b>follow it</b> any time in <a href="account">your orders</a></li>
         </ol>
       </div>
     </aside>`;
@@ -113,7 +113,7 @@ function checkout() {
   async function render() {
     const list = items();
     if (!list.length) {
-      root.innerHTML = `<div class="co-empty"><span class="ph-m"></span><h2>your bag is empty</h2><p class="lede">pick a mirror first — then come back here to check out.</p><a class="btn" href="shop.html">shop the mirrors <span class="arr">→</span></a></div>`;
+      root.innerHTML = `<div class="co-empty"><span class="ph-m"></span><h2>your bag is empty</h2><p class="lede">pick a mirror first — then come back here to check out.</p><a class="btn" href="shop">shop the mirrors <span class="arr">→</span></a></div>`;
       return;
     }
     const user = auth.user();
@@ -154,7 +154,7 @@ function checkout() {
         <div class="field"><label for="cNotes">note for us</label><textarea id="cNotes" name="notes" rows="2" maxlength="500" placeholder="delivery instructions, anything we should know"></textarea></div>
       </fieldset>
       <button class="btn btn-block btn-order co-submit" type="submit" id="coSubmit">${cfg.razorpay ? `pay ${fmt(total)} securely` : `place order · ${fmt(total)}`} <span class="arr">→</span></button>
-      <p class="fine co-fine">${cfg.razorpay ? 'UPI, cards, netbanking & wallets via Razorpay. ' : 'we’ll email you a secure payment link right after you order. '}by ordering you agree to our <a href="policies.html#terms">terms</a> and <a href="policies.html#returns">returns policy</a>.</p>
+      <p class="fine co-fine">${cfg.razorpay ? 'UPI, cards, netbanking & wallets via Razorpay. ' : 'we’ll email you a secure payment link right after you order. '}by ordering you agree to our <a href="policies#terms">terms</a> and <a href="policies#returns">returns policy</a>.</p>
     </form>${summary()}`;
     const f = $('#coForm'); liveClean(f);
     f.addEventListener('change', e => {
@@ -187,8 +187,8 @@ function checkout() {
       if (res.razorpay) {
         btn.innerHTML = 'opening secure payment…';
         const out = await pay(code, res.razorpay).catch(err => { toast(err.message, null, false); return 'closed'; });
-        location.href = `account.html?o=${encodeURIComponent(code)}&${out === 'paid' ? 'paid' : 'new'}=1`;
-      } else location.href = `account.html?o=${encodeURIComponent(code)}&new=1`;
+        location.href = `account?o=${encodeURIComponent(code)}&${out === 'paid' ? 'paid' : 'new'}=1`;
+      } else location.href = `account?o=${encodeURIComponent(code)}&new=1`;
     } catch (x) {
       btn.disabled = false; btn.innerHTML = label;
       if (x.fields && Object.keys(x.fields).length) fieldErrors(f, x.fields);
@@ -234,7 +234,7 @@ function account() {
       <div class="acc-grid">
         <div class="acc-main">
           ${o ? `<div id="focus">${orderCard(o, true)}</div>` : ''}
-          ${(() => { const rest = data.orders.filter(x => x.code !== focus); if (o && !rest.length) return ''; return `<h2 class="acc-h">${o ? 'other orders' : 'your orders'}</h2>` + (rest.map(x => orderCard(x)).join('') || `<div class="co-card acc-none"><p>no orders yet.</p><a class="btn btn-sm" href="shop.html">shop the mirrors</a></div>`); })()}
+          ${(() => { const rest = data.orders.filter(x => x.code !== focus); if (o && !rest.length) return ''; return `<h2 class="acc-h">${o ? 'other orders' : 'your orders'}</h2>` + (rest.map(x => orderCard(x)).join('') || `<div class="co-card acc-none"><p>no orders yet.</p><a class="btn btn-sm" href="shop">shop the mirrors</a></div>`); })()}
           ${data.custom.length ? `<h2 class="acc-h">custom requests</h2>${data.custom.map(c => `<a class="ord-mini" href="${esc(c.link)}"><b>${esc(c.code)}</b><span>${esc(c.items.map(i => i.name).join(', '))}</span><small>${date(c.created_at)} · ${esc(c.status.replace(/_/g, ' '))}</small><span class="arr">→</span></a>`).join('')}` : ''}
         </div>
         <aside class="acc-side">
@@ -285,10 +285,10 @@ function account() {
           ${cfg.razorpay ? `<button class="btn btn-order btn-sm" type="button" data-pay>pay ${fmt(o.total)} now</button>` : o.payment_link ? `<a class="btn btn-order btn-sm" href="${esc(o.payment_link)}" target="_blank" rel="noopener">pay ${fmt(o.total)} now</a>` : ''}</div>` : ''}
         ${ship ? `<div class="so-ship"><p><b>${esc(ship.courier || 'courier')}</b> · tracking <b>${esc(ship.tracking || '')}</b></p>${ship.tracking_url ? `<a class="btn btn-sm" href="${esc(ship.tracking_url)}" target="_blank" rel="noopener">track parcel</a>` : ''}</div>` : ''}
         ${timeline}
-        <ul class="co-items">${o.items.map(i => `<li>${thumb(i.image || img(i.id), i.name)}<div><b><a href="product.html?id=${esc(i.id)}">${esc(i.name)}</a></b><small>qty ${i.qty}${i.line ? ` · “${esc(i.line)}” · ${esc(i.styleName || i.style)}` : ''}${i.size ? ' · ' + esc(i.size) : ''}</small></div><span>${fmt(i.price * i.qty)}</span></li>`).join('')}</ul>
+        <ul class="co-items">${o.items.map(i => `<li>${thumb(i.image || img(i.id), i.name)}<div><b><a href="product?id=${esc(i.id)}">${esc(i.name)}</a></b><small>qty ${i.qty}${i.line ? ` · “${esc(i.line)}” · ${esc(i.styleName || i.style)}` : ''}${i.size ? ' · ' + esc(i.size) : ''}</small></div><span>${fmt(i.price * i.qty)}</span></li>`).join('')}</ul>
         <div class="co-lines"><div><span>subtotal</span><span>${fmt(o.subtotal)}</span></div><div><span>delivery</span><span>${o.shipping ? fmt(o.shipping) : 'free'}</span></div><div class="t"><span>total</span><span>${fmt(o.total)}</span></div></div>
         <p class="so-addr"><b>delivering to</b> ${esc(o.address.name)}, ${addrText(o.address)}${o.is_gift ? ' · 🎁 gift' : ''}</p>
-        ${o.status === 'delivered' ? `<a class="ulink" href="product.html?id=${esc(o.items[0].id)}#comments">loved it? leave a comment →</a>` : ''}
+        ${o.status === 'delivered' ? `<a class="ulink" href="product?id=${esc(o.items[0].id)}#comments">loved it? leave a comment →</a>` : ''}
         ${o.status === 'placed' && o.payment_status === 'pending' ? '<button class="ulink so-cancel" type="button" data-cancel>cancel this order</button>' : ''}
       </div>
     </details>`;
@@ -296,7 +296,7 @@ function account() {
 
   root.addEventListener('click', async e => {
     if (e.target.closest('[data-signin]')) { if (await auth.signIn('to see your orders.')) render(); return; }
-    if (e.target.closest('[data-signout]')) { auth.signOut(); location.href = 'index.html'; return; }
+    if (e.target.closest('[data-signout]')) { auth.signOut(); location.href = '/'; return; }
     if (e.target.closest('[data-retry]')) return render();
     const card = e.target.closest('[data-code]'), code = card?.dataset.code;
     const payB = e.target.closest('[data-pay]');

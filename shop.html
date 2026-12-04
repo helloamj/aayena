@@ -17,10 +17,10 @@
 <main id="main">
   <header class="page-head">
     <div class="wrap">
-      <p class="crumbs"><a href="index.html">Home</a> / Shop</p>
+      <p class="crumbs"><a href="/">Home</a> / Shop</p>
       <div class="row">
         <h1 class="display h-xl words" id="shopTitle">All <span class="it maroon">mirrors.</span></h1>
-        <p class="lede rv" id="shopLede">Every mirror is handmade in our studio. Want something different? <a href="custom.html" style="color:inherit">Go custom</a>.</p>
+        <p class="lede rv" id="shopLede">Every mirror is handmade in our studio. Want something different? <a href="custom" style="color:inherit">Go custom</a>.</p>
       </div>
     </div>
   </header>
@@ -47,7 +47,7 @@
         <div><b>01</b><h3>Pick a mirror</h3><p>Each design is made exactly as shown.</p></div>
         <div><b>02</b><h3>Pay securely</h3><p>UPI, cards and netbanking, after a quick Google sign-in.</p></div>
         <div><b>03</b><h3>Handmade for you</h3><p>Made in our studio, with tracking the day it ships.</p></div>
-        <div><b>04</b><h3>Hang it up</h3><p>It arrives padded and ready for your wall. Want something different? <a href="custom.html">Go custom</a>.</p></div>
+        <div><b>04</b><h3>Hang it up</h3><p>It arrives padded and ready for your wall. Want something different? <a href="custom">Go custom</a>.</p></div>
       </div>
     </div>
   </section>
@@ -73,10 +73,10 @@ function render() {
   document.querySelectorAll('[data-mood]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mood === mood));
   const m = moodsById[mood];
   $('#shopTitle').innerHTML = q ? `“${esc(q)}”` : m ? `${esc(m.name.split(' ').slice(0, -1).join(' '))} <span class="it maroon">${esc(m.name.split(' ').pop())}.</span>` : `All <span class="it maroon">mirrors.</span>`;
-  $('#shopLede').innerHTML = q ? 'Search results across every design.' : m ? `${m.note[0].toUpperCase() + m.note.slice(1)}. Handmade in our studio.` : 'Every mirror is handmade in our studio. Want something different? <a href="custom.html" style="color:inherit">Go custom</a>.';
+  $('#shopLede').innerHTML = q ? 'Search results across every design.' : m ? `${m.note[0].toUpperCase() + m.note.slice(1)}. Handmade in our studio.` : 'Every mirror is handmade in our studio. Want something different? <a href="custom" style="color:inherit">Go custom</a>.';
   $('#count').textContent = `${list.length} ${list.length === 1 ? 'design' : 'designs'}${q ? ` matching “${q}”` : ''}`;
   $('#clearQ').hidden = !q;
-  $('#grid').innerHTML = (list.length ? list.map((p, i) => card(p, i, {tags: true})).join('') : `<div class="empty-shop"><p>Nothing matches that yet.</p><p class="fine">But we make custom pieces — <a href="custom.html">request a custom mirror</a>.</p></div>`);
+  $('#grid').innerHTML = (list.length ? list.map((p, i) => card(p, i, {tags: true})).join('') : `<div class="empty-shop"><p>Nothing matches that yet.</p><p class="fine">But we make custom pieces — <a href="custom">request a custom mirror</a>.</p></div>`);
   observeNew($('#grid'));
   const u = new URLSearchParams(); if (mood !== 'all') u.set('mood', mood); if (q) u.set('q', q); if (sort !== 'featured') u.set('sort', sort);
   history.replaceState(null, '', location.pathname + (u.toString() ? '?' + u : ''));

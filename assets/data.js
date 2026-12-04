@@ -169,7 +169,7 @@ window.AAYENA = {
     },
   ],
 
-  /* Not listed anywhere on the site: reachable only by direct link (product.html?id=payment-test).
+  /* Not listed anywhere on the site: reachable only by direct link (product?id=payment-test).
      Used once to check real payments end to end. Remove after the test. */
   hiddenProducts: [
     {
@@ -200,7 +200,7 @@ window.AAYENA = {
     {id: 'soft-girl', name: 'Soft Girl Era', note: 'florals, butterflies, cosy corners'},
     {id: 'clean-girl', name: 'Clean Girl Minimal', note: 'pearls, bows, bridal glow'},
     {id: 'statement', name: 'Statement Room', note: 'convex, curved, a little dramatic'},
-    {id: 'manifesting', name: 'Manifesting Era', note: 'reminder mirrors · your words on a mirror', href: 'reminder.html'},
+    {id: 'manifesting', name: 'Manifesting Era', note: 'reminder mirrors · your words on a mirror', href: 'reminder'},
   ],
 
   /* Lifestyle moodboard. Add room shots as {src, alt, caption}. Entries with src:null show a "tag us" card. */
