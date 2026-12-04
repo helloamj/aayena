@@ -76,8 +76,7 @@ function render() {
   $('#shopLede').innerHTML = q ? 'Search results across every design.' : m ? `${m.note[0].toUpperCase() + m.note.slice(1)}. Handmade in our studio.` : 'Every mirror is handmade in our studio. Want something different? <a href="custom.html" style="color:inherit">Go custom</a>.';
   $('#count').textContent = `${list.length} ${list.length === 1 ? 'design' : 'designs'}${q ? ` matching “${q}”` : ''}`;
   $('#clearQ').hidden = !q;
-  const extra = `<a class="tile-text soon rv" href="affirmation.html"><span class="ring"></span><span class="eyebrow" style="color:#E8CFCB">Coming soon</span><div><h3>Affirmation <em>mirrors</em></h3><p style="margin-top:10px">Your catchphrase on a handmade mirror. Try yours before it drops.</p></div><span class="ulink">Write yours</span></a>`;
-  $('#grid').innerHTML = (list.length ? list.map((p, i) => card(p, i, {tags: true})).join('') : `<div class="empty-shop"><p>Nothing matches that yet.</p><p class="fine">But we make custom pieces — <a href="custom.html">request a custom mirror</a>.</p></div>`) + extra;
+  $('#grid').innerHTML = (list.length ? list.map((p, i) => card(p, i, {tags: true})).join('') : `<div class="empty-shop"><p>Nothing matches that yet.</p><p class="fine">But we make custom pieces — <a href="custom.html">request a custom mirror</a>.</p></div>`);
   observeNew($('#grid'));
   const u = new URLSearchParams(); if (mood !== 'all') u.set('mood', mood); if (q) u.set('q', q); if (sort !== 'featured') u.set('sort', sort);
   history.replaceState(null, '', location.pathname + (u.toString() ? '?' + u : ''));

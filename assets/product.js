@@ -1,12 +1,12 @@
 (() => {
-const {D, $, $$, fmt, esc, byId, card, addProduct, observeNew, reduce, phImg, api, auth, buyable, toast} = window.Aayena;
+const {D, $, $$, fmt, esc, byId, card, addProduct, addPersonal, pName, observeNew, reduce, phImg, api, auth, buyable, toast} = window.Aayena;
 const id = new URLSearchParams(location.search).get('id');
 const p = byId[id] || D.products[0];
 const mood = D.moods.find(m => m.id === p.mood);
-document.title = `${p.name} mirror · Aayena`;
-document.querySelector('meta[name="description"]').content = `${p.name} mirror by Aayena — ${p.desc}`;
+document.title = `${pName(p)} · Aayena`;
+document.querySelector('meta[name="description"]').content = `${pName(p)} by Aayena — ${p.desc}`;
 
-const media = p.images.map((src, i) => ({type: 'img', src, alt: i ? `${p.name} mirror, close-up of the frame` : p.alt}));
+const media = p.images.map((src, i) => ({type: 'img', src, alt: i ? `${pName(p)}, close-up of the frame` : p.alt}));
 if (p.video) media.splice(1, 0, {type: 'video', ...p.video});
 if (!media.length) media.push({type: 'ph'});
 const canBuy = buyable(p);
@@ -59,7 +59,13 @@ $('#pdp').innerHTML = `
     </div>
 
     <div class="buybox" id="buybox">
-      ${canBuy ? `
+      ${canBuy ? `${p.personal ? `
+      <div class="pers">
+        <label class="lab" for="persLine">your line <small>up to ${p.personal.max} characters</small></label>
+        <input id="persLine" maxlength="${p.personal.max}" placeholder="e.g. main character" autocomplete="off">
+        <div class="aff-styles" role="radiogroup" aria-label="Sticker style">${Object.entries(p.personal.styles).map(([k, l], i) => `<label><input type="radio" name="persStyle" value="${k}" ${i ? '' : 'checked'}><span>${esc(l)}</span></label>`).join('')}</div>
+        <p class="fine pers-msg" role="status">want to see it first? <a href="reminder.html#try">preview your line on the mirror</a></p>
+      </div>` : ''}
       <div class="qty-row"><span class="lab">quantity</span>
         <div class="qty big"><button type="button" data-step="-1" aria-label="Decrease quantity">−</button><span id="qty" aria-live="polite">1</span><button type="button" data-step="1" aria-label="Increase quantity">+</button></div>
       </div>
@@ -127,15 +133,23 @@ if (canBuy) {
     const b = e.target.closest('[data-step]'); if (!b) return;
     qty = Math.max(1, Math.min(10, qty + +b.dataset.step)); $('#qty').textContent = qty;
   });
-  $('#addBtn').addEventListener('click', () => addProduct(p.id, qty));
-  $('#orderBtn').addEventListener('click', () => { addProduct(p.id, qty); location.href = 'checkout.html'; });
+  // personalised products need the customer's line before they go in the bag
+  const add = () => {
+    if (!p.personal) { addProduct(p.id, qty); return true; }
+    const inp = $('#persLine');
+    if (!inp.value.trim()) { inp.scrollIntoView({block: 'center', behavior: reduce ? 'auto' : 'smooth'}); inp.focus(); $('.pers-msg').textContent = 'write your line first — we hand-cut exactly what you type'; return false; }
+    $('.pers-msg').innerHTML = 'want to see it first? <a href="reminder.html#try">preview your line on the mirror</a>';
+    return addPersonal(p.id, inp.value, $('input[name="persStyle"]:checked').value, qty);
+  };
+  $('#addBtn').addEventListener('click', add);
+  $('#orderBtn').addEventListener('click', () => { if (add()) location.href = 'checkout.html'; });
 }
 
 /* sticky mobile bar */
 const sb = $('#stickyBuy');
 if (canBuy) {
   sb.innerHTML = `${p.images[0] ? `<img src="${p.images[0]}" alt="">` : '<span></span>'}<div><b>${esc(p.name)}</b><span>${fmt(p.price)}</span></div><button class="btn btn-sm btn-order" id="sbOrder" type="button">buy now</button>`;
-  $('#sbOrder').addEventListener('click', () => { addProduct(p.id, qty); location.href = 'checkout.html'; });
+  $('#sbOrder').addEventListener('click', () => $('#orderBtn').click());
   if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => sb.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < 0)).observe($('#orderBtn'));
 } else sb.remove();
 

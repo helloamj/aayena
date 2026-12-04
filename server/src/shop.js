@@ -188,12 +188,26 @@ export function mountShop(app, {admin, limit, bad, str}) {
     // items are priced here, from the catalogue — never from the browser
     const want = (Array.isArray(b.items) ? b.items : []).slice(0, 20);
     const merged = new Map();
-    for (const i of want) { const id = str(i.id, 40); merged.set(id, Math.min(10, (merged.get(id) || 0) + Math.max(1, parseInt(i.qty, 10) || 1))); }
+    for (const i of want) {
+      const id = str(i.id, 40), pr = product(id);
+      // personalised products (Reminder Mirror) carry the customer's line and sticker style
+      let line = '', style = '';
+      if (pr?.personal) {
+        line = str(i.line, 80).replace(/\s+/g, ' ').trim();
+        style = Object.keys(pr.personal.styles || {}).includes(i.style) ? i.style : Object.keys(pr.personal.styles || {})[0] || '';
+        if (!line) { fields.items = `write the line for your ${pr.name}`; continue; }
+        if (line.length > (pr.personal.max || 24)) { fields.items = `the line for your ${pr.name} can be up to ${pr.personal.max || 24} characters`; continue; }
+      }
+      const key = [id, line, style].join('|'), cur = merged.get(key);
+      merged.set(key, {id, line, style, qty: Math.min(10, (cur?.qty || 0) + Math.max(1, parseInt(i.qty, 10) || 1))});
+    }
     const items = [];
-    for (const [id, qty] of merged) {
+    for (const {id, line, style, qty} of merged.values()) {
       const pr = product(id);
       if (!buyable(pr)) { fields.items = `${pr ? pr.name : 'one item'} can’t be bought online right now — remove it to continue`; continue; }
-      items.push({id: pr.id, name: pr.name, price: pr.price, qty, image: pr.images?.[0] || null, size: pr.specs?.size || null});
+      const it = {id: pr.id, name: pr.name, price: pr.price, qty, image: pr.images?.[0] || null, size: pr.specs?.size || null};
+      if (pr.personal) { it.line = line; it.style = style; it.styleName = pr.personal.styles?.[style] || style; }
+      items.push(it);
     }
     if (!items.length && !fields.items) fields.items = 'your bag is empty';
 
@@ -481,9 +495,9 @@ export function mountShop(app, {admin, limit, bad, str}) {
     const rows = [['from', esc(m.name) + (m.city ? `, ${esc(m.city)}` : '')], ['email', m.email ? esc(m.email) : '(not given)']];
     if (mirrorName) rows.push(['mirror', esc(mirrorName)]);
     const html = kind === 'waitlist'
-      ? layout({title: 'new affirmation mirror reservation ✦', preheader: m.line, body: summaryBox([...rows, ['their line', `“${esc(m.line)}”`], ['style', esc(m.style)]]) + p('email them when the affirmation mirrors launch.')})
+      ? layout({title: 'new reminder mirror reservation ✦', preheader: m.line, body: summaryBox([...rows, ['their line', `“${esc(m.line)}”`], ['style', esc(m.style)]]) + p('reply to them with the price and how to order.')})
       : layout({title: 'a customer shared their experience 💛', preheader: m.text.slice(0, 80), body: p(`“${esc(m.text)}”`) + summaryBox(rows) + p(m.email ? 'reply to this email to answer them directly.' : 'they didn’t leave an email.')});
-    sendMail(to, {subject: kind === 'waitlist' ? `affirmation mirror reservation · ${m.name}` : `new experience note · ${m.name}`, html, replyTo: m.email || undefined});
+    sendMail(to, {subject: kind === 'waitlist' ? `reminder mirror reservation · ${m.name}` : `new experience note · ${m.name}`, html, replyTo: m.email || undefined});
   });
 
   /* ---------- products: admin-editable details ---------- */
@@ -520,9 +534,9 @@ export function mountShop(app, {admin, limit, bad, str}) {
   });
 
   /* ---------- emails ---------- */
-  function itemsLine(o) { return (o.items || []).map(i => `${i.qty} × ${i.name}`).join(', '); }
+  function itemsLine(o) { return (o.items || []).map(i => `${i.qty} × ${i.name}${i.line ? ` (“${i.line}”, ${i.styleName || i.style})` : ''}`).join(', '); }
   function itemsTable(o) {
-    const rows = (o.items || []).map(i => `<tr><td style="padding:10px 0;border-bottom:1px solid #F3E4E1"><b>${esc(i.qty)} × ${esc(i.name)}</b>${i.size ? `<br><span style="color:#7A7280;font-size:14px">${esc(i.size)}</span>` : ''}</td><td align="right" style="padding:10px 0;border-bottom:1px solid #F3E4E1;white-space:nowrap">${rupees(i.price * i.qty)}</td></tr>`).join('');
+    const rows = (o.items || []).map(i => `<tr><td style="padding:10px 0;border-bottom:1px solid #F3E4E1"><b>${esc(i.qty)} × ${esc(i.name)}</b>${i.line ? `<br><span style="color:#4A1714;font-size:14px">line: “${esc(i.line)}” · ${esc(i.styleName || i.style)}</span>` : ''}${i.size ? `<br><span style="color:#7A7280;font-size:14px">${esc(i.size)}</span>` : ''}</td><td align="right" style="padding:10px 0;border-bottom:1px solid #F3E4E1;white-space:nowrap">${rupees(i.price * i.qty)}</td></tr>`).join('');
     const tot = `<tr><td style="padding:8px 0;color:#7A7280">shipping</td><td align="right" style="padding:8px 0">${o.shipping ? rupees(o.shipping) : 'free'}</td></tr><tr><td style="padding:8px 0"><b>total</b></td><td align="right" style="padding:8px 0"><b>${rupees(o.total)}</b></td></tr>`;
     return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 16px;font-size:15px">${rows}${tot}</table>`;
   }

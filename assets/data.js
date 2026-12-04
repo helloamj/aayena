@@ -28,7 +28,7 @@ window.AAYENA = {
   },
 
   announcements: [
-    'Affirmation mirrors are coming soon ✦',
+    'Just launched: the Reminder Mirror ✦ your words, on a mirror',
     'Every mirror is handmade and made to order.',
     'Your room called. It wants a personality.',
   ],
@@ -47,26 +47,52 @@ window.AAYENA = {
      size: {w, h} in cm, or null until confirmed (shows a to-scale guide when set). */
   products: [
     {
-      id: 'garden', name: 'Bloom Crush', mood: 'soft-girl', price: 3499, shape: 'Round',
-      trim: 'florals', color: 'sunset', badge: null,
-      images: ['img/garden.jpg', 'img/garden-detail.jpg'],
-      tags: ['soft girl', 'cottagecore', 'handmade'],
-      line: 'A room that feels like a hug.',
-      desc: 'Handmade daisies, sunflowers and butterflies wired right onto the frame edge. Soft, textured, and made for a room that feels like a hug.',
-      mat: 'Cotton yarn florals · round glass mirror',
-      alt: 'Round mirror edged with crochet flowers and butterflies, lying on dry grass',
-      story: ['Every daisy, sunflower and butterfly on Bloom Crush is crocheted and wired onto the frame by hand, so no two are exactly alike.', 'It’s soft, textured and a little dreamy — the kind of mirror that makes a corner feel like a hug.'],
-      perfectFor: ['cosy bedrooms', 'vanity corners', 'gifting a soft girl'],
-      /* Product details shown on the page. Leave a value null to hide that row. */
+      id: 'convex', name: 'Red Flag', mood: 'statement', price: null, shape: 'Round',
+      trim: 'pearls', color: 'cream', badge: 'Now live',
+      images: [],
+      tags: ['statement', 'wide angle', 'handmade'],
+      line: 'The whole room, in one reflection.',
+      desc: 'A curved convex mirror that pulls your whole room into one frame. Bold on the wall, fun up close, and made by hand like every Aayena piece.',
+      mat: 'Convex mirror · handmade frame',
+      alt: 'Red Flag convex mirror by Aayena',
+      story: ['A curved convex mirror that pulls your whole room into one reflection — bold on the wall, fun up close.', 'Like every Aayena piece, it’s made by hand in our studio.'],
+      perfectFor: ['statement walls', 'entryways', 'rooms that need a moment'],
+      specs: {
+        size: null,
+        mirror: 'Convex (curved) mirror — shows the whole room',
+        material: 'Handmade frame',
+        finish: null,
+        hanging: null,
+        weight: null,
+        care: 'Wipe the glass with a barely damp cloth. Dust the frame with a soft dry brush.',
+      },
+      /* price is null, so this shows "launching soon" instead of a buy button */
+      available: true,
+      size: null,
+    },
+    {
+      id: 'reminder', name: 'Reminder Mirror', mood: 'manifesting', price: null, shape: 'Round',
+      trim: 'sticker', color: 'cream', badge: 'Just launched',
+      images: [],
+      tags: ['personalised', 'affirmation', 'handmade'],
+      line: 'Your words, every single morning.',
+      desc: 'Your catchphrase, your goal or your favourite one-liner, hand-cut as a sticker and set on a handmade Aayena mirror. The first thing you read every morning.',
+      mat: 'Hand-cut sticker · round glass mirror',
+      alt: 'Reminder Mirror by Aayena with a personalised line',
+      story: ['Write your line — a catchphrase, a goal, an inside joke — and we hand-cut it as a sticker and set it on a handmade mirror.', 'Every time you check your reflection, you read it. That’s the whole point.'],
+      perfectFor: ['new year goals', 'vanity corners', 'gifting a best friend'],
+      /* personalised: the customer writes a line (up to max characters) and picks a sticker style before buying */
+      personal: {max: 24, styles: {serif: 'Elegant', bold: 'Bold', soft: 'Soft'}},
       specs: {
         size: null,
         mirror: 'Round glass mirror',
-        material: 'Crocheted cotton-yarn daisies, sunflowers and butterflies, wired onto the frame by hand',
-        finish: 'Soft, textured florals · every piece slightly different',
+        material: 'Hand-cut sticker with your line',
+        finish: null,
         hanging: null,
         weight: null,
-        care: 'Dust the flowers with a soft dry brush. Wipe the glass with a barely damp cloth. Keep away from water and direct sun.',
+        care: 'Wipe the glass gently with a soft, barely damp cloth, around the sticker rather than over it.',
       },
+      /* set the price in Admin → Products; until then it shows "launching soon" */
       available: true,
       size: null,
     },
@@ -94,26 +120,26 @@ window.AAYENA = {
       size: null,
     },
     {
-      id: 'convex', name: 'Red Flag', mood: 'statement', price: null, shape: 'Round',
-      trim: 'pearls', color: 'cream', badge: 'Now live',
-      images: [],
-      tags: ['statement', 'wide angle', 'handmade'],
-      line: 'The whole room, in one reflection.',
-      desc: 'A curved convex mirror that pulls your whole room into one frame. Bold on the wall, fun up close, and made by hand like every Aayena piece.',
-      mat: 'Convex mirror · handmade frame',
-      alt: 'Red Flag convex mirror by Aayena',
-      story: ['A curved convex mirror that pulls your whole room into one reflection — bold on the wall, fun up close.', 'Like every Aayena piece, it’s made by hand in our studio.'],
-      perfectFor: ['statement walls', 'entryways', 'rooms that need a moment'],
+      id: 'garden', name: 'Bloom Crush', mood: 'soft-girl', price: 3499, shape: 'Round',
+      trim: 'florals', color: 'sunset', badge: null,
+      images: ['img/garden.jpg', 'img/garden-detail.jpg'],
+      tags: ['soft girl', 'cottagecore', 'handmade'],
+      line: 'A room that feels like a hug.',
+      desc: 'Handmade daisies, sunflowers and butterflies wired right onto the frame edge. Soft, textured, and made for a room that feels like a hug.',
+      mat: 'Cotton yarn florals · round glass mirror',
+      alt: 'Round mirror edged with crochet flowers and butterflies, lying on dry grass',
+      story: ['Every daisy, sunflower and butterfly on Bloom Crush is crocheted and wired onto the frame by hand, so no two are exactly alike.', 'It’s soft, textured and a little dreamy — the kind of mirror that makes a corner feel like a hug.'],
+      perfectFor: ['cosy bedrooms', 'vanity corners', 'gifting a soft girl'],
+      /* Product details shown on the page. Leave a value null to hide that row. */
       specs: {
         size: null,
-        mirror: 'Convex (curved) mirror — shows the whole room',
-        material: 'Handmade frame',
-        finish: null,
+        mirror: 'Round glass mirror',
+        material: 'Crocheted cotton-yarn daisies, sunflowers and butterflies, wired onto the frame by hand',
+        finish: 'Soft, textured florals · every piece slightly different',
         hanging: null,
         weight: null,
-        care: 'Wipe the glass with a barely damp cloth. Dust the frame with a soft dry brush.',
+        care: 'Dust the flowers with a soft dry brush. Wipe the glass with a barely damp cloth. Keep away from water and direct sun.',
       },
-      /* price is null, so this shows "launching soon" instead of a buy button */
       available: true,
       size: null,
     },
@@ -143,7 +169,7 @@ window.AAYENA = {
     },
   ],
 
-  /* Launching soon: affirmation mirrors. Example lines people can try in the preview. */
+  /* Reminder Mirror: example lines people can tap in the line builder. */
   affirmations: ['boss lady', 'kaleshi aurat', 'main character', 'soft, not small', 'it’s my year', 'proud of you', 'stay unfiltered'],
 
   colorways: {
@@ -158,7 +184,7 @@ window.AAYENA = {
     {id: 'soft-girl', name: 'Soft Girl Era', note: 'florals, butterflies, cosy corners'},
     {id: 'clean-girl', name: 'Clean Girl Minimal', note: 'pearls, bows, bridal glow'},
     {id: 'statement', name: 'Statement Room', note: 'convex, curved, a little dramatic'},
-    {id: 'manifesting', name: 'Manifesting Era', note: 'affirmation mirrors · coming soon', href: 'affirmation.html'},
+    {id: 'manifesting', name: 'Manifesting Era', note: 'reminder mirrors · your words on a mirror', href: 'reminder.html'},
   ],
 
   /* Lifestyle moodboard. Add room shots as {src, alt, caption}. Entries with src:null show a "tag us" card. */

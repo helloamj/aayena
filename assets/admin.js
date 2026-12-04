@@ -121,7 +121,7 @@ const Orders = (() => {
     $('#oL').innerHTML = list.length ? list.map(o => `<button class="adm-row ${cur?.code === o.code ? 'on' : ''}" data-code="${esc(o.code)}">
       <span class="adm-row-top"><b>${esc(o.code)}</b><span class="pill s-shop-${o.status}${o.payment_status === 'pending' && o.status !== 'cancelled' ? ' s-unpaid' : ''}">${o.payment_status === 'pending' && o.status !== 'cancelled' ? 'unpaid' : LABEL[o.status]}</span></span>
       <span class="adm-row-name">${esc(o.address.name)} · ${esc(o.address.city)} · <b>${fmt(o.total)}</b></span>
-      <small>${o.items.map(i => `${i.qty} × ${esc(i.name)}`).join(', ')} · ${date(o.created_at)}</small></button>`).join('') : '<p class="adm-none">nothing here ✦</p>';
+      <small>${o.items.map(i => `${i.qty} × ${esc(i.name)}${i.line ? ` “${esc(i.line)}”` : ''}`).join(', ')} · ${date(o.created_at)}</small></button>`).join('') : '<p class="adm-none">nothing here ✦</p>';
   }
   async function open(code) {
     try { cur = await aapi(`/api/admin/shop/orders/${encodeURIComponent(code)}`); detail(); draw(); el.querySelector('.adm-grid')?.classList.add('open'); }
@@ -150,7 +150,7 @@ const Orders = (() => {
       </div>
 
       <div class="adm-box"><h3>items</h3>
-        <ul class="co-items">${o.items.map(i => `<li>${img(i.id) ? `<img src="${img(i.id)}" alt="">` : '<span class="co-noimg"></span>'}<div><b>${esc(i.name)}</b><small>qty ${i.qty} · ${fmt(i.price)} each</small></div><span>${fmt(i.price * i.qty)}</span></li>`).join('')}</ul>
+        <ul class="co-items">${o.items.map(i => `<li>${img(i.id) ? `<img src="${img(i.id)}" alt="">` : '<span class="co-noimg"></span>'}<div><b>${esc(i.name)}</b><small>qty ${i.qty} · ${fmt(i.price)} each</small>${i.line ? `<small class="adm-line">line to cut: <b>“${esc(i.line)}”</b> · ${esc(i.styleName || i.style)}</small>` : ''}</div><span>${fmt(i.price * i.qty)}</span></li>`).join('')}</ul>
         <div class="co-lines"><div><span>subtotal</span><span>${fmt(o.subtotal)}</span></div><div><span>delivery</span><span>${o.shipping ? fmt(o.shipping) : 'free'}</span></div><div class="t"><span>total</span><span>${fmt(o.total)}</span></div></div>
       </div>
 

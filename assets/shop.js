@@ -179,7 +179,7 @@ function checkout() {
     btn.disabled = true; btn.innerHTML = 'placing your order…';
     try {
       const res = await api('/api/shop/orders', {method: 'POST', body: JSON.stringify({
-        items: items().map(b => ({id: b.id, qty: b.qty})), address_id,
+        items: items().map(b => ({id: b.id, qty: b.qty, line: b.line, style: b.style})), address_id,
         is_gift: f.is_gift.checked, gift_note: f.gift_note.value.trim(), notes: f.notes.value.trim(),
       })});
       A.bagApi.clear();
@@ -285,7 +285,7 @@ function account() {
           ${cfg.razorpay ? `<button class="btn btn-order btn-sm" type="button" data-pay>pay ${fmt(o.total)} now</button>` : o.payment_link ? `<a class="btn btn-order btn-sm" href="${esc(o.payment_link)}" target="_blank" rel="noopener">pay ${fmt(o.total)} now</a>` : ''}</div>` : ''}
         ${ship ? `<div class="so-ship"><p><b>${esc(ship.courier || 'courier')}</b> · tracking <b>${esc(ship.tracking || '')}</b></p>${ship.tracking_url ? `<a class="btn btn-sm" href="${esc(ship.tracking_url)}" target="_blank" rel="noopener">track parcel</a>` : ''}</div>` : ''}
         ${timeline}
-        <ul class="co-items">${o.items.map(i => `<li>${thumb(i.image || img(i.id), i.name)}<div><b><a href="product.html?id=${esc(i.id)}">${esc(i.name)}</a></b><small>qty ${i.qty}${i.size ? ' · ' + esc(i.size) : ''}</small></div><span>${fmt(i.price * i.qty)}</span></li>`).join('')}</ul>
+        <ul class="co-items">${o.items.map(i => `<li>${thumb(i.image || img(i.id), i.name)}<div><b><a href="product.html?id=${esc(i.id)}">${esc(i.name)}</a></b><small>qty ${i.qty}${i.line ? ` · “${esc(i.line)}” · ${esc(i.styleName || i.style)}` : ''}${i.size ? ' · ' + esc(i.size) : ''}</small></div><span>${fmt(i.price * i.qty)}</span></li>`).join('')}</ul>
         <div class="co-lines"><div><span>subtotal</span><span>${fmt(o.subtotal)}</span></div><div><span>delivery</span><span>${o.shipping ? fmt(o.shipping) : 'free'}</span></div><div class="t"><span>total</span><span>${fmt(o.total)}</span></div></div>
         <p class="so-addr"><b>delivering to</b> ${esc(o.address.name)}, ${addrText(o.address)}${o.is_gift ? ' · 🎁 gift' : ''}</p>
         ${o.status === 'delivered' ? `<a class="ulink" href="product.html?id=${esc(o.items[0].id)}#comments">loved it? leave a comment →</a>` : ''}

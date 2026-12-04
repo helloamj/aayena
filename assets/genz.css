@@ -865,3 +865,16 @@ body[data-page="admin"] .site-foot,body[data-page="admin"] .checker,body[data-pa
 .aff-res .aff-msg{color:#B3261E;margin:0}
 .aff-done{background:var(--blush);border-radius:var(--r);padding:14px 16px;margin:0;color:var(--maroon)}
 .feel-err{color:#B3261E!important}
+
+/* personalised line (Reminder Mirror) */
+.pers{display:grid;gap:10px;margin-bottom:14px}
+.pers .lab small{font-weight:400;color:var(--muted);margin-left:6px;text-transform:none}
+.pers input#persLine{width:100%;border:1.5px solid var(--blush-2);border-radius:999px;padding:13px 18px;background:var(--paper);font:italic 400 20px/1.2 var(--f-serif);color:var(--maroon)}
+.pers input#persLine:focus{outline:none;border-color:var(--maroon)}
+.aff-buy{display:grid;gap:10px}
+.aff-price{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.aff-price b{font:600 28px var(--f-body)}
+.aff-price span{font-size:14px;opacity:.75}
+.adm-line{display:block;color:var(--maroon)!important;margin-top:2px}
+.affirm-sec .aff-buy .btn-ghost{background:transparent;color:var(--paper);border-color:rgba(247,241,230,.6)}
+.affirm-sec .aff-buy .btn-ghost:hover{background:rgba(247,241,230,.1)}

@@ -82,12 +82,12 @@ function chrome() {
           <a class="navlink" href="shop.html"${cur('shop')}>Shop</a>
           <div class="mega">
             <div><h4>Shop by mood</h4><ul>${moodLinks}</ul></div>
-            <div><h4>Shop</h4><ul><li><a href="shop.html">All mirrors</a></li><li><a href="custom.html">Custom orders</a></li><li><a href="affirmation.html">Affirmation mirrors</a></li></ul></div>
+            <div><h4>Shop</h4><ul><li><a href="shop.html">All mirrors</a></li><li><a href="custom.html">Custom orders</a></li><li><a href="reminder.html">Reminder mirrors</a></li></ul></div>
             <figure><img src="img/garden-detail.jpg" alt="" loading="lazy"><figcaption>every petal hand-set ✿</figcaption></figure>
           </div>
         </div>
         <a href="custom.html"${cur('custom')}>Custom orders</a>
-        <a href="affirmation.html"${cur('affirm')}>Affirmation mirrors</a>
+        <a href="reminder.html"${cur('affirm')}>Reminder mirrors</a>
         <a href="story.html"${cur('story')}>Our story</a>
       </nav>
       <div class="tools">
@@ -105,7 +105,7 @@ function chrome() {
       <a href="shop.html">Shop <small>all mirrors</small></a>
       <a href="custom.html">Custom <small>made for you</small></a>
       <a href="account.html">Account <small>orders &amp; addresses</small></a>
-      <a href="affirmation.html">Affirmations <small>coming soon</small></a>
+      <a href="reminder.html">Reminder mirrors <small>just launched</small></a>
       <a href="story.html">Our story <small>meet Anisha</small></a>
     </nav>
     <p class="eyebrow" style="margin:26px 0 0">Shop your aesthetic</p>
@@ -141,7 +141,7 @@ function chrome() {
     <div class="foot-grid">
       <div class="foot-intro"><p>Make your space <em>speak like you.</em></p><a class="btn btn-paper btn-sm" href="https://ig.me/m/${esc(D.instagram)}" target="_blank" rel="noopener">DM us on instagram</a></div>
       <div><h4>Shop</h4><ul><li><a href="shop.html">All mirrors</a></li>${D.products.map(p => `<li><a href="${pUrl(p)}">${esc(p.name)}</a></li>`).join('')}</ul></div>
-      <div><h4>Explore</h4><ul><li><a href="affirmation.html">Affirmation mirrors</a></li><li><a href="story.html">Our story</a></li></ul></div>
+      <div><h4>Explore</h4><ul><li><a href="reminder.html">Reminder mirrors</a></li><li><a href="story.html">Our story</a></li></ul></div>
       <div><h4>Order &amp; help</h4><ul><li><a href="account.html">My orders</a></li><li><a href="custom.html">Custom orders</a></li><li><a href="${igLink}" target="_blank" rel="noopener">Instagram @${esc(D.instagram)}</a></li><li><a href="policies.html#shipping">Shipping</a></li><li><a href="policies.html#returns">Returns &amp; refunds</a></li><li><a href="story.html#faq">FAQs</a></li></ul></div>
     </div>
     <div class="wordmark" aria-hidden="true">aayena</div>
@@ -227,7 +227,17 @@ function addItem(item, qty = 1) {
 function addProduct(id, qty = 1) {
   const p = byId[id]; if (!p) return;
   if (!buyable(p)) { toast(`${p.name} is launching soon — not on sale yet`, p.images[0], false); return; }
-  addItem({key: p.id, id: p.id, name: p.name + ' mirror', img: p.images[0], price: p.price, note: p.specs?.size || ''}, qty);
+  if (p.personal) { location.href = 'reminder.html#try'; return; }  // needs a line first
+  addItem({key: p.id, id: p.id, name: pName(p), img: p.images[0], price: p.price, note: p.specs?.size || ''}, qty);
+}
+const pName = p => /mirror$/i.test(p.name) ? p.name : p.name + ' mirror';
+/* personalised item: the customer's line + sticker style travel with it to checkout */
+function addPersonal(id, line, style, qty = 1) {
+  const p = byId[id]; line = String(line || '').replace(/\s+/g, ' ').trim();
+  if (!p || !buyable(p) || !line) return false;
+  const styleName = p.personal.styles[style] || Object.values(p.personal.styles)[0];
+  addItem({key: [p.id, line, style].join('|'), id: p.id, name: pName(p), img: p.images[0], price: p.price, line, style, note: `“${line}” · ${styleName}`}, qty);
+  return true;
 }
 function renderBag() {
   const n = count(), c = $('#bagCount');
@@ -414,9 +424,10 @@ function feelForm(el, preset) {
   });
 }
 
-/* ---------- affirmation mirror preview ---------- */
+/* ---------- Reminder Mirror line builder (preview + buy) ---------- */
 function affirmBuilder(el) {
   if (!el) return;
+  const rm = byId.reminder;
   el.innerHTML = `<div class="aff">
     <div class="aff-stage"><div class="aff-mirror"><span class="aff-sheen"></span><b id="affText">${esc(D.affirmations[0])}</b></div><small>preview · final sticker is hand-cut</small></div>
     <div class="aff-ctrl">
@@ -424,16 +435,23 @@ function affirmBuilder(el) {
       <input id="affIn" maxlength="24" value="${esc(D.affirmations[0])}" autocomplete="off">
       <div class="aff-chips">${D.affirmations.map(a => `<button type="button" class="chip" data-aff="${esc(a)}">${esc(a)}</button>`).join('')}</div>
       <div class="aff-styles" role="radiogroup" aria-label="Sticker style">${[['serif', 'Elegant'], ['bold', 'Bold'], ['soft', 'Soft']].map(([k, l], i) => `<label><input type="radio" name="affStyle" value="${k}" ${i ? '' : 'checked'}><span>${l}</span></label>`).join('')}</div>
-      <form class="aff-res" id="affRes" novalidate>
+      ${rm && buyable(rm) ? `<div class="aff-buy">
+        <div class="aff-price"><b>${fmt(rm.price)}</b><span>handmade to order · free delivery</span></div>
+        <button class="btn btn-block" id="affBuy" type="button">buy now <span class="arr">→</span></button>
+        <button class="btn btn-block btn-ghost" id="affAdd" type="button">add to bag</button>
+        <p class="fine aff-msg" role="status"></p>
+      </div>
+      <p class="fine">We hand-cut your exact line, so check the spelling. Secure checkout · UPI, cards &amp; netbanking.</p>` : `<form class="aff-res" id="affRes" novalidate>
         <input name="name" placeholder="your name" autocomplete="given-name" aria-label="Your name">
         <input name="email" type="email" placeholder="your email" autocomplete="email" aria-label="Your email">
         <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
         <button class="btn btn-block" id="affCta" type="submit">Reserve mine <span class="arr">→</span></button>
         <p class="fine aff-msg" role="status"></p>
       </form>
-      <p class="fine">Launching soon. Reserving costs nothing; we’ll email you the day it drops with the price.</p>
+      <p class="fine">Reserving costs nothing; we’ll email you the price and how to order.</p>`}
     </div></div>`;
   const inp = el.querySelector('#affIn'), out = el.querySelector('#affText'), cta = el.querySelector('#affCta'), m = el.querySelector('.aff-mirror');
+  inp.maxLength = rm?.personal?.max || 24;
   const sync = () => {
     const v = inp.value.trim() || 'your line here';
     out.textContent = v;
@@ -443,7 +461,15 @@ function affirmBuilder(el) {
   inp.addEventListener('input', sync);
   el.addEventListener('change', sync);
   el.addEventListener('click', e => { const c = e.target.closest('[data-aff]'); if (c) { inp.value = c.dataset.aff; sync(); } });
-  el.querySelector('#affRes').addEventListener('submit', async e => {
+  const buy = go => {
+    const msg = el.querySelector('.aff-msg'), line = inp.value.trim();
+    if (!line) { inp.focus(); msg.textContent = 'write your line first'; return; }
+    msg.textContent = '';
+    if (addPersonal('reminder', line, m.dataset.style) && go) location.href = 'checkout.html';
+  };
+  el.querySelector('#affBuy')?.addEventListener('click', () => buy(true));
+  el.querySelector('#affAdd')?.addEventListener('click', () => buy(false));
+  el.querySelector('#affRes')?.addEventListener('submit', async e => {
     e.preventDefault();
     const f = e.target, msg = f.querySelector('.aff-msg'), name = f.name.value.trim(), email = f.email.value.trim();
     if (!name) { f.name.focus(); msg.textContent = 'add your name'; return; }
@@ -461,14 +487,14 @@ function affirmBuilder(el) {
 function card(p, i, opts = {}) {
   const alt = p.images[1];
   return `<article class="card rv" style="--d:${(i % 4) * 0.08}s">
-    <div class="card-top"><a class="card-media" href="${pUrl(p)}" aria-label="${esc(p.name)} mirror">
+    <div class="card-top"><a class="card-media" href="${pUrl(p)}" aria-label="${esc(pName(p))}">
       ${p.images[0] ? `<img class="main" src="${p.images[0]}" alt="${esc(p.alt)}" loading="lazy" width="825" height="1100">` : phImg()}
       ${alt ? `<img class="alt" src="${alt}" alt="" loading="lazy" width="825" height="1100">` : ''}
       ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}
     </a>
-    ${buyable(p) ? `<button class="quick" data-add="${p.id}" aria-label="Add ${esc(p.name)} to bag">${ICON.plus}<span>Add to bag</span></button>` : ''}</div>
+    ${buyable(p) && !p.personal ? `<button class="quick" data-add="${p.id}" aria-label="Add ${esc(p.name)} to bag">${ICON.plus}<span>Add to bag</span></button>` : ''}</div>
     <div class="card-info">
-      <h3><a href="${pUrl(p)}">${esc(p.name)} <em>mirror</em></a></h3>
+      <h3><a href="${pUrl(p)}">${esc(p.name.replace(/\s*mirror$/i, ''))} <em>mirror</em></a></h3>
       <span class="price">${buyable(p) ? fmt(p.price) : '<small>launching soon</small>'}</span>
       <p>${esc(p.line)}</p>
       ${opts.tags ? `<div class="card-tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
@@ -525,7 +551,7 @@ function dividers() {
 }
 
 chrome(); announce(); header(); search(); bagEvents(); accountUi(); dividers();
-window.Aayena = {auth: {user: () => session?.user || null, signIn, signOut, onChange: f => listeners.add(f), setUser: u => session && setSession({...session, user: u})}, buyable, API, api, bagApi: {get: () => bag, clear: () => { bag = []; save(); renderBag(); }}, affirmBuilder, priceText, phImg, reviewWall, feelForm, D, $, $$, fmt, esc, byId, card, addItem, addProduct, waLink, igLink, pUrl, ICON, swan, reduce, observeNew, searchProducts, toast};
+window.Aayena = {addPersonal, pName, auth: {user: () => session?.user || null, signIn, signOut, onChange: f => listeners.add(f), setUser: u => session && setSession({...session, user: u})}, buyable, API, api, bagApi: {get: () => bag, clear: () => { bag = []; save(); renderBag(); }}, affirmBuilder, priceText, phImg, reviewWall, feelForm, D, $, $$, fmt, esc, byId, card, addItem, addProduct, waLink, igLink, pUrl, ICON, swan, reduce, observeNew, searchProducts, toast};
 let ran = false;
 const start = () => { if (!ran) { ran = true; motion(); } };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start);
