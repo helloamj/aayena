@@ -42,7 +42,7 @@ window.AAYENA = {
     'made by hand, made for you.',
   ],
 
-  /* Live products. price: number, or null to show "price on WhatsApp".
+  /* Live products. price: number, or null to show "launching soon".
      images: [] shows a "photo coming soon" frame until real photos are added.
      size: {w, h} in cm, or null until confirmed (shows a to-scale guide when set). */
   products: [

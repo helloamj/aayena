@@ -28,14 +28,12 @@ const heartSVG = `<svg viewBox="0 0 120 110"><path d="M60 100S12 70 10 38C8 18 2
 const lipSVG = `<svg viewBox="0 0 70 130"><rect x="14" y="62" width="42" height="62" rx="6" fill="${OX}" stroke="${INK}" stroke-width="4"/><rect x="10" y="56" width="50" height="14" rx="4" fill="#D9B46A" stroke="${INK}" stroke-width="4"/>
   <path d="M20 56V30q0-6 6-10l22-14v50z" fill="#E8414E" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></svg>`;
 const sparkSVG = `<svg viewBox="0 0 100 100"><path d="M50 4c4 26 20 42 46 46-26 4-42 20-46 46-4-26-20-42-46-46 26-4 42-20 46-46z" fill="#F7D24B" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></svg>`;
-const signHTML = `<span class="st-sign"><b>aayena ave.</b><small>speak like you</small></span>`;
 const swanHTML = `<span class="st-swan"><img src="img/swan.png" alt=""></span>`;
 const stickers = [
   {html: mirrorSVG, cls: 's-mirror', note: 'you look like someone who’s figuring it out.'},
   {html: bowSVG, cls: 's-bow', note: 'soft, not small.'},
   {html: starSVG, cls: 's-star', note: 'this is your year. say it out loud.'},
   {html: heartSVG, cls: 's-heart', note: 'proud of you, btw.'},
-  {html: signHTML, cls: 's-sign', note: 'your space, your rules.'},
   {html: lipSVG, cls: 's-lip', note: 'main character, obviously.'},
   {html: swanHTML, cls: 's-swan', note: 'you’re allowed to take up space.'},
   {html: sparkSVG, cls: 's-spark', note: 'look who’s doing it.'},

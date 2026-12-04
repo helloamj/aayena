@@ -458,6 +458,34 @@ export function mountShop(app, {admin, limit, bad, str}) {
   });
 
 
+
+  /* ---------- messages from the website (experience notes, affirmation waitlist) → email ---------- */
+  app.post('/api/messages', async (req, res) => {
+    const b = req.body || {};
+    if (b.website) return res.json({ok: true});              // honeypot: bots fill hidden fields
+    if (!limit('msg:' + req.ip, 6, 60 * 60e3)) return bad(res, 'you’ve sent a few already — please try again in a bit', 429);
+    const kind = b.kind === 'waitlist' ? 'waitlist' : 'feedback';
+    const m = {name: str(b.name, 80), email: str(b.email, 120).toLowerCase(), city: str(b.city, 80), mirror: str(b.mirror, 60),
+      text: str(b.text, 800), line: str(b.line, 40), style: str(b.style, 20)};
+    const fields = {};
+    if (m.name.length < 2) fields.name = 'add your name';
+    if (m.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m.email)) fields.email = 'check your email address';
+    if (kind === 'waitlist' && !m.email) fields.email = 'add your email so we can tell you when it drops';
+    if (kind === 'feedback' && m.text.length < 3) fields.text = 'write a little something';
+    if (Object.keys(fields).length) return res.status(422).json({error: 'please check the highlighted fields', fields});
+    const mirrorName = m.mirror === 'custom' ? 'a custom mirror' : (product(m.mirror)?.name || '');
+    const body = kind === 'waitlist' ? `line: “${m.line}” · style: ${m.style}` : m.text;
+    await q('insert into messages (kind, name, email, city, mirror, body) values ($1,$2,$3,$4,$5,$6)', [kind, m.name, m.email || null, m.city || null, mirrorName || null, body]);
+    res.json({ok: true});
+    const to = env.FEEDBACK_EMAIL || env.ADMIN_EMAIL;
+    const rows = [['from', esc(m.name) + (m.city ? `, ${esc(m.city)}` : '')], ['email', m.email ? esc(m.email) : '(not given)']];
+    if (mirrorName) rows.push(['mirror', esc(mirrorName)]);
+    const html = kind === 'waitlist'
+      ? layout({title: 'new affirmation mirror reservation ✦', preheader: m.line, body: summaryBox([...rows, ['their line', `“${esc(m.line)}”`], ['style', esc(m.style)]]) + p('email them when the affirmation mirrors launch.')})
+      : layout({title: 'a customer shared their experience 💛', preheader: m.text.slice(0, 80), body: p(`“${esc(m.text)}”`) + summaryBox(rows) + p(m.email ? 'reply to this email to answer them directly.' : 'they didn’t leave an email.')});
+    sendMail(to, {subject: kind === 'waitlist' ? `affirmation mirror reservation · ${m.name}` : `new experience note · ${m.name}`, html, replyTo: m.email || undefined});
+  });
+
   /* ---------- products: admin-editable details ---------- */
   async function refreshOverrides() {
     const {rows} = await q('select product_id, data, updated_at from product_overrides');

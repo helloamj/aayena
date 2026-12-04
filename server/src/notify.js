@@ -140,7 +140,7 @@ export async function sendMail(to, msg) {
   if (!msg || !to) return;
   if (!transport) { console.log(`[mail:dev] to=${to} subject="${msg.subject}"`); return; }
   try {
-    await transport.sendMail({from: env.MAIL_FROM || env.SMTP_USER, to, subject: msg.subject, html: msg.html, replyTo: env.REPLY_TO || env.ADMIN_EMAIL || undefined});
+    await transport.sendMail({from: env.MAIL_FROM || env.SMTP_USER, to, subject: msg.subject, html: msg.html, replyTo: msg.replyTo || env.REPLY_TO || env.ADMIN_EMAIL || undefined});
     console.log(`[mail] sent "${msg.subject}" to ${to}`);
   } catch (e) { console.error('[mail] failed:', e.message); }
 }

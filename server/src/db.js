@@ -127,6 +127,17 @@ create table if not exists comments (
 );
 create index if not exists comments_product_idx on comments(product_id, created_at desc);
 
+create table if not exists messages (
+  id          serial primary key,
+  kind        text not null,
+  name        text,
+  email       text,
+  city        text,
+  mirror      text,
+  body        text,
+  created_at  timestamptz not null default now()
+);
+
 create table if not exists product_overrides (
   product_id  text primary key,
   data        jsonb not null default '{}',

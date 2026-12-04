@@ -1,4 +1,4 @@
-/* Aayena shared chrome: header, menu, search, bag + WhatsApp checkout, motion. */
+/* Aayena shared chrome: header, menu, search, bag, sign-in, motion. */
 (() => {
 const D = window.AAYENA;
 /* Product edits made in the admin panel: apply the last saved copy instantly, then fetch fresh ones. */
@@ -371,7 +371,7 @@ function reviewWall(el, only) {
   const rots = ['-1.2deg', '1deg', '.6deg', '-.8deg'];
   el.innerHTML = list.map((r, i) => `<figure class="rev rv" style="--r:${rots[i % 4]};margin:0"><p>“${esc(r.text)}”</p>
     <footer><span><b>${esc(r.name)}</b>${r.city ? `, ${esc(r.city)}` : ''}</span><span>${byId[r.mirror] ? esc(byId[r.mirror].name) : 'Custom'}</span></footer></figure>`).join('')
-    + `<div class="rev first rv"><p>${list.length ? 'yours could be next ✿' : 'the very first note goes right here ✿'}</p><span class="fine">Use the “how does it make you feel?” note, or send us a picture of your mirror on WhatsApp.</span></div>`;
+    + `<div class="rev first rv"><p>${list.length ? 'yours could be next ✿' : 'the very first note goes right here ✿'}</p><span class="fine">Use the “how does it make you feel?” note, or tag us on Instagram with a picture of your mirror.</span></div>`;
 }
 function feelForm(el, preset) {
   if (!el) return;
@@ -382,26 +382,33 @@ function feelForm(el, preset) {
     <p class="fine">No stars, no scores. Just tell us, in your own words.</p>
     <form class="form" id="feelForm" novalidate>
       <div class="field"><label for="fName">Your name *</label><input id="fName" name="name" autocomplete="given-name" required></div>
+      <div class="field"><label for="fEmail">Email <span style="font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted)">(optional, so we can reply)</span></label><input id="fEmail" name="email" type="email" autocomplete="email"></div>
       <div class="field"><label for="fCity">City <span style="font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted)">(optional)</span></label><input id="fCity" name="city" autocomplete="address-level2"></div>
       <div class="field"><span class="eyebrow" style="font-size:11px">Which mirror?</span><div class="moodpick" role="radiogroup" aria-label="Which mirror">${opts.map(([id, n]) => `<input type="radio" name="mirror" id="fm-${id}" value="${id}" ${id === (preset || '') ? 'checked' : ''}><label for="fm-${id}">${esc(n)}</label>`).join('')}</div></div>
       <div class="field"><label for="fText">Your note *</label><textarea id="fText" name="text" maxlength="${MAX}" required placeholder="It made my corner feel like…"></textarea></div>
       <span class="counter" id="fCount">${MAX} characters left</span>
       <button class="btn btn-butter btn-block" type="submit">Send it with love <span class="arr">→</span></button>
-      <p class="fine">Opens WhatsApp with your note ready to send. We’ll ask before we post it here.</p>
+      <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
+      <p class="fine feel-err" role="alert" hidden></p>
+      <p class="fine">Your note goes straight to Anisha. We’ll ask before we post it here.</p>
     </form>`;
   const f = el.querySelector('#feelForm'), cnt = el.querySelector('#fCount');
   f.text.addEventListener('input', () => { const left = MAX - f.text.value.length; cnt.textContent = `${left} characters left`; cnt.classList.toggle('low', left < 60); });
-  f.addEventListener('submit', e => {
+  f.addEventListener('submit', async e => {
     e.preventDefault();
-    const name = f.name.value.trim(), text = f.text.value.trim(), city = f.city.value.trim();
-    const m = f.mirror.value, mName = m ? (byId[m]?.name ? byId[m].name + ' mirror' : 'a custom mirror') : '';
+    const name = f.name.value.trim(), text = f.text.value.trim(), city = f.city.value.trim(), email = f.email.value.trim();
+    const err = f.querySelector('.feel-err'), btn = f.querySelector('[type=submit]');
     if (!name) { f.name.focus(); f.name.style.borderColor = 'var(--pink)'; return; }
     if (!text) { f.text.focus(); f.text.style.borderColor = 'var(--pink)'; return; }
-    const link = waLink(`Hi Aayena! Here’s how my mirror makes me feel 💛\n\n“${text}”\n\n— ${name}${city ? `, ${city}` : ''}${mName ? `\nMirror: ${mName}` : ''}\n\nYou can share this on the website ✨`);
-    window.open(link, '_blank', 'noopener');
+    err.hidden = true; btn.disabled = true; btn.innerHTML = 'sending…';
+    try {
+      await api('/api/messages', {method: 'POST', noAuth: true, body: JSON.stringify({kind: 'feedback', name, email, city, mirror: f.mirror.value, text, website: f.website.value})});
+    } catch (x) {
+      err.textContent = x.message; err.hidden = false; btn.disabled = false; btn.innerHTML = 'Send it with love <span class="arr">→</span>';
+      return;
+    }
     el.innerHTML = `<div class="feel-done"><span class="tape" aria-hidden="true"></span><p class="big">Thank you, <em>${esc(name)}.</em></p>
-      <p class="lede" style="font-size:17px">You just made our whole day. Hit send in WhatsApp and your note reaches Anisha directly. Got a photo of it on your wall? Send that too.</p>
-      <p class="fine">WhatsApp didn’t open? <a href="${link}" target="_blank" rel="noopener">Tap here</a>.</p>
+      <p class="lede" style="font-size:17px">You just made our whole day — your note is on its way to Anisha.${email ? ' If she has a question, she’ll reply by email.' : ''}</p>
       <button class="ulink" type="button" data-feel-again>Write another note</button></div>`;
     el.querySelector('[data-feel-again]').addEventListener('click', () => feelForm(el, preset));
   });
@@ -417,8 +424,14 @@ function affirmBuilder(el) {
       <input id="affIn" maxlength="24" value="${esc(D.affirmations[0])}" autocomplete="off">
       <div class="aff-chips">${D.affirmations.map(a => `<button type="button" class="chip" data-aff="${esc(a)}">${esc(a)}</button>`).join('')}</div>
       <div class="aff-styles" role="radiogroup" aria-label="Sticker style">${[['serif', 'Elegant'], ['bold', 'Bold'], ['soft', 'Soft']].map(([k, l], i) => `<label><input type="radio" name="affStyle" value="${k}" ${i ? '' : 'checked'}><span>${l}</span></label>`).join('')}</div>
-      <a class="btn btn-block" id="affCta" href="#" target="_blank" rel="noopener">Reserve mine on WhatsApp <span class="arr">→</span></a>
-      <p class="fine">Launching soon. Reserving costs nothing; we’ll message you the day it drops with the price.</p>
+      <form class="aff-res" id="affRes" novalidate>
+        <input name="name" placeholder="your name" autocomplete="given-name" aria-label="Your name">
+        <input name="email" type="email" placeholder="your email" autocomplete="email" aria-label="Your email">
+        <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
+        <button class="btn btn-block" id="affCta" type="submit">Reserve mine <span class="arr">→</span></button>
+        <p class="fine aff-msg" role="status"></p>
+      </form>
+      <p class="fine">Launching soon. Reserving costs nothing; we’ll email you the day it drops with the price.</p>
     </div></div>`;
   const inp = el.querySelector('#affIn'), out = el.querySelector('#affText'), cta = el.querySelector('#affCta'), m = el.querySelector('.aff-mirror');
   const sync = () => {
@@ -426,11 +439,21 @@ function affirmBuilder(el) {
     out.textContent = v;
     out.style.fontSize = `clamp(18px, ${Math.max(2.2, 6 - v.length * .17)}vw, ${Math.max(26, 64 - v.length * 1.6)}px)`;
     m.dataset.style = el.querySelector('input[name="affStyle"]:checked').value;
-    cta.href = waLink(`Hi Aayena! I’d love to reserve an affirmation mirror ✨\nMy line: “${v}”\nStyle: ${m.dataset.style}\n\nPlease message me when it launches!`);
   };
   inp.addEventListener('input', sync);
   el.addEventListener('change', sync);
   el.addEventListener('click', e => { const c = e.target.closest('[data-aff]'); if (c) { inp.value = c.dataset.aff; sync(); } });
+  el.querySelector('#affRes').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target, msg = f.querySelector('.aff-msg'), name = f.name.value.trim(), email = f.email.value.trim();
+    if (!name) { f.name.focus(); msg.textContent = 'add your name'; return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { f.email.focus(); msg.textContent = 'add a valid email so we can tell you when it drops'; return; }
+    cta.disabled = true; cta.textContent = 'reserving…';
+    try {
+      await api('/api/messages', {method: 'POST', noAuth: true, body: JSON.stringify({kind: 'waitlist', name, email, line: inp.value.trim(), style: m.dataset.style, website: f.website.value})});
+      f.innerHTML = `<p class="aff-done">reserved ✦ we’ll email <b>${esc(email)}</b> the day it drops.</p>`;
+    } catch (x) { msg.textContent = x.message; cta.disabled = false; cta.innerHTML = 'Reserve mine <span class="arr">→</span>'; }
+  });
   sync();
 }
 

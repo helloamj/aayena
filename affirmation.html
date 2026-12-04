@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Affirmation mirrors · Aayena</title>
-<meta name="description" content="Aayena affirmation mirrors: your catchphrase or goal on a handmade mirror. Launching soon with Reflect 2027. Reserve yours on WhatsApp.">
+<meta name="description" content="Aayena affirmation mirrors: your catchphrase or goal on a handmade mirror. Launching soon with Reflect 2027. Reserve yours on our website.">
 <meta name="theme-color" content="#F7F1E6">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <meta property="og:image" content="https://aayena.in/img/og.jpg">
@@ -53,8 +53,8 @@
         <p class="eyebrow rv">The New Year campaign</p>
         <h2 class="display words" style="margin:18px 0 26px">Reflect <span class="yr nosplit">2027</span></h2>
         <p class="lede rv"><strong>A vision board with the mirror at its centre.</strong> Pin your goals around it and see them with your reflection, every single morning of 2027.</p>
-        <div class="cta-row rv" style="margin-top:30px"><a class="btn btn-paper" id="notify" href="#" target="_blank" rel="noopener">Get early access <span class="arr">→</span></a></div>
-        <p class="fine rv" style="color:rgba(247,241,230,.6);margin-top:14px">We’ll message you on WhatsApp the day it drops. Nothing else.</p>
+        <div class="cta-row rv" style="margin-top:30px"><a class="btn btn-paper" id="notify" href="#affBuilder">Get early access <span class="arr">→</span></a></div>
+        <p class="fine rv" style="color:rgba(247,241,230,.6);margin-top:14px">Reserve with your email and we’ll tell you the day it drops. Nothing else.</p>
       </div>
       <div class="reflect-art rv" style="--d:.15s">
         <button class="vb-mirror" id="affirm" aria-label="Tap the mirror for an affirmation"><span>tap me</span></button>
@@ -73,9 +73,9 @@
     <div class="wrap faq-grid">
       <div><p class="sec-num">Good to know</p><h2 class="display h-md">Before <span class="it maroon">it drops.</span></h2></div>
       <div class="acc">
-        <details open><summary>When does it launch?<i></i></summary><div class="in"><p>Very soon — it’s our New Year launch. Reserve on WhatsApp and you’ll hear first.</p></div></details>
+        <details open><summary>When does it launch?<i></i></summary><div class="in"><p>Very soon — it’s our New Year launch. Reserve with your email above and you’ll hear first.</p></div></details>
         <details><summary>Can I use any words?<i></i></summary><div class="in"><p>Short lines work best (up to about 24 characters): a catchphrase, a name, a goal. Hindi, English or Hinglish all welcome.</p></div></details>
-        <details><summary>Does reserving cost anything?<i></i></summary><div class="in"><p>No. We’ll message you with the price and timeline when it launches, and you decide then.</p></div></details>
+        <details><summary>Does reserving cost anything?<i></i></summary><div class="in"><p>No. We’ll email you the price and timeline when it launches, and you decide then.</p></div></details>
         <details><summary>Can I gift one?<i></i></summary><div class="in"><p>Yes — put your friend’s catchphrase on it. Tell us it’s a gift when you order.</p></div></details>
       </div>
     </div>
@@ -85,9 +85,8 @@
 <script src="assets/app.js"></script>
 <script>
 (() => {
-  const {$, waLink, affirmBuilder, reduce} = window.Aayena;
+  const {$, affirmBuilder, reduce} = window.Aayena;
   affirmBuilder($('#affBuilder'));
-  $('#notify').href = waLink('Hi Aayena! Please let me know when the Reflect 2027 affirmation mirror drops ✨');
   const lines = ['you’re allowed to take up space.', 'look who’s doing it.', 'soft, not small.', 'this is your year.', 'main character, obviously.', 'proud of you, btw.'];
   let li = -1;
   $('#affirm').addEventListener('click', e => {
