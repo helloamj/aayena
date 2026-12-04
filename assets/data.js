@@ -47,7 +47,7 @@ window.AAYENA = {
      size: {w, h} in cm, or null until confirmed (shows a to-scale guide when set). */
   products: [
     {
-      id: 'garden', name: 'Garden', mood: 'soft-girl', price: 3499, shape: 'Round',
+      id: 'garden', name: 'Bloom Crush', mood: 'soft-girl', price: 3499, shape: 'Round',
       trim: 'florals', color: 'sunset', badge: null,
       images: ['img/garden.jpg', 'img/garden-detail.jpg'],
       tags: ['soft girl', 'cottagecore', 'handmade'],
@@ -55,7 +55,7 @@ window.AAYENA = {
       desc: 'Handmade daisies, sunflowers and butterflies wired right onto the frame edge. Soft, textured, and made for a room that feels like a hug.',
       mat: 'Cotton yarn florals · round glass mirror',
       alt: 'Round mirror edged with crochet flowers and butterflies, lying on dry grass',
-      story: ['Every daisy, sunflower and butterfly on Garden is crocheted and wired onto the frame by hand, so no two are exactly alike.', 'It’s soft, textured and a little dreamy — the kind of mirror that makes a corner feel like a hug.'],
+      story: ['Every daisy, sunflower and butterfly on Bloom Crush is crocheted and wired onto the frame by hand, so no two are exactly alike.', 'It’s soft, textured and a little dreamy — the kind of mirror that makes a corner feel like a hug.'],
       perfectFor: ['cosy bedrooms', 'vanity corners', 'gifting a soft girl'],
       /* Product details shown on the page. Leave a value null to hide that row. */
       specs: {
@@ -71,7 +71,7 @@ window.AAYENA = {
       size: null,
     },
     {
-      id: 'pearl', name: 'Pearl Halo', mood: 'clean-girl', price: 1999, shape: 'Rectangle',
+      id: 'pearl', name: 'Pearl Crush', mood: 'clean-girl', price: 1999, shape: 'Rectangle',
       trim: 'pearls', color: 'cream', badge: 'Most gifted',
       images: ['img/pearl.jpg', 'img/pearl-detail.jpg'],
       tags: ['bridal', 'minimal'],
@@ -94,15 +94,15 @@ window.AAYENA = {
       size: null,
     },
     {
-      id: 'convex', name: 'Convex', mood: 'statement', price: null, shape: 'Round',
+      id: 'convex', name: 'Red Flag', mood: 'statement', price: null, shape: 'Round',
       trim: 'pearls', color: 'cream', badge: 'Now live',
       images: [],
       tags: ['statement', 'wide angle', 'handmade'],
       line: 'The whole room, in one reflection.',
-      desc: 'A curved convex mirror that pulls your whole room into one frame. Bold on the wall, fun up close, and customisable like every Aayena piece.',
+      desc: 'A curved convex mirror that pulls your whole room into one frame. Bold on the wall, fun up close, and made by hand like every Aayena piece.',
       mat: 'Convex mirror · handmade frame',
-      alt: 'Aayena convex mirror',
-      story: ['A curved convex mirror that pulls your whole room into one reflection — bold on the wall, fun up close.', 'Like every Aayena piece, it’s handmade and can be customised to fit your space.'],
+      alt: 'Red Flag convex mirror by Aayena',
+      story: ['A curved convex mirror that pulls your whole room into one reflection — bold on the wall, fun up close.', 'Like every Aayena piece, it’s made by hand in our studio.'],
       perfectFor: ['statement walls', 'entryways', 'rooms that need a moment'],
       specs: {
         size: null,
@@ -114,6 +114,30 @@ window.AAYENA = {
         care: 'Wipe the glass with a barely damp cloth. Dust the frame with a soft dry brush.',
       },
       /* price is null, so this shows "launching soon" instead of a buy button */
+      available: true,
+      size: null,
+    },
+    {
+      id: 'cover-story', name: 'Cover Story', mood: 'statement', price: null, shape: 'Rectangle',
+      trim: 'pearls', color: 'cream', badge: 'New',
+      images: [],
+      tags: ['magazine cover', 'statement', 'handmade'],
+      line: 'You’re the cover story.',
+      desc: 'A magazine-cover mirror that turns every reflection into a front page. Made by hand in our studio.',
+      mat: 'Magazine-cover mirror · handmade',
+      alt: 'Cover Story magazine-cover mirror by Aayena',
+      story: ['A magazine-cover mirror that turns every reflection into a front page — so every outfit check feels like a photoshoot.', 'Like every Aayena piece, it’s made by hand in our studio.'],
+      perfectFor: ['outfit checks', 'vanity corners', 'gifting your main-character friend'],
+      specs: {
+        size: null,
+        mirror: null,
+        material: null,
+        finish: null,
+        hanging: null,
+        weight: null,
+        care: 'Wipe the glass with a barely damp cloth. Keep away from water.',
+      },
+      /* price is null, so this shows "launching soon" until a price is set in Admin → Products */
       available: true,
       size: null,
     },
@@ -139,12 +163,12 @@ window.AAYENA = {
 
   /* Lifestyle moodboard. Add room shots as {src, alt, caption}. Entries with src:null show a "tag us" card. */
   lifestyle: [
-    {src: 'img/garden.jpg', alt: 'Garden mirror on dry grass', caption: 'the hug mirror'},
+    {src: 'img/garden.jpg', alt: 'Bloom Crush mirror on dry grass', caption: 'the hug mirror'},
     {src: null, caption: 'your vanity corner'},
-    {src: 'img/pearl.jpg', alt: 'Pearl Halo mirror with pink bougainvillea', caption: 'pearls + pink'},
-    {src: 'img/garden-detail.jpg', alt: 'Close-up of crochet flowers on the Garden mirror', caption: 'every petal, by hand'},
+    {src: 'img/pearl.jpg', alt: 'Pearl Crush mirror with pink bougainvillea', caption: 'pearls + pink'},
+    {src: 'img/garden-detail.jpg', alt: 'Close-up of crochet flowers on the Bloom Crush mirror', caption: 'every petal, by hand'},
     {src: null, caption: 'your study desk'},
-    {src: 'img/pearl-detail.jpg', alt: 'Close-up of the pearl border on Pearl Halo', caption: 'look up'},
+    {src: 'img/pearl-detail.jpg', alt: 'Close-up of the pearl border on Pearl Crush', caption: 'look up'},
   ],
 
   /* Real customer reviews only. Add as {name, city, mirror: 'garden', text}. */

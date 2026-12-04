@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Shop all mirrors · Aayena</title>
-<meta name="description" content="Shop Aayena's handmade mirrors by aesthetic: soft girl florals, clean-girl pearls and statement convex mirrors.">
+<meta name="description" content="Shop Aayena's handmade mirrors by aesthetic: soft girl florals, clean-girl pearls and statement convex mirrors (Bloom Crush, Pearl Crush, Red Flag, Cover Story).">
 <meta name="theme-color" content="#F7F1E6">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <meta property="og:image" content="https://aayena.in/img/og.jpg">
@@ -20,7 +20,7 @@
       <p class="crumbs"><a href="index.html">Home</a> / Shop</p>
       <div class="row">
         <h1 class="display h-xl words" id="shopTitle">All <span class="it maroon">mirrors.</span></h1>
-        <p class="lede rv" id="shopLede">Every design is a starting point. Pick the one closest to your vibe, then tell us what to change.</p>
+        <p class="lede rv" id="shopLede">Every mirror is handmade in our studio. Want something different? <a href="custom.html" style="color:inherit">Go custom</a>.</p>
       </div>
     </div>
   </header>
@@ -73,7 +73,7 @@ function render() {
   document.querySelectorAll('[data-mood]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mood === mood));
   const m = moodsById[mood];
   $('#shopTitle').innerHTML = q ? `“${esc(q)}”` : m ? `${esc(m.name.split(' ').slice(0, -1).join(' '))} <span class="it maroon">${esc(m.name.split(' ').pop())}.</span>` : `All <span class="it maroon">mirrors.</span>`;
-  $('#shopLede').textContent = q ? 'Search results across every design.' : m ? `${m.note[0].toUpperCase() + m.note.slice(1)}. Made to order, changed until it feels like you.` : 'Every design is a starting point. Pick the one closest to your vibe, then tell us what to change.';
+  $('#shopLede').textContent = q ? 'Search results across every design.' : m ? `${m.note[0].toUpperCase() + m.note.slice(1)}. Made to order, changed until it feels like you.` : 'Every mirror is handmade in our studio. Want something different? <a href="custom.html" style="color:inherit">Go custom</a>.';
   $('#count').textContent = `${list.length} ${list.length === 1 ? 'design' : 'designs'}${q ? ` matching “${q}”` : ''}`;
   $('#clearQ').hidden = !q;
   const extra = `<a class="tile-text soon rv" href="affirmation.html"><span class="ring"></span><span class="eyebrow" style="color:#E8CFCB">Coming soon</span><div><h3>Affirmation <em>mirrors</em></h3><p style="margin-top:10px">Your catchphrase on a handmade mirror. Try yours before it drops.</p></div><span class="ulink">Write yours</span></a>`;
