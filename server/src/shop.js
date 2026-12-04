@@ -534,6 +534,7 @@ export function mountShop(app, {admin, limit, bad, str}) {
   });
 
   /* ---------- emails ---------- */
+  const pslug = pr => pr ? (pr.slug || String(pr.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')) : '';
   function itemsLine(o) { return (o.items || []).map(i => `${i.qty} × ${i.name}${i.line ? ` (“${i.line}”, ${i.styleName || i.style})` : ''}`).join(', '); }
   function itemsTable(o) {
     const rows = (o.items || []).map(i => `<tr><td style="padding:10px 0;border-bottom:1px solid #F3E4E1"><b>${esc(i.qty)} × ${esc(i.name)}</b>${i.line ? `<br><span style="color:#4A1714;font-size:14px">line: “${esc(i.line)}” · ${esc(i.styleName || i.style)}</span>` : ''}${i.size ? `<br><span style="color:#7A7280;font-size:14px">${esc(i.size)}</span>` : ''}</td><td align="right" style="padding:10px 0;border-bottom:1px solid #F3E4E1;white-space:nowrap">${rupees(i.price * i.qty)}</td></tr>`).join('');
@@ -560,7 +561,7 @@ export function mountShop(app, {admin, limit, bad, str}) {
         cta: o.tracking_url ? {label: 'track the parcel', href: o.tracking_url} : {label: 'view your order', href: link}},
       delivered: {subject: `it’s home ✦ ${o.code}`, title: 'your mirror is home!',
         body: p('we hope it makes your space speak like you.') + p('<b>care tips:</b> dust gently with a soft dry brush, keep it away from water, and clean the glass with a barely damp cloth.') + p('loved it? leave a comment on the product page — it really helps a small studio.'),
-        cta: {label: 'leave a comment', href: `${SITE}/product?id=${encodeURIComponent(o.items?.[0]?.id || '')}#comments`}},
+        cta: {label: 'leave a comment', href: `${SITE}/products/${pslug(product(o.items?.[0]?.id))}#comments`}},
       cancelled: {subject: `order ${o.code} cancelled`, title: 'your order is cancelled', body: p(o.payment_status === 'paid' ? 'your order has been cancelled and your refund is being processed.' : 'your order has been cancelled. if this is a surprise, just reply to this email.')},
       refunded: {subject: `refund issued · ${o.code}`, title: 'your refund is on its way', body: p(`we’ve refunded ${rupees(o.total)} for order <b>${esc(o.code)}</b>. it usually reaches your account in 5–7 working days.`)},
     }[kind];

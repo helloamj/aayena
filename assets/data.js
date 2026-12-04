@@ -99,7 +99,7 @@ window.AAYENA = {
     {
       id: 'pearl', name: 'Pearl Crush', mood: 'clean-girl', price: 1999, shape: 'Rectangle',
       trim: 'pearls', color: 'cream', badge: 'Most gifted',
-      images: ['img/pearl.jpg', 'img/pearl-detail.jpg'],
+      images: ['/img/pearl.jpg', '/img/pearl-detail.jpg'],
       tags: ['bridal', 'minimal'],
       line: 'Glossy, minimal, very gift-able.',
       desc: 'Triple rows of pearl beads wrap the glass in a soft, bridal halo. Minimal, glossy, and the most-gifted design in the studio. Pairs perfectly with a ribbon bow.',
@@ -122,7 +122,7 @@ window.AAYENA = {
     {
       id: 'garden', name: 'Bloom Crush', mood: 'soft-girl', price: 3499, shape: 'Round',
       trim: 'florals', color: 'sunset', badge: null,
-      images: ['img/garden.jpg', 'img/garden-detail.jpg'],
+      images: ['/img/garden.jpg', '/img/garden-detail.jpg'],
       tags: ['soft girl', 'cottagecore', 'handmade'],
       line: 'A room that feels like a hug.',
       desc: 'Handmade daisies, sunflowers and butterflies wired right onto the frame edge. Soft, textured, and made for a room that feels like a hug.',
@@ -169,7 +169,7 @@ window.AAYENA = {
     },
   ],
 
-  /* Not listed anywhere on the site: reachable only by direct link (product?id=payment-test).
+  /* Not listed anywhere on the site: reachable only by direct link (aayena.in/products/payment-test).
      Used once to check real payments end to end. Remove after the test. */
   hiddenProducts: [
     {
@@ -200,17 +200,17 @@ window.AAYENA = {
     {id: 'soft-girl', name: 'Soft Girl Era', note: 'florals, butterflies, cosy corners'},
     {id: 'clean-girl', name: 'Clean Girl Minimal', note: 'pearls, bows, bridal glow'},
     {id: 'statement', name: 'Statement Room', note: 'convex, curved, a little dramatic'},
-    {id: 'manifesting', name: 'Manifesting Era', note: 'reminder mirrors · your words on a mirror', href: 'reminder'},
+    {id: 'manifesting', name: 'Manifesting Era', note: 'reminder mirrors · your words on a mirror', href: '/reminder'},
   ],
 
   /* Lifestyle moodboard. Add room shots as {src, alt, caption}. Entries with src:null show a "tag us" card. */
   lifestyle: [
-    {src: 'img/garden.jpg', alt: 'Bloom Crush mirror on dry grass', caption: 'the hug mirror'},
+    {src: '/img/garden.jpg', alt: 'Bloom Crush mirror on dry grass', caption: 'the hug mirror'},
     {src: null, caption: 'your vanity corner'},
-    {src: 'img/pearl.jpg', alt: 'Pearl Crush mirror with pink bougainvillea', caption: 'pearls + pink'},
-    {src: 'img/garden-detail.jpg', alt: 'Close-up of crochet flowers on the Bloom Crush mirror', caption: 'every petal, by hand'},
+    {src: '/img/pearl.jpg', alt: 'Pearl Crush mirror with pink bougainvillea', caption: 'pearls + pink'},
+    {src: '/img/garden-detail.jpg', alt: 'Close-up of crochet flowers on the Bloom Crush mirror', caption: 'every petal, by hand'},
     {src: null, caption: 'your study desk'},
-    {src: 'img/pearl-detail.jpg', alt: 'Close-up of the pearl border on Pearl Crush', caption: 'look up'},
+    {src: '/img/pearl-detail.jpg', alt: 'Close-up of the pearl border on Pearl Crush', caption: 'look up'},
   ],
 
   /* Real customer reviews only. Add as {name, city, mirror: 'garden', text}. */

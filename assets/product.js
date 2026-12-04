@@ -1,7 +1,9 @@
 (() => {
-const {D, $, $$, fmt, esc, byId, card, addProduct, addPersonal, pName, observeNew, reduce, phImg, api, auth, buyable, toast} = window.Aayena;
-const id = new URLSearchParams(location.search).get('id');
-const p = byId[id] || D.products[0];
+const {D, $, $$, fmt, esc, byId, card, addProduct, addPersonal, pName, pSlug, pUrl, observeNew, reduce, phImg, api, auth, buyable, toast} = window.Aayena;
+// aayena.in/products/pearl-crush (older links: /product?id=pearl)
+const key = decodeURIComponent((location.pathname.match(/^\/products\/([^/?#]+)/) || [])[1] || new URLSearchParams(location.search).get('id') || '');
+const p = Object.values(byId).find(x => pSlug(x) === key) || byId[key] || D.products[0];
+if (location.pathname !== pUrl(p)) history.replaceState(null, '', pUrl(p) + location.hash);
 const mood = D.moods.find(m => m.id === p.mood);
 document.title = `${pName(p)} · Aayena`;
 document.querySelector('meta[name="description"]').content = `${pName(p)} by Aayena — ${p.desc}`;
@@ -43,7 +45,7 @@ $('#pdp').innerHTML = `
     </div>
   </div>
   <div class="buy">
-    <p class="crumbs"><a href="/">home</a> / <a href="shop">shop</a> / ${mood ? `<a href="shop?mood=${mood.id}">${esc(mood.name.toLowerCase())}</a> / ` : ''}${esc(p.name.toLowerCase())}</p>
+    <p class="crumbs"><a href="/">home</a> / <a href="/shop">shop</a> / ${mood ? `<a href="/shop?mood=${mood.id}">${esc(mood.name.toLowerCase())}</a> / ` : ''}${esc(p.name.toLowerCase())}</p>
     <div class="card-tags" style="margin:0">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
     <h1 class="display words">${esc(p.name)} <em>${esc(p.line)}</em></h1>
     <a class="rate-sum" id="rateSum" href="#comments" hidden></a>
@@ -64,7 +66,7 @@ $('#pdp').innerHTML = `
         <label class="lab" for="persLine">your line <small>up to ${p.personal.max} characters</small></label>
         <input id="persLine" maxlength="${p.personal.max}" placeholder="e.g. main character" autocomplete="off">
         <div class="aff-styles" role="radiogroup" aria-label="Sticker style">${Object.entries(p.personal.styles).map(([k, l], i) => `<label><input type="radio" name="persStyle" value="${k}" ${i ? '' : 'checked'}><span>${esc(l)}</span></label>`).join('')}</div>
-        <p class="fine pers-msg" role="status">want to see it first? <a href="reminder#try">preview your line on the mirror</a></p>
+        <p class="fine pers-msg" role="status">want to see it first? <a href="/reminder#try">preview your line on the mirror</a></p>
       </div>` : ''}
       <div class="qty-row"><span class="lab">quantity</span>
         <div class="qty big"><button type="button" data-step="-1" aria-label="Decrease quantity">−</button><span id="qty" aria-live="polite">1</span><button type="button" data-step="1" aria-label="Increase quantity">+</button></div>
@@ -90,8 +92,8 @@ $('#pdp').innerHTML = `
     <div class="acc">
       ${sp.care ? `<details open><summary>care<i></i></summary><div class="in"><p>${esc(sp.care)}</p></div></details>` : ''}
       ${p.size ? `<details><summary>size &amp; scale<i></i></summary><div class="in">${sizeBlock()}</div></details>` : ''}
-      <details><summary>shipping &amp; delivery<i></i></summary><div class="in"><p>${esc(S.dispatch || 'handmade to order')}. you’ll get a tracking link by email the day it ships, and you can follow every step from <a href="account">your orders</a>.</p><p>${esc(shipText)}.</p></div></details>
-      <details><summary>returns &amp; damage<i></i></summary><div class="in"><p>${esc(S.returns || '')}</p><p><a href="policies#returns">read the full policy</a></p></div></details>
+      <details><summary>shipping &amp; delivery<i></i></summary><div class="in"><p>${esc(S.dispatch || 'handmade to order')}. you’ll get a tracking link by email the day it ships, and you can follow every step from <a href="/account">your orders</a>.</p><p>${esc(shipText)}.</p></div></details>
+      <details><summary>returns &amp; damage<i></i></summary><div class="in"><p>${esc(S.returns || '')}</p><p><a href="/policies#returns">read the full policy</a></p></div></details>
       <details><summary>faqs<i></i></summary><div class="in">
         <p><b>do i need an account?</b><br>yes — a quick google sign-in, so you can track your order and see it in your order history.</p>
         <p><b>can i change the design?</b><br>this listing is made exactly as shown. for a different size, colours or a name, <a href="${customHref}">request a custom piece</a>.</p>
@@ -138,11 +140,11 @@ if (canBuy) {
     if (!p.personal) { addProduct(p.id, qty); return true; }
     const inp = $('#persLine');
     if (!inp.value.trim()) { inp.scrollIntoView({block: 'center', behavior: reduce ? 'auto' : 'smooth'}); inp.focus(); $('.pers-msg').textContent = 'write your line first — we hand-cut exactly what you type'; return false; }
-    $('.pers-msg').innerHTML = 'want to see it first? <a href="reminder#try">preview your line on the mirror</a>';
+    $('.pers-msg').innerHTML = 'want to see it first? <a href="/reminder#try">preview your line on the mirror</a>';
     return addPersonal(p.id, inp.value, $('input[name="persStyle"]:checked').value, qty);
   };
   $('#addBtn').addEventListener('click', add);
-  $('#orderBtn').addEventListener('click', () => { if (add()) location.href = 'checkout'; });
+  $('#orderBtn').addEventListener('click', () => { if (add()) location.href = '/checkout'; });
 }
 
 /* sticky mobile bar */
@@ -223,6 +225,6 @@ api('/api/products/' + encodeURIComponent(p.id) + '/comments').then(({comments, 
 
 /* related */
 $('#related').innerHTML = D.products.filter(x => x.id !== p.id).map((x, i) => card(x, i)).join('');
-document.querySelector('link[rel="canonical"]')?.setAttribute('href', `${D.siteUrl}product?id=${p.id}`);
+document.querySelector('link[rel="canonical"]')?.setAttribute('href', `${D.siteUrl.replace(/\/$/, '')}${pUrl(p)}`);
 observeNew($('#related'));
 })();

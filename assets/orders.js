@@ -180,7 +180,7 @@ function customRequest() {
       })});
       const mine = store.get('aayena-orders', []); mine.unshift({code: res.code, token: res.token, at: Date.now()}); store.set('aayena-orders', mine.slice(0, 10));
       store.del('aayena-checkout');
-      location.href = `order?o=${encodeURIComponent(res.code)}&t=${encodeURIComponent(res.token)}&new=1`;
+      location.href = `/order?o=${encodeURIComponent(res.code)}&t=${encodeURIComponent(res.token)}&new=1`;
     } catch (x) {
       btn.disabled = false; btn.classList.remove('busy'); btn.innerHTML = 'send my request <span class="arr">→</span>';
       if (x.fields && Object.keys(x.fields).length) fieldErrors(f, x.fields);

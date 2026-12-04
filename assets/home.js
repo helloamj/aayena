@@ -3,7 +3,7 @@ const {D, $, fmt, esc, byId, card, waLink, igLink, pUrl, reduce, affirmBuilder} 
 
 /* band: "for the dreamers" style marquee with little brand stickers */
 const icons = [
-  '<img class="b-ico" src="img/swan.png" alt="">',
+  '<img class="b-ico" src="/img/swan.png" alt="">',
   '<span class="b-mirror"></span>',
   '<svg class="b-ico" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.3-9.3C1.4 8.3 3.6 5 7 5c2 0 3.6 1.2 5 3 1.4-1.8 3-3 5-3 3.4 0 5.6 3.3 4.3 6.7C19.5 16.4 12 21 12 21z" fill="#4A1714"/></svg>',
   '<svg class="b-ico" viewBox="0 0 24 24"><path d="M12 1l2.8 8.2L23 12l-8.2 2.8L12 23l-2.8-8.2L1 12l8.2-2.8z" fill="#4A1714"/></svg>',
@@ -28,7 +28,7 @@ const heartSVG = `<svg viewBox="0 0 120 110"><path d="M60 100S12 70 10 38C8 18 2
 const lipSVG = `<svg viewBox="0 0 70 130"><rect x="14" y="62" width="42" height="62" rx="6" fill="${OX}" stroke="${INK}" stroke-width="4"/><rect x="10" y="56" width="50" height="14" rx="4" fill="#D9B46A" stroke="${INK}" stroke-width="4"/>
   <path d="M20 56V30q0-6 6-10l22-14v50z" fill="#E8414E" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></svg>`;
 const sparkSVG = `<svg viewBox="0 0 100 100"><path d="M50 4c4 26 20 42 46 46-26 4-42 20-46 46-4-26-20-42-46-46 26-4 42-20 46-46z" fill="#F7D24B" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></svg>`;
-const swanHTML = `<span class="st-swan"><img src="img/swan.png" alt=""></span>`;
+const swanHTML = `<span class="st-swan"><img src="/img/swan.png" alt=""></span>`;
 const stickers = [
   {html: mirrorSVG, cls: 's-mirror', note: 'you look like someone who’s figuring it out.'},
   {html: bowSVG, cls: 's-bow', note: 'soft, not small.'},

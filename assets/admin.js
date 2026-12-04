@@ -235,7 +235,7 @@ const Products = (() => {
       <div class="adm-prod-head">${p.image ? `<img src="${esc(p.image)}" alt="">` : '<span class="co-noimg"></span>'}
         <div><h3>${esc(p.name)} <small>${esc(p.line || '')}</small></h3>
           <p class="fine">${missing.length ? `<span class="adm-miss">still needed: ${missing.join(', ')}</span>` : '✓ all key details filled'}${p.updated_at ? ` · last saved ${new Date(p.updated_at).toLocaleString('en-IN', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'})}` : ''}</p>
-          <a class="ulink" href="product?id=${esc(p.id)}" target="_blank" rel="noopener">view on website ↗</a></div></div>
+          <a class="ulink" href="${A.pHref(p.id)}" target="_blank" rel="noopener">view on website ↗</a></div></div>
       <div class="co-grid">
         <div class="field"><label>price (₹)</label><input name="price" inputmode="numeric" value="${p.price ?? ''}" placeholder="empty = launching soon"></div>
         <div class="field"><label>badge <em>optional</em></label><input name="badge" maxlength="30" value="${esc(p.badge)}" placeholder="e.g. Most gifted"></div>
@@ -281,7 +281,7 @@ const Comments = (() => {
     try {
       const {comments} = await aapi(`/api/admin/comments?filter=${filter}`);
       $('#cL').innerHTML = comments.length ? comments.map(c => `<article class="adm-cm${c.hidden ? ' hidden' : ''}" data-id="${c.id}">
-        <div class="adm-cm-top"><a href="product?id=${esc(c.product_id)}#comments" target="_blank" rel="noopener"><b>${esc(c.product_name)}</b></a> · ${esc(c.name || '')} <span class="fine">${esc(c.email)}</span> · <span class="fine">${dateTime(c.created_at)}</span>${c.rating ? ` · ${'★'.repeat(c.rating)}` : ''}${c.hidden ? ' · <span class="pill">hidden</span>' : ''}</div>
+        <div class="adm-cm-top"><a href="${A.pHref(c.product_id)}#comments" target="_blank" rel="noopener"><b>${esc(c.product_name)}</b></a> · ${esc(c.name || '')} <span class="fine">${esc(c.email)}</span> · <span class="fine">${dateTime(c.created_at)}</span>${c.rating ? ` · ${'★'.repeat(c.rating)}` : ''}${c.hidden ? ' · <span class="pill">hidden</span>' : ''}</div>
         <p>${esc(c.body)}</p>
         <form class="adm-inline" data-reply><input name="reply" placeholder="reply as aayena…" value="${esc(c.reply || '')}"><button class="btn btn-sm" type="submit">${c.reply ? 'update reply' : 'reply'}</button></form>
         <div class="acc-row"><button class="ulink" type="button" data-hide>${c.hidden ? 'show on site' : 'hide from site'}</button><button class="ulink adm-cancel" type="button" data-del>delete</button></div>
