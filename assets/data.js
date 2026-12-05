@@ -14,7 +14,7 @@ window.AAYENA = {
   business: {
     legalName: 'Anisha Khandelwal',        // e.g. 'Anisha <surname>' (as on the PAN / bank account used for Razorpay)
     email: 'hello@aayena.in',            // support email customers can write to
-    address: '',            // business / pickup address, city, state, PIN
+    address: 'Plot No. 88, Pawanpuri, Benar Road, Jhotwara, Jaipur, Rajasthan 302039',          // business / pickup address, city, state, PIN
     hours: 'Mon–Sat, 11am–7pm IST',
   },
 
