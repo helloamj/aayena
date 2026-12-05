@@ -5,7 +5,7 @@ const {D, $, $$, esc, fmt, byId, api, toast, auth, buyable} = A;
 const page = document.body.dataset.page;
 const S = D.shop || {};
 const STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand', 'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'];
-const LABEL = {placed: 'awaiting payment', confirmed: 'confirmed', packed: 'packed', shipped: 'shipped', delivered: 'delivered', cancelled: 'cancelled'};
+const LABEL = {placed: 'awaiting payment', confirmed: 'order placed', packed: 'packed', shipped: 'shipped', delivered: 'delivered', cancelled: 'cancelled'};
 const date = d => new Date(d).toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'});
 const dateTime = d => new Date(d).toLocaleString('en-IN', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'});
 const shipFor = sub => !S.shippingFee ? 0 : (S.freeShippingAbove && sub >= S.freeShippingAbove ? 0 : S.shippingFee);
@@ -101,7 +101,7 @@ function checkout() {
       <div class="co-next">
         <h3>after you pay</h3>
         <ol>
-          <li><b>order confirmed</b> by email</li>
+          <li><b>order placed</b> — you get an email right away</li>
           <li><b>we make it</b> by hand — ${esc((S.dispatch || '').replace(/^handmade to order · /, '') || 'ships in a few days')}</li>
           <li><b>tracking link</b> the day it ships</li>
           <li><b>follow it</b> any time in <a href="/account">your orders</a></li>
@@ -211,7 +211,7 @@ function checkout() {
 /* ======================================================================
    ACCOUNT
    ====================================================================== */
-const STEPS = [['placed', 'order placed'], ['confirmed', 'payment received'], ['packed', 'made & packed'], ['shipped', 'shipped'], ['delivered', 'delivered']];
+const STEPS = [['confirmed', 'order placed'], ['packed', 'made & packed'], ['shipped', 'shipped'], ['delivered', 'delivered']];
 function account() {
   const root = $('#acc'), qs = new URLSearchParams(location.search);
   let focus = qs.get('o'), data = null, me = null, addresses = [], cfg = {};
@@ -281,7 +281,7 @@ function account() {
         <span class="pill s-shop-${o.status}${canPay ? ' s-unpaid' : ''}">${canPay ? 'payment pending' : LABEL[o.status]}</span>
       </summary>
       <div class="so-body">
-        ${canPay ? `<div class="so-pay"><p>${o.payment_link || cfg.razorpay ? 'complete your payment to confirm this order.' : 'we’ll email you a secure payment link shortly.'}</p>
+        ${canPay ? `<div class="so-pay"><p>${o.payment_link || cfg.razorpay ? 'this order isn’t paid yet — complete the payment to place it.' : 'we’ll email you a secure payment link shortly.'}</p>
           ${cfg.razorpay ? `<button class="btn btn-order btn-sm" type="button" data-pay>pay ${fmt(o.total)} now</button>` : o.payment_link ? `<a class="btn btn-order btn-sm" href="${esc(o.payment_link)}" target="_blank" rel="noopener">pay ${fmt(o.total)} now</a>` : ''}</div>` : ''}
         ${ship ? `<div class="so-ship"><p><b>${esc(ship.courier || 'courier')}</b> · tracking <b>${esc(ship.tracking || '')}</b></p>${ship.tracking_url ? `<a class="btn btn-sm" href="${esc(ship.tracking_url)}" target="_blank" rel="noopener">track parcel</a>` : ''}</div>` : ''}
         ${timeline}

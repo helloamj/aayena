@@ -478,11 +478,11 @@ function affirmBuilder(el) {
     e.preventDefault();
     const f = e.target, msg = f.querySelector('.aff-msg'), name = f.name.value.trim(), email = f.email.value.trim();
     if (!name) { f.name.focus(); msg.textContent = 'add your name'; return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { f.email.focus(); msg.textContent = 'add a valid email so we can tell you when it drops'; return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { f.email.focus(); msg.textContent = 'add a valid email so we can let you know'; return; }
     cta.disabled = true; cta.textContent = 'reserving…';
     try {
       await api('/api/messages', {method: 'POST', noAuth: true, body: JSON.stringify({kind: 'waitlist', name, email, line: inp.value.trim(), style: m.dataset.style, website: f.website.value})});
-      f.innerHTML = `<p class="aff-done">reserved ✦ we’ll email <b>${esc(email)}</b> the day it drops.</p>`;
+      f.innerHTML = `<p class="aff-done">noted ✦ we’ll email <b>${esc(email)}</b> as soon as it’s available.</p>`;
     } catch (x) { msg.textContent = x.message; cta.disabled = false; cta.innerHTML = 'Reserve mine <span class="arr">→</span>'; }
   });
   sync();

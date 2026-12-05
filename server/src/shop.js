@@ -177,7 +177,7 @@ export function mountShop(app, {admin, limit, bad, str}) {
     const u = await setShopStatus(o, {payment_status: 'paid', paid_at: now(), razorpay_payment_id: paymentId || o.razorpay_payment_id,
       status: o.status === 'placed' ? 'confirmed' : o.status}, by);
     sendMail(u.email, shopEmail('confirmed', u));
-    notifyAdmin(`paid ✦ ${u.code} · ${rupees(u.total)}`, [`${u.address.name}, ${u.address.city}`, itemsLine(u)], {code: u.code, shop: true});
+    notifyAdmin(`new order ✦ ${u.code} · ${rupees(u.total)} paid`, [`${u.address.name} · ${u.address.phone}`, `${u.address.city}, ${u.address.state} ${u.address.pincode}`, itemsLine(u), u.is_gift ? `gift: ${u.gift_note || 'yes'}` : '', u.notes ? `note: ${u.notes}` : ''].filter(Boolean), {code: u.code, shop: true});
     return u;
   }
 
@@ -237,6 +237,8 @@ export function mountShop(app, {admin, limit, bad, str}) {
     try { pay = await checkoutData(o, req.user); } catch (e) { console.error('[razorpay]', e.message); }
     res.status(201).json({order: view(o), razorpay: pay});
 
+    // with online payment, nobody is emailed until the payment goes through (one clean "order placed" email then)
+    if (pay) return;
     sendMail(o.email, shopEmail('placed', o));
     notifyAdmin(`new order ${code} · ${rupees(o.total)}${pay ? ' (awaiting payment)' : ' — send a payment link'}`,
       [`${address.name} · ${address.phone}`, `${address.city}, ${address.state} ${address.pincode}`, itemsLine(o), o.is_gift ? `gift: ${o.gift_note || 'yes'}` : '', o.notes ? `note: ${o.notes}` : ''].filter(Boolean),
@@ -552,8 +554,8 @@ export function mountShop(app, {admin, limit, bad, str}) {
         cta: {label: 'view your order', href: link},
       },
       pay_link: {subject: `your payment link · ${o.code}`, title: 'ready when you are', body: p(`here’s the secure payment link for order <b>${esc(o.code)}</b> (${rupees(o.total)}).`), cta: {label: 'pay ' + rupees(o.total), href: o.payment_link}},
-      confirmed: {subject: `order confirmed ✦ ${o.code}`, title: 'payment received — it’s confirmed!',
-        body: p('thank you! your mirror is now in our making queue. we’ll email you again when it ships.') + itemsTable(o) + summaryBox([['delivering to', addr(o.address)]]),
+      confirmed: {subject: `order placed ✦ ${o.code}`, title: 'thank you — your order is in!',
+        body: p(`we’ve received your payment of <b>${rupees(o.total)}</b>. your mirror is now in our making queue, and we’ll email you again when it ships.`) + itemsTable(o) + summaryBox([['delivering to', addr(o.address)]]),
         cta: {label: 'track your order', href: link}},
       packed: {subject: `packed with care · ${o.code}`, title: 'all packed up!', body: p('your mirror is made, checked and packed. it’ll be with the courier very soon.'), cta: {label: 'view your order', href: link}},
       shipped: {subject: `your mirror is on its way · ${o.code}`, title: 'it’s on the way!',
