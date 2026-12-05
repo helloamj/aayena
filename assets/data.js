@@ -76,10 +76,10 @@ window.AAYENA = {
       images: [],
       tags: ['personalised', 'affirmation', 'handmade'],
       line: 'Your words, every single morning.',
-      desc: 'Your catchphrase, your goal or your favourite one-liner, hand-cut as a sticker and set on a handmade Aayena mirror. The first thing you read every morning.',
+      desc: 'Pick a design from our 2027 sticker catalogue, or your own words, set on a handmade Aayena mirror. The first thing you read every morning.',
       mat: 'Hand-cut sticker · round glass mirror',
       alt: 'Reminder Mirror by Aayena with a personalised line',
-      story: ['Write your line — a catchphrase, a goal, an inside joke — and we hand-cut it as a sticker and set it on a handmade mirror.', 'Every time you check your reflection, you read it. That’s the whole point.'],
+      story: ['Pick a design from our 2027 sticker catalogue, or tell us your own words, and we set it on a handmade mirror.', 'Every time you check your reflection, you read it. That’s the whole point.'],
       perfectFor: ['new year goals', 'vanity corners', 'gifting a best friend'],
       /* personalised: the customer writes a line (up to max characters) and picks a sticker style before buying */
       compareAt: 349,  /* launch offer: shows ₹349 struck through next to the price */
