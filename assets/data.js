@@ -185,6 +185,13 @@ window.AAYENA = {
     },
   ],
 
+  /* Catalogue codes (see /img/aayena-2027-sticker-catalog.pdf) shown on the Reminder Mirror preview */
+  stickers: {
+    'R-YOU-16': 'dear 2027, this time we’re serious.', 'R-ALL-01': '2027 is my year.', 'R-ALL-02': '2027: the year everything changes.',
+    '#123': '2027: i’m gonna make it.', 'R-FAM-03': 'making my parents proud era.', '#246': 'a lot can happen in a year.',
+    'R-ACA-05': '2027: admit letter from my dream college.', '#129': 'comeback era', '#90': 'it’s giving rich girl era',
+  },
+
   /* Reminder Mirror: example lines people can tap in the line builder. */
   affirmations: ['boss lady', 'kaleshi aurat', 'main character', 'soft, not small', 'it’s my year', 'proud of you', 'stay unfiltered'],
 

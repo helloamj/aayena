@@ -56,15 +56,28 @@
         <div class="cta-row rv" style="margin-top:30px"><a class="btn btn-paper" id="notify" href="#try">Write your line <span class="arr">→</span></a></div>
         <p class="fine rv" style="color:rgba(247,241,230,.6);margin-top:14px">Your line, hand-cut and set on a handmade mirror, delivered across India.</p>
       </div>
-      <div class="reflect-art rv" style="--d:.15s">
-        <button class="vb-mirror" id="affirm" aria-label="Tap the mirror for an affirmation"><span>tap me</span></button>
-        <div class="vb-item vb-note y" style="left:6%;top:8%;--r:-4deg">learn to swim, finally</div>
-        <div class="vb-item vb-photo" style="right:7%;top:6%;--r:3deg"><img src="/img/pearl-detail.jpg" alt="" loading="lazy"></div>
-        <div class="vb-item vb-ticket" style="left:9%;bottom:30%;--r:2deg">2027</div>
-        <div class="vb-item vb-note" style="left:5%;bottom:7%;--r:2deg">save for the solo trip</div>
-        <div class="vb-item vb-note p" style="right:5%;bottom:10%;--r:-3deg">say yes to more things</div>
-        <div class="vb-item vb-photo" style="right:9%;top:40%;--r:-2deg;width:clamp(70px,8vw,110px)"><img src="/img/garden-detail.jpg" alt="" loading="lazy"></div>
-        <span class="vb-cap">pin your goals around it</span>
+      <div class="reflect-photos rv" style="--d:.15s">
+        <figure class="rp-main"><img src="/img/board-dear-2027.jpg" alt="A 2027 vision board with an Aayena Reminder Mirror in the centre reading: dear 2027, this time we're serious." loading="lazy"></figure>
+        <figure class="rp-side"><img src="/img/board-go-get-that-dream.jpg" alt="The same vision board with a Reminder Mirror reading: go get that dream." loading="lazy"></figure>
+        <span class="rp-cap">real boards, real mirrors · made in our studio</span>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="sec catalog" id="catalog">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="sec-num">the 2027 sticker catalogue</p><h2 class="display h-md words">250+ lines, <span class="it maroon">ready to stick.</span></h2></div>
+        <p class="lede rv">Don’t want to write your own? Pick a sticker from our catalogue and type its code (like <b>R-YOU-16</b>) in the line box above. Only the letters and emojis print on the glass: no background, no outline.</p>
+      </div>
+      <div class="cat-grid rv">
+        <figure class="cat-photo"><img src="/img/reminder-mirrors.jpg" alt="Seven Reminder Mirrors with different catalogue stickers: 2027, go get that dream, 1% better everyday, I win, everything happens for a reason." loading="lazy"><figcaption>a few from the catalogue, on real mirrors</figcaption></figure>
+        <div class="cat-stickers" id="catStickers"></div>
+      </div>
+      <div class="cta-row rv" style="margin-top:30px;justify-content:center">
+        <a class="btn" href="/img/aayena-2027-sticker-catalog.pdf" target="_blank" rel="noopener">see the full catalogue <span class="arr">→</span></a>
+        <a class="btn btn-ghost" href="#try">write your line</a>
       </div>
     </div>
   </section>
@@ -85,14 +98,20 @@
 <script src="/assets/app.js"></script>
 <script>
 (() => {
-  const {$, affirmBuilder, reduce} = window.Aayena;
+  const {$, affirmBuilder} = window.Aayena;
   affirmBuilder($('#affBuilder'));
-  const lines = ['you’re allowed to take up space.', 'look who’s doing it.', 'soft, not small.', 'this is your year.', 'main character, obviously.', 'proud of you, btw.'];
-  let li = -1;
-  $('#affirm').addEventListener('click', e => {
-    const s = e.currentTarget.querySelector('span');
-    li = (li + 1) % lines.length; s.style.opacity = 0;
-    setTimeout(() => { s.textContent = lines[li]; s.style.opacity = 1; }, reduce ? 0 : 220);
+})();
+</script>
+<script>
+(() => {
+  const el = document.getElementById('catStickers'); if (!el) return;
+  const S = ['R-YOU-16', 'R-ALL-01', 'R-ALL-02', '#123', 'R-FAM-03', '#246'].map(c => [c, window.AAYENA.stickers[c]]);
+  el.innerHTML = S.map(([c, t]) => `<button type="button" class="cat-card" data-code="${c}"><img src="/img/stickers/${c.replace('#', '').toLowerCase()}.jpg" alt="${t}" loading="lazy"><span><b>${c}</b>${t}</span></button>`).join('');
+  el.addEventListener('click', e => {
+    const b = e.target.closest('.cat-card'); if (!b) return;
+    const inp = document.getElementById('affIn'); if (!inp) return;
+    inp.value = b.dataset.code; inp.dispatchEvent(new Event('input', {bubbles: true}));
+    document.getElementById('try').scrollIntoView({behavior: 'smooth'});
   });
 })();
 </script>

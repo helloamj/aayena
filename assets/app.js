@@ -458,7 +458,9 @@ function affirmBuilder(el) {
   const inp = el.querySelector('#affIn'), out = el.querySelector('#affText'), cta = el.querySelector('#affCta'), m = el.querySelector('.aff-mirror');
   inp.maxLength = rm?.personal?.max || 24;
   const sync = () => {
-    const v = inp.value.trim() || 'your line here';
+    let v = inp.value.trim() || 'your line here';
+    const st = (D.stickers || {})[v.toUpperCase()];  // a catalogue code shows that sticker's words
+    if (st) v = st;
     out.textContent = v;
     out.style.fontSize = `clamp(18px, ${Math.max(2.2, 6 - v.length * .17)}vw, ${Math.max(26, 64 - v.length * 1.6)}px)`;
     m.dataset.style = el.querySelector('input[name="affStyle"]:checked').value;
