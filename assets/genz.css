@@ -933,3 +933,9 @@ body[data-page="admin"] .site-foot,body[data-page="admin"] .checker,body[data-pa
 .rsv-done{padding:22px;border-radius:var(--r);background:#F3E4E1}
 .rsv-done b{font:400 30px var(--f-serif);color:var(--maroon)}
 @media (max-width:900px){.rsv-grid{grid-template-columns:1fr}.rsv-right{position:static}}
+
+.home-rm{display:grid;grid-template-columns:3fr 3fr 2fr;gap:14px;align-items:stretch}
+.home-rm img{width:100%;height:100%;object-fit:cover;border-radius:var(--r);aspect-ratio:4/3;transition:transform .3s}
+.home-rm img:last-child{object-fit:contain;background:#F3E4E1;padding:10px}
+.home-rm:hover img{transform:translateY(-3px)}
+@media (max-width:900px){.home-rm{grid-template-columns:1fr 1fr}.home-rm img:first-child{grid-column:1/-1}}

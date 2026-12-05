@@ -79,7 +79,6 @@ $('#moodGrid').innerHTML = D.moods.map((m, i) => {
 $('#dropGrid').innerHTML = D.products.map((p, i) => card(p, i)).join('');
 
 /* affirmation preview */
-affirmBuilder($('#affBuilder'));
 
 /* reviews */
 window.Aayena.reviewWall($('#revWall'));
