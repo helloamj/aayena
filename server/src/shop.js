@@ -197,6 +197,8 @@ export function mountShop(app, {admin, limit, bad, str}) {
         style = Object.keys(pr.personal.styles || {}).includes(i.style) ? i.style : Object.keys(pr.personal.styles || {})[0] || '';
         if (!line) { fields.items = `write the line for your ${pr.name}`; continue; }
         if (line.length > (pr.personal.max || 24)) { fields.items = `the line for your ${pr.name} can be up to ${pr.personal.max || 24} characters`; continue; }
+        // designs bought online must be one of the listed designs; anything else is a custom request (reserve form)
+        if (pr.personal.designs && !(catalog().reminderDesigns || []).some(d => d.label === line)) { fields.items = `please pick your ${pr.name} design from the list`; continue; }
       }
       const key = [id, line, style].join('|'), cur = merged.get(key);
       merged.set(key, {id, line, style, qty: Math.min(10, (cur?.qty || 0) + Math.max(1, parseInt(i.qty, 10) || 1))});
