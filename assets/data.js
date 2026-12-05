@@ -73,7 +73,7 @@ window.AAYENA = {
     {
       id: 'reminder', name: 'Reminder Mirror', mood: 'manifesting', price: null, shape: 'Round',
       trim: 'sticker', color: 'cream', badge: 'Just launched',
-      images: [],
+      images: ['/img/rm/dear-2027-close.jpg', '/img/rm/go-get-that-dream-close.jpg', '/img/rm/2027-should-be-your-year-close.jpg', '/img/rm/i-win-close.jpg', '/img/rm/i-can-and-i-will-close.jpg', '/img/rm/everything-happens-for-a-reason-close.jpg', '/img/rm/dear-2027-board.jpg'],
       tags: ['personalised', 'affirmation', 'handmade'],
       line: 'Your words, every single morning.',
       desc: 'Pick a design from our 2027 sticker catalogue, or your own words, set on a handmade Aayena mirror. The first thing you read every morning.',
@@ -146,21 +146,6 @@ window.AAYENA = {
     },
   ],
 
-  /* Not listed anywhere on the site: reachable only by direct link (aayena.in/products/payment-test).
-     Used once to check real payments end to end. Remove after the test. */
-  hiddenProducts: [
-    {
-      id: 'payment-test', name: 'Payment Test', mood: 'statement', price: 1, shape: 'Round',
-      trim: 'none', color: 'cream', badge: 'Test only',
-      images: [], tags: ['test'],
-      line: 'Do not ship — payment check.',
-      desc: 'A ₹1 item used to check that real payments work. It is not a product and will not be shipped.',
-      mat: 'Test', alt: 'Payment test item',
-      story: ['A ₹1 item used to check that real payments work. Nothing is shipped.'],
-      specs: {size: null, mirror: null, material: null, finish: null, hanging: null, weight: null, care: null},
-      available: true, size: null,
-    },
-  ],
 
   /* Catalogue codes (see /img/aayena-2027-sticker-catalog.pdf) shown on the Reminder Mirror preview */
   stickers: {
