@@ -232,7 +232,7 @@ function addItem(item, qty = 1) {
 function addProduct(id, qty = 1) {
   const p = byId[id]; if (!p) return;
   if (!buyable(p)) { toast(`${p.name} is launching soon — not on sale yet`, p.images[0], false); return; }
-  if (p.personal) { location.href = '/reminder#try'; return; }  // needs a line first
+  if (p.personal) { location.href = '/reminder#reserve'; return; }  // needs a line first
   addItem({key: p.id, id: p.id, name: pName(p), img: p.images[0], price: p.price, note: p.specs?.size || ''}, qty);
 }
 const pName = p => /mirror$/i.test(p.name) ? p.name : p.name + ' mirror';

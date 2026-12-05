@@ -20,17 +20,42 @@
       <p class="sec-num">Just launched · Reminder Mirror</p>
       <h1 class="display h-xl words">Say it. <span class="it maroon">See it.</span><br>Every day.</h1>
       <p class="lede rv" style="text-align:center">The Reminder Mirror puts your words where you can’t ignore them: on the mirror you look into every single morning.</p>
-      <div class="cta-row rv" style="justify-content:center"><a class="btn" href="#try">Write yours <span class="arr">→</span></a><a class="btn btn-ghost" href="#reflect">Reflect 2027</a></div>
+      <div class="cta-row rv" style="justify-content:center"><a class="btn" href="#reserve">Reserve yours <span class="arr">→</span></a><a class="btn btn-ghost" href="/img/aayena-2027-sticker-catalog.pdf" target="_blank" rel="noopener">See the catalogue</a></div>
     </div>
   </header>
 
-  <section class="sec affirm-sec" id="try" style="padding-top:clamp(40px,5vw,70px)">
-    <div class="wrap">
-      <div class="sec-head">
-        <div><p class="sec-num">Write yours</p><h2 class="display h-md words">What would <span class="it maroon">your mirror say?</span></h2></div>
-        <p class="lede rv">Type your line or pick one, choose a sticker style, and order. A catchphrase, a goal, an inside joke — if it sounds like you, it belongs on your wall.</p>
+  <section class="sec rsv" id="reserve">
+    <div class="wrap rsv-grid">
+      <div class="rsv-left">
+        <div class="rsv-gallery rv">
+          <figure class="g-main"><img src="/img/reminder-mirrors.jpg" alt="Reminder Mirrors with stickers from the Aayena 2027 catalogue" loading="lazy"></figure>
+          <figure><img src="/img/board-dear-2027.jpg" alt="A Reminder Mirror reading: dear 2027, this time we're serious" loading="lazy"></figure>
+          <figure><img src="/img/board-go-get-that-dream.jpg" alt="A Reminder Mirror reading: go get that dream" loading="lazy"></figure>
+        </div>
+        <a class="rsv-cat rv" href="/img/aayena-2027-sticker-catalog.pdf" target="_blank" rel="noopener">
+          <img src="/img/catalog-cover.jpg" alt="Aayena 2027 sticker catalogue cover" loading="lazy">
+          <span><small>the 2027 sticker catalogue</small><b>250+ stickers to choose from</b><em>open the catalogue →</em></span>
+        </a>
       </div>
-      <div id="affBuilder" class="rv"></div>
+      <div class="rsv-right rv">
+        <p class="sec-num">reserve yours</p>
+        <h2 class="display h-md">Pick your stickers, <span class="it maroon">we’ll do the rest.</span></h2>
+        <ol class="rsv-steps">
+          <li><b>browse the catalogue</b> and note the codes you like (e.g. R-YOU-16), or describe your own idea</li>
+          <li><b>reserve below</b> — it’s free</li>
+          <li><b>we confirm with you</b> your design and price, then send a secure payment link</li>
+        </ol>
+        <form class="rsv-form" id="rsvForm" novalidate>
+          <div class="rsv-row"><input name="name" placeholder="your name" autocomplete="name" aria-label="Your name"><input name="phone" type="tel" inputmode="tel" placeholder="phone / WhatsApp" autocomplete="tel" aria-label="Phone number"></div>
+          <input name="email" type="email" placeholder="your email" autocomplete="email" aria-label="Your email">
+          <input name="codes" placeholder="sticker codes from the catalogue, e.g. R-YOU-16, #123" aria-label="Sticker codes">
+          <textarea name="custom" rows="3" placeholder="want something custom? your own words, name, colours… (optional)" aria-label="Custom request"></textarea>
+          <div class="rsv-row"><input name="city" placeholder="city" autocomplete="address-level2" aria-label="City"><label class="rsv-qty">mirrors <input name="qty" type="number" min="1" max="20" value="1" inputmode="numeric"></label></div>
+          <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
+          <button class="btn btn-block" type="submit">reserve my mirror <span class="arr">→</span></button>
+          <p class="fine rsv-msg" role="status"></p>
+        </form>
+      </div>
     </div>
   </section>
 
@@ -53,7 +78,7 @@
         <p class="eyebrow rv">The New Year campaign</p>
         <h2 class="display words" style="margin:18px 0 26px">Reflect <span class="yr nosplit">2027</span></h2>
         <p class="lede rv"><strong>A vision board with the mirror at its centre.</strong> Pin your goals around it and see them with your reflection, every single morning of 2027.</p>
-        <div class="cta-row rv" style="margin-top:30px"><a class="btn btn-paper" id="notify" href="#try">Write your line <span class="arr">→</span></a></div>
+        <div class="cta-row rv" style="margin-top:30px"><a class="btn btn-paper" id="notify" href="#reserve">Reserve yours <span class="arr">→</span></a></div>
         <p class="fine rv" style="color:rgba(247,241,230,.6);margin-top:14px">Your line, hand-cut and set on a handmade mirror, delivered across India.</p>
       </div>
       <div class="reflect-photos rv" style="--d:.15s">
@@ -65,31 +90,14 @@
   </section>
 
 
-  <section class="sec catalog" id="catalog">
-    <div class="wrap">
-      <div class="sec-head">
-        <div><p class="sec-num">the 2027 sticker catalogue</p><h2 class="display h-md words">250+ lines, <span class="it maroon">ready to stick.</span></h2></div>
-        <p class="lede rv">Don’t want to write your own? Pick a sticker from our catalogue and type its code (like <b>R-YOU-16</b>) in the line box above. Only the letters and emojis print on the glass: no background, no outline.</p>
-      </div>
-      <div class="cat-grid rv">
-        <figure class="cat-photo"><img src="/img/reminder-mirrors.jpg" alt="Seven Reminder Mirrors with different catalogue stickers: 2027, go get that dream, 1% better everyday, I win, everything happens for a reason." loading="lazy"><figcaption>a few from the catalogue, on real mirrors</figcaption></figure>
-        <div class="cat-stickers" id="catStickers"></div>
-      </div>
-      <div class="cta-row rv" style="margin-top:30px;justify-content:center">
-        <a class="btn" href="/img/aayena-2027-sticker-catalog.pdf" target="_blank" rel="noopener">see the full catalogue <span class="arr">→</span></a>
-        <a class="btn btn-ghost" href="#try">write your line</a>
-      </div>
-    </div>
-  </section>
-
   <section class="sec" id="faq">
     <div class="wrap faq-grid">
       <div><p class="sec-num">Good to know</p><h2 class="display h-md">Before <span class="it maroon">you order.</span></h2></div>
       <div class="acc">
-        <details open><summary>How do I order?<i></i></summary><div class="in"><p>Write your line above, pick a sticker style, then tap “buy now”. Sign in with Google, add your address and pay securely with UPI, card or netbanking. You’ll get an email confirmation, and you can track your order from your account.</p></div></details>
+        <details open><summary>How do I order?<i></i></summary><div class="in"><p>Browse the sticker catalogue, then reserve above with the codes you like, or tell us your own idea. We’ll confirm your design and price with you, then email you a secure payment link (UPI, card or netbanking).</p></div></details>
         <details><summary>Can I use any words?<i></i></summary><div class="in"><p>Short lines work best (up to about 24 characters): a catchphrase, a name, a goal. Hindi, English or Hinglish all welcome.</p></div></details>
         <details><summary>When will it reach me?<i></i></summary><div class="in"><p>Every Reminder Mirror is made by hand after you order. You’ll get a tracking link by email the day it ships.</p></div></details>
-        <details><summary>Can I gift one?<i></i></summary><div class="in"><p>Yes — put your friend’s catchphrase on it and tick “this is a gift” at checkout. We’ll leave the price out of the parcel.</p></div></details>
+        <details><summary>Can I gift one?<i></i></summary><div class="in"><p>Yes — mention it’s a gift when you reserve, and we’ll leave the price out of the parcel.</p></div></details>
       </div>
     </div>
   </section>
@@ -98,20 +106,19 @@
 <script src="/assets/app.js"></script>
 <script>
 (() => {
-  const {$, affirmBuilder} = window.Aayena;
-  affirmBuilder($('#affBuilder'));
-})();
-</script>
-<script>
-(() => {
-  const el = document.getElementById('catStickers'); if (!el) return;
-  const S = ['R-YOU-16', 'R-ALL-01', 'R-ALL-02', '#123', 'R-FAM-03', '#246'].map(c => [c, window.AAYENA.stickers[c]]);
-  el.innerHTML = S.map(([c, t]) => `<button type="button" class="cat-card" data-code="${c}"><img src="/img/stickers/${c.replace('#', '').toLowerCase()}.jpg" alt="${t}" loading="lazy"><span><b>${c}</b>${t}</span></button>`).join('');
-  el.addEventListener('click', e => {
-    const b = e.target.closest('.cat-card'); if (!b) return;
-    const inp = document.getElementById('affIn'); if (!inp) return;
-    inp.value = b.dataset.code; inp.dispatchEvent(new Event('input', {bubbles: true}));
-    document.getElementById('try').scrollIntoView({behavior: 'smooth'});
+  const {api, esc} = window.Aayena, f = document.getElementById('rsvForm'), msg = f.querySelector('.rsv-msg');
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(f)), btn = f.querySelector('button');
+    if ((d.name || '').trim().length < 2) { f.name.focus(); msg.textContent = 'add your name'; return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email || '')) { f.email.focus(); msg.textContent = 'add a valid email so we can confirm with you'; return; }
+    if ((d.phone || '').replace(/\D/g, '').length < 10) { f.phone.focus(); msg.textContent = 'add your phone number so we can confirm with you'; return; }
+    if (!(d.codes || '').trim() && !(d.custom || '').trim()) { f.codes.focus(); msg.textContent = 'add sticker codes from the catalogue, or describe what you’d like'; return; }
+    btn.disabled = true; msg.textContent = 'sending…';
+    try {
+      await api('/api/messages', {method: 'POST', body: JSON.stringify({kind: 'reserve', ...d})});
+      f.innerHTML = `<div class="rsv-done"><b>reserved ✦</b><p>thank you, ${esc(d.name.trim())}! we’ll confirm your design and price with you soon, then send a secure payment link to <b>${esc(d.email)}</b>.</p></div>`;
+    } catch (x) { msg.textContent = x.message; btn.disabled = false; }
   });
 })();
 </script>

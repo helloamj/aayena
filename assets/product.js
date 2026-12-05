@@ -61,7 +61,9 @@ $('#pdp').innerHTML = `
     </div>
 
     <div class="buybox" id="buybox">
-      ${canBuy ? `${p.personal ? `
+      ${p.personal ? `<div class="pers"><p class="lede" style="margin:0">pick your stickers from our 2027 catalogue (or tell us your own idea) and reserve. we confirm the design and price with you, then send a payment link.</p></div>
+      <a class="btn btn-block" href="/reminder#reserve">reserve yours <span class="arr">→</span></a>
+      <a class="btn btn-block btn-ghost" href="/img/aayena-2027-sticker-catalog.pdf" target="_blank" rel="noopener" style="margin-top:10px">see the catalogue</a>` : canBuy ? `${p.personal ? `
       <div class="pers">
         <label class="lab" for="persLine">your line <small>up to ${p.personal.max} characters</small></label>
         <input id="persLine" maxlength="${p.personal.max}" placeholder="e.g. main character" autocomplete="off">
@@ -143,16 +145,16 @@ if (canBuy) {
     $('.pers-msg').innerHTML = 'want to see it first? <a href="/reminder#try">preview your line on the mirror</a>';
     return addPersonal(p.id, inp.value, $('input[name="persStyle"]:checked').value, qty);
   };
-  $('#addBtn').addEventListener('click', add);
-  $('#orderBtn').addEventListener('click', () => { if (add()) location.href = '/checkout'; });
+  $('#addBtn')?.addEventListener('click', add);
+  $('#orderBtn')?.addEventListener('click', () => { if (add()) location.href = '/checkout'; });
 }
 
 /* sticky mobile bar */
 const sb = $('#stickyBuy');
 if (canBuy) {
-  sb.innerHTML = `${p.images[0] ? `<img src="${p.images[0]}" alt="">` : '<span></span>'}<div><b>${esc(p.name)}</b><span>${fmt(p.price)}</span></div><button class="btn btn-sm btn-order" id="sbOrder" type="button">buy now</button>`;
-  $('#sbOrder').addEventListener('click', () => $('#orderBtn').click());
-  if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => sb.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < 0)).observe($('#orderBtn'));
+  sb.innerHTML = `${p.images[0] ? `<img src="${p.images[0]}" alt="">` : '<span></span>'}<div><b>${esc(p.name)}</b><span>${fmt(p.price)}</span></div><button class="btn btn-sm btn-order" id="sbOrder" type="button">${p.personal ? 'reserve' : 'buy now'}</button>`;
+  $('#sbOrder').addEventListener('click', () => p.personal ? (location.href = '/reminder#reserve') : $('#orderBtn').click());
+  if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => sb.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < 0)).observe($('#orderBtn') || $('#buybox .btn'));
 } else sb.remove();
 
 /* how it works */

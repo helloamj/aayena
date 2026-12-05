@@ -480,16 +480,35 @@ export function mountShop(app, {admin, limit, bad, str}) {
     const b = req.body || {};
     if (b.website) return res.json({ok: true});              // honeypot: bots fill hidden fields
     if (!limit('msg:' + req.ip, 6, 60 * 60e3)) return bad(res, 'you’ve sent a few already — please try again in a bit', 429);
-    const kind = b.kind === 'waitlist' ? 'waitlist' : 'feedback';
+    const kind = ['waitlist', 'reserve'].includes(b.kind) ? b.kind : 'feedback';
     const m = {name: str(b.name, 80), email: str(b.email, 120).toLowerCase(), city: str(b.city, 80), mirror: str(b.mirror, 60),
-      text: str(b.text, 800), line: str(b.line, 40), style: str(b.style, 20)};
+      text: str(b.text, 800), line: str(b.line, 40), style: str(b.style, 20),
+      phone: str(b.phone, 20), codes: str(b.codes, 300), custom: str(b.custom, 800), qty: Math.min(20, Math.max(1, parseInt(b.qty, 10) || 1))};
     const fields = {};
     if (m.name.length < 2) fields.name = 'add your name';
     if (m.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m.email)) fields.email = 'check your email address';
     if (kind === 'waitlist' && !m.email) fields.email = 'add your email so we can tell you when it drops';
     if (kind === 'feedback' && m.text.length < 3) fields.text = 'write a little something';
+    if (kind === 'reserve') {
+      if (!m.email) fields.email = 'add your email so we can confirm with you';
+      if (m.phone.replace(/\D/g, '').length < 10) fields.phone = 'add your phone number';
+      if (!m.codes && !m.custom) fields.codes = 'add sticker codes or describe what you’d like';
+    }
     if (Object.keys(fields).length) return res.status(422).json({error: 'please check the highlighted fields', fields});
     const mirrorName = m.mirror === 'custom' ? 'a custom mirror' : (product(m.mirror)?.name || '');
+    if (kind === 'reserve') {
+      const body = [`qty: ${m.qty}`, `phone: ${m.phone}`, m.codes && `codes: ${m.codes}`, m.custom && `custom: ${m.custom}`].filter(Boolean).join('\n');
+      await q('insert into messages (kind, name, email, city, mirror, body) values ($1,$2,$3,$4,$5,$6)', ['reserve', m.name, m.email, m.city || null, 'Reminder Mirror', body]);
+      res.json({ok: true});
+      const rows = [['name', esc(m.name)], ['phone', esc(m.phone)], ['email', esc(m.email)], ['city', esc(m.city || '—')], ['mirrors', String(m.qty)]];
+      if (m.codes) rows.push(['sticker codes', `<b>${esc(m.codes)}</b>`]);
+      if (m.custom) rows.push(['custom request', esc(m.custom)]);
+      sendMail(env.FEEDBACK_EMAIL || env.ADMIN_EMAIL, {subject: `reminder mirror reservation · ${m.name}`, replyTo: m.email,
+        html: layout({title: 'new reminder mirror reservation ✦', preheader: m.codes || m.custom.slice(0, 80), body: summaryBox(rows) + p('confirm the design and price with them, then create the order and send the payment link. reply to this email to write to them directly.')})});
+      sendMail(m.email, {subject: 'your reminder mirror is reserved ✦',
+        html: layout({title: 'you’re on our list ✦', preheader: 'we’ll confirm your design and price with you soon', body: p(`thank you, ${esc(m.name)}! here’s what you reserved:`) + summaryBox(rows.slice(4)) + p('we’ll confirm your design and price with you soon, then send a secure payment link. nothing to pay until then.')})});
+      return;
+    }
     const body = kind === 'waitlist' ? `line: “${m.line}” · style: ${m.style}` : m.text;
     await q('insert into messages (kind, name, email, city, mirror, body) values ($1,$2,$3,$4,$5,$6)', [kind, m.name, m.email || null, m.city || null, mirrorName || null, body]);
     res.json({ok: true});

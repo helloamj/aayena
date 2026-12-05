@@ -906,3 +906,30 @@ body[data-page="admin"] .site-foot,body[data-page="admin"] .checker,body[data-pa
 .cat-card b{display:block;color:var(--ink);font-size:13px;letter-spacing:.03em}
 @media (max-width:900px){.cat-grid{grid-template-columns:1fr}.cat-stickers{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){.cat-photo img{aspect-ratio:4/3;object-fit:cover;object-position:center 60%}}
+
+/* Reminder Mirror: reserve + catalogue */
+.rsv-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4vw,64px);align-items:start}
+.rsv-gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rsv-gallery figure{margin:0;border-radius:var(--r);overflow:hidden;background:#eee}
+.rsv-gallery img{display:block;width:100%;height:100%;object-fit:cover}
+.rsv-gallery .g-main{grid-column:1/-1;aspect-ratio:4/3}
+.rsv-gallery figure:not(.g-main){aspect-ratio:4/3}
+.rsv-cat{display:grid;grid-template-columns:110px 1fr;gap:20px;align-items:center;margin-top:16px;padding:14px;border-radius:var(--r);background:var(--maroon);color:var(--paper);text-decoration:none;transition:transform .25s}
+.rsv-cat:hover{transform:translateY(-3px)}
+.rsv-cat img{width:100%;border-radius:8px;box-shadow:0 10px 24px -10px rgba(0,0,0,.6);transform:rotate(-3deg)}
+.rsv-cat small{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.rsv-cat b{display:block;font:400 clamp(22px,2.4vw,32px)/1.05 var(--f-serif);margin:6px 0 8px}
+.rsv-cat em{font-style:normal;font-weight:600;border-bottom:1.5px solid currentColor}
+.rsv-right{position:sticky;top:110px}
+.rsv-steps{margin:18px 0 22px;padding-left:20px;display:grid;gap:8px;color:var(--muted)}
+.rsv-steps b{color:var(--ink)}
+.rsv-form{display:grid;gap:10px;position:relative}
+.rsv-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rsv-form input,.rsv-form textarea{width:100%;border:1.5px solid rgba(74,23,20,.2);border-radius:16px;padding:13px 16px;background:#fff;font:inherit;color:var(--ink)}
+.rsv-form input:focus,.rsv-form textarea:focus{outline:none;border-color:var(--maroon)}
+.rsv-qty{display:flex;align-items:center;gap:10px;border:1.5px solid rgba(74,23,20,.2);border-radius:16px;padding:0 6px 0 16px;background:#fff;color:var(--muted)}
+.rsv-qty input{border:0!important;padding:12px 8px;width:70px}
+.rsv-msg{min-height:1.2em;color:var(--maroon)}
+.rsv-done{padding:22px;border-radius:var(--r);background:#F3E4E1}
+.rsv-done b{font:400 30px var(--f-serif);color:var(--maroon)}
+@media (max-width:900px){.rsv-grid{grid-template-columns:1fr}.rsv-right{position:static}}
