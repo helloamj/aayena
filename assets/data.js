@@ -12,8 +12,8 @@ window.AAYENA = {
 
   /* Shown on the policies & contact page (Razorpay checks these). Leave '' to hide a line. */
   business: {
-    legalName: '',          // e.g. 'Anisha <surname>' (as on the PAN / bank account used for Razorpay)
-    email: '',              // support email customers can write to
+    legalName: 'Anisha Khandelwal',        // e.g. 'Anisha <surname>' (as on the PAN / bank account used for Razorpay)
+    email: 'hello@aayena.in',            // support email customers can write to
     address: '',            // business / pickup address, city, state, PIN
     hours: 'Mon–Sat, 11am–7pm IST',
   },
@@ -49,7 +49,7 @@ window.AAYENA = {
     {
       id: 'convex', name: 'Red Flag', mood: 'statement', price: null, shape: 'Round',
       trim: 'pearls', color: 'cream', badge: 'Now live',
-      images: [],
+      images: ['/img/red-flag-1.jpg', '/img/red-flag-2.jpg', '/img/red-flag-3.jpg'],
       tags: ['statement', 'wide angle', 'handmade'],
       line: 'The whole room, in one reflection.',
       desc: 'A curved convex mirror that pulls your whole room into one frame. Bold on the wall, fun up close, and made by hand like every Aayena piece.',
