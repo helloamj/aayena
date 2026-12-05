@@ -49,7 +49,7 @@ $('#pdp').innerHTML = `
     <div class="card-tags" style="margin:0">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
     <h1 class="display words">${esc(p.name)} <em>${esc(p.line)}</em></h1>
     <a class="rate-sum" id="rateSum" href="#comments" hidden></a>
-    <div class="price-row">${canBuy ? `<b>${fmt(p.price)}</b><span>${esc(shipText)}</span>` : '<b>launching soon</b><span>price announced on our instagram first</span>'}</div>
+    <div class="price-row">${canBuy ? `<b>${fmt(p.price)}</b>${p.compareAt > p.price ? `<s class="was">${fmt(p.compareAt)}</s><span class="offer">launch offer</span>` : ''}<span>${esc(shipText)}</span>` : '<b>launching soon</b><span>price announced on our instagram first</span>'}</div>
     <div class="stock"><i></i>${esc(S.dispatch || 'handmade to order')}</div>
     <div class="pstory">${(p.story || [p.desc]).map(t => `<p>${esc(t)}</p>`).join('')}</div>
     ${p.perfectFor ? `<div class="pfor"><span>perfect for</span>${p.perfectFor.map(t => `<b>${esc(t)}</b>`).join('')}</div>` : ''}

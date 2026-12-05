@@ -45,6 +45,7 @@
       <div class="rsv-right rv">
         <p class="sec-num">reserve yours</p>
         <h2 class="display h-md">Pick your stickers, <span class="it maroon">we’ll do the rest.</span></h2>
+        <div class="rsv-price" id="rsvPrice"></div>
         <ol class="rsv-steps">
           <li><b>browse the catalogue</b> and note the codes you like (e.g. R-YOU-16), or describe your own idea</li>
           <li><b>reserve below</b> — it’s free</li>
@@ -112,6 +113,8 @@
 <script>
 (() => {
   const {api, esc} = window.Aayena, f = document.getElementById('rsvForm'), msg = f.querySelector('.rsv-msg');
+  const rm = window.Aayena.byId.reminder, fmt = window.Aayena.fmt;
+  if (rm?.price) document.getElementById('rsvPrice').innerHTML = `<b>${fmt(rm.price)}</b>${rm.compareAt > rm.price ? `<s class="was">${fmt(rm.compareAt)}</s><span class="offer">launch offer</span>` : ''}<small>per mirror · free delivery</small>`;
   document.querySelectorAll('.rm-flip').forEach(b => b.addEventListener('click', () => b.classList.toggle('on')));
   document.querySelectorAll('.rm-pick').forEach(b => b.addEventListener('click', () => {
     const v = f.codes.value.trim(), t = b.dataset.pick;

@@ -57,6 +57,7 @@ async function api(path, opts = {}) {
 })();
 const buyable = p => !!p && Number.isFinite(p.price) && p.price > 0 && p.available !== false;
 const priceText = (p, qty = 1) => buyable(p) ? fmt(p.price * qty) : 'launching soon';
+const wasPrice = p => p.compareAt > p.price ? ` <s class="was">${fmt(p.compareAt)}</s>` : '';
 const phImg = (label = 'photo coming soon') => `<div class="ph"><span class="ph-m"></span><small>${label}</small></div>`;
 
 const ICON = {
@@ -502,7 +503,7 @@ function card(p, i, opts = {}) {
     ${buyable(p) && !p.personal ? `<button class="quick" data-add="${p.id}" aria-label="Add ${esc(p.name)} to bag">${ICON.plus}<span>Add to bag</span></button>` : ''}</div>
     <div class="card-info">
       <h3><a href="${pUrl(p)}">${esc(p.name.replace(/\s*mirror$/i, ''))} <em>mirror</em></a></h3>
-      <span class="price">${buyable(p) ? fmt(p.price) : '<small>launching soon</small>'}</span>
+      <span class="price">${buyable(p) ? fmt(p.price) + wasPrice(p) : '<small>launching soon</small>'}</span>
       <p>${esc(p.line)}</p>
       ${opts.tags ? `<div class="card-tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
     </div>
@@ -558,7 +559,7 @@ function dividers() {
 }
 
 chrome(); announce(); header(); search(); bagEvents(); accountUi(); dividers();
-window.Aayena = {addPersonal, pName, pSlug, pHref, auth: {user: () => session?.user || null, signIn, signOut, onChange: f => listeners.add(f), setUser: u => session && setSession({...session, user: u})}, buyable, API, api, bagApi: {get: () => bag, clear: () => { bag = []; save(); renderBag(); }}, affirmBuilder, priceText, phImg, reviewWall, feelForm, D, $, $$, fmt, esc, byId, card, addItem, addProduct, waLink, igLink, pUrl, ICON, swan, reduce, observeNew, searchProducts, toast};
+window.Aayena = {wasPrice, addPersonal, pName, pSlug, pHref, auth: {user: () => session?.user || null, signIn, signOut, onChange: f => listeners.add(f), setUser: u => session && setSession({...session, user: u})}, buyable, API, api, bagApi: {get: () => bag, clear: () => { bag = []; save(); renderBag(); }}, affirmBuilder, priceText, phImg, reviewWall, feelForm, D, $, $$, fmt, esc, byId, card, addItem, addProduct, waLink, igLink, pUrl, ICON, swan, reduce, observeNew, searchProducts, toast};
 let ran = false;
 const start = () => { if (!ran) { ran = true; motion(); } };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start);

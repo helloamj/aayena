@@ -82,6 +82,7 @@ window.AAYENA = {
       story: ['Write your line — a catchphrase, a goal, an inside joke — and we hand-cut it as a sticker and set it on a handmade mirror.', 'Every time you check your reflection, you read it. That’s the whole point.'],
       perfectFor: ['new year goals', 'vanity corners', 'gifting a best friend'],
       /* personalised: the customer writes a line (up to max characters) and picks a sticker style before buying */
+      compareAt: 349,  /* launch offer: shows ₹349 struck through next to the price */
       personal: {max: 24, styles: {serif: 'Elegant', bold: 'Bold', soft: 'Soft'}},
       specs: {
         size: null,
@@ -140,30 +141,6 @@ window.AAYENA = {
         weight: null,
         care: 'Dust the flowers with a soft dry brush. Wipe the glass with a barely damp cloth. Keep away from water and direct sun.',
       },
-      available: true,
-      size: null,
-    },
-    {
-      id: 'cover-story', name: 'Cover Story', mood: 'statement', price: null, shape: 'Rectangle',
-      trim: 'pearls', color: 'cream', badge: 'New',
-      images: [],
-      tags: ['magazine cover', 'statement', 'handmade'],
-      line: 'You’re the cover story.',
-      desc: 'A magazine-cover mirror that turns every reflection into a front page. Made by hand in our studio.',
-      mat: 'Magazine-cover mirror · handmade',
-      alt: 'Cover Story magazine-cover mirror by Aayena',
-      story: ['A magazine-cover mirror that turns every reflection into a front page — so every outfit check feels like a photoshoot.', 'Like every Aayena piece, it’s made by hand in our studio.'],
-      perfectFor: ['outfit checks', 'vanity corners', 'gifting your main-character friend'],
-      specs: {
-        size: null,
-        mirror: null,
-        material: null,
-        finish: null,
-        hanging: null,
-        weight: null,
-        care: 'Wipe the glass with a barely damp cloth. Keep away from water.',
-      },
-      /* price is null, so this shows "launching soon" until a price is set in Admin → Products */
       available: true,
       size: null,
     },
