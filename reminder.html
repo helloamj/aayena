@@ -48,7 +48,7 @@
         <div class="rsv-price" id="rsvPrice"></div>
         <ol class="rsv-steps">
           <li><b>pick a design</b> from the photos or the catalogue and pay securely right away</li>
-          <li><b>want something custom?</b> choose “something custom” and we’ll confirm it with you before you pay</li>
+          <li><b>want something custom?</b> <button type="button" class="rsv-inline" data-custom>choose “something custom”</button> and we’ll confirm it with you before you pay</li>
         </ol>
         <div class="rsv-form" id="buyForm">
           <label class="rsv-lab" for="rmDesign">choose your mirror</label>
@@ -58,12 +58,14 @@
             <button class="btn btn-block" type="button" id="rmBuy">buy now <span class="arr">→</span></button>
             <button class="btn btn-block btn-ghost" type="button" id="rmAdd" style="margin-top:10px">add to bag</button>
             <p class="fine" style="margin-top:8px">secure checkout · UPI, cards &amp; netbanking · free delivery</p>
+            <button class="rsv-custom-btn" type="button" data-custom><span>✦ want something custom?</span><b>your own words, your colours →</b></button>
           </div>
           <p class="fine rsv-msg" id="buyMsg" role="status"></p>
         </div>
         <form class="rsv-form" id="rsvForm" novalidate hidden>
           <p class="rsv-custom-note"><b>custom mirror:</b> tell us your idea and we’ll confirm the design and price with you, then send a payment link.</p>
-          <div class="rsv-row"><input name="name" placeholder="your name" autocomplete="name" aria-label="Your name"><input name="phone" type="tel" inputmode="tel" placeholder="phone / WhatsApp" autocomplete="tel" aria-label="Phone number"></div>
+          <button type="button" class="rsv-inline rsv-back" id="rmBack">← back to the designs</button>
+          <div class="rsv-row"><input name="name" placeholder="your name" autocomplete="name" aria-label="Your name"><input name="phone" type="tel" inputmode="tel" placeholder="phone number" autocomplete="tel" aria-label="Phone number"></div>
           <input name="email" type="email" placeholder="your email" autocomplete="email" aria-label="Your email">
           <textarea name="custom" rows="3" placeholder="your idea: your own words, a name, colours…" aria-label="Custom request"></textarea>
           <input name="city" placeholder="city" autocomplete="address-level2" aria-label="City">
@@ -130,14 +132,21 @@
   const A = window.Aayena, D = A.D, sel = document.getElementById('rmDesign'), qty = document.getElementById('rmQty'), bmsg = document.getElementById('buyMsg');
   const groups = {};
   (D.reminderDesigns || []).forEach(d => (groups[d.group] = groups[d.group] || []).push(d));
-  sel.innerHTML = '<option value="">— choose a design —</option>' + Object.entries(groups).map(([g, ds]) => `<optgroup label="${esc(g)}">${ds.map(d => `<option value="${esc(d.label)}">${esc(d.label)}</option>`).join('')}</optgroup>`).join('') + '<optgroup label="Not in the list?"><option value="__custom">✦ something custom (we’ll confirm with you)</option></optgroup>';
+  sel.innerHTML = '<option value="">— choose a design —</option><option value="__custom">✦ something custom (your own words)</option>' + Object.entries(groups).map(([g, ds]) => `<optgroup label="${esc(g)}">${ds.map(d => `<option value="${esc(d.label)}">${esc(d.label)}</option>`).join('')}</optgroup>`).join('');
   const sync = () => {
     const custom = sel.value === '__custom';
     f.hidden = !custom; document.getElementById('buyBtns').hidden = custom; qty.closest('.rsv-qty').hidden = custom;
+    document.getElementById('rmNote').style.gridColumn = custom ? '1 / -1' : '';
     document.getElementById('rmNote').textContent = custom ? 'tell us your idea below' : sel.value ? `${fmt((rm?.price || 0) * (parseInt(qty.value, 10) || 1))} · handmade to order` : 'pick a design from the photos or the catalogue';
     bmsg.textContent = '';
   };
   sel.addEventListener('change', sync); qty.addEventListener('input', sync); sync();
+  document.querySelectorAll('[data-custom]').forEach(b => b.addEventListener('click', () => {
+    sel.value = '__custom'; sync();
+    sel.scrollIntoView({behavior: A.reduce ? 'auto' : 'smooth', block: 'center'});
+    f.name.focus({preventScroll: true});
+  }));
+  document.getElementById('rmBack').addEventListener('click', () => { sel.value = ''; sync(); sel.focus(); });
   const add = go => {
     if (!sel.value) { sel.focus(); bmsg.textContent = 'choose a design first'; return; }
     if (A.addPersonal('reminder', sel.value, 'std', Math.min(10, Math.max(1, parseInt(qty.value, 10) || 1))) && go) location.href = '/checkout';
