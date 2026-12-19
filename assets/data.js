@@ -28,6 +28,11 @@ window.AAYENA = {
     freeShippingAbove: null,
     dispatch: 'handmade to order · ships in 5–7 days',
     returns: 'Because every piece is handmade to order, we don’t take returns. If your mirror arrives damaged, send us your unboxing video within 48 hours and we’ll replace it free.',
+    /* A sale. While on, every mirror whose price is below its compareAt (the price it really sold for before)
+       shows the old price crossed out, its % off and this name; the top banner leads with the sale.
+       The prices customers pay are set in Admin → Products. Mirrors you haven't lowered there show no sale.
+       To end the sale: set on: false, and put the prices back in Admin → Products. */
+    sale: {on: true, name: 'christmas sale'},
   },
 
   announcements: [
@@ -53,6 +58,7 @@ window.AAYENA = {
       id: 'convex', name: 'Red Flag', mood: 'statement', price: null, shape: 'Round',
       trim: 'frame', color: 'cream', badge: 'Now live',
       ship: {fee: 200, per: 2},   // ₹200 per parcel under 1 kg; two Red Flags fit in one parcel
+      compareAt: 1499,            // regular price: shown crossed out when the price is lower (sale)
       images: ['/img/red-flag-1.jpg', '/img/red-flag-2.jpg', '/img/red-flag-3.jpg'],
       tags: ['statement', 'wide angle', 'handmade'],
       line: 'The whole room, in one reflection.',
@@ -87,7 +93,7 @@ window.AAYENA = {
       story: ['Pick a design from our 2027 sticker catalogue, or tell us your own words, and we set it on a handmade mirror.', 'Every time you check your reflection, you read it. That’s the whole point.'],
       perfectFor: ['new year goals', 'vanity corners', 'gifting a best friend'],
       /* personalised: the customer writes a line (up to max characters) and picks a sticker style before buying */
-      compareAt: 349,  /* launch offer: shows ₹349 struck through next to the price */
+      compareAt: 349,  /* regular price: shows ₹349 struck through next to the lower price */
       personal: {max: 120, styles: {std: 'as shown'}, designs: true},
       specs: {
         size: null,
@@ -105,6 +111,7 @@ window.AAYENA = {
     {
       id: 'pearl', name: 'Pearl Crush', mood: 'clean-girl', price: 1999, shape: 'Rectangle',
       trim: 'pearls', color: 'cream', badge: 'Most gifted',
+      compareAt: 1999,  // regular price: crossed out during the sale
       images: ['/img/pearl.jpg', '/img/pearl-detail.jpg'],
       tags: ['bridal', 'minimal'],
       line: 'Glossy, minimal, very gift-able.',
@@ -128,6 +135,7 @@ window.AAYENA = {
     {
       id: 'garden', name: 'Bloom Crush', mood: 'soft-girl', price: 3499, shape: 'Round',
       trim: 'florals', color: 'sunset', badge: null,
+      compareAt: 3499,  // regular price: crossed out during the sale
       images: ['/img/garden.jpg', '/img/garden-detail.jpg'],
       tags: ['soft girl', 'cottagecore', 'handmade'],
       line: 'A room that feels like a hug.',

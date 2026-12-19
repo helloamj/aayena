@@ -989,6 +989,10 @@ button.rsv-cat{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}
 
 html.rm-lock{overflow:hidden}
 
+/* sale: % off chip next to prices, and the card badge */
+.pct{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--maroon);color:var(--paper);font:600 12px/1.4 var(--f-body);vertical-align:middle}
+.badge-sale{background:var(--maroon)!important;color:var(--paper)!important}
+
 /* 404 page */
 .nf{min-height:62vh;display:grid;align-items:center;text-align:center}
 .nf-in{display:grid;justify-items:center;gap:18px}
