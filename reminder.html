@@ -20,7 +20,7 @@
       <p class="sec-num">Just launched · Reminder Mirror</p>
       <h1 class="display h-xl words">Say it. <span class="it maroon">See it.</span><br>Every day.</h1>
       <p class="lede rv" style="text-align:center">The Reminder Mirror puts your words where you can’t ignore them: on the mirror you look into every single morning.</p>
-      <div class="cta-row rv" style="justify-content:center"><a class="btn" href="#reserve">Reserve yours <span class="arr">→</span></a><a class="btn btn-ghost" href="/img/aayena-2027-sticker-catalog.pdf" target="_blank" rel="noopener">See the catalogue</a></div>
+      <div class="cta-row rv" style="justify-content:center"><a class="btn" href="#reserve">Reserve yours <span class="arr">→</span></a><a class="btn btn-ghost" href="#reserve" data-browse>See all designs</a></div>
     </div>
   </header>
 
@@ -37,10 +37,10 @@
           <figure class="rm-card"><button type="button" class="rm-flip" aria-label="Show on the vision board"><img class="c" src="/img/rm/everything-happens-for-a-reason-close.jpg" alt="Reminder Mirror: everything happens for a reason." loading="lazy"><img class="b" src="/img/rm/everything-happens-for-a-reason-board.jpg" alt="The same mirror on a 2027 vision board" loading="lazy"></button><figcaption><span>everything happens for a reason.</span><button type="button" class="rm-pick" data-pick="everything happens for a reason.">choose this</button></figcaption></figure>
         </div>
         <p class="fine rm-hint">tap a mirror to see it on the vision board</p>
-        <a class="rsv-cat rv" href="/img/aayena-2027-sticker-catalog.pdf" target="_blank" rel="noopener">
-          <img src="/img/catalog-cover.jpg" alt="Aayena 2027 sticker catalogue cover" loading="lazy">
-          <span><small>the 2027 sticker catalogue</small><b>250+ stickers to choose from</b><em>open the catalogue →</em></span>
-        </a>
+        <button type="button" class="rsv-cat rv" data-browse>
+          <img src="/img/catalog-cover.jpg" alt="" loading="lazy">
+          <span><small>the 2027 sticker catalogue</small><b><span data-count>140+</span> designs to choose from</b><em>browse the designs →</em></span>
+        </button>
       </div>
       <div class="rsv-right rv">
         <p class="sec-num">order yours</p>
@@ -51,8 +51,9 @@
           <li><b>want something custom?</b> <button type="button" class="rsv-inline" data-custom>choose “something custom”</button> and we’ll confirm it with you before you pay</li>
         </ol>
         <div class="rsv-form" id="buyForm">
-          <label class="rsv-lab" for="rmDesign">choose your mirror</label>
-          <select id="rmDesign" aria-label="Choose your design"></select>
+          <span class="rsv-lab" id="rmLab">choose your mirror</span>
+          <button type="button" class="rm-chosen" id="rmChosen" data-browse aria-describedby="rmLab"></button>
+          <select id="rmDesign" aria-label="Choose your design" hidden></select>
           <div class="rsv-row"><span class="rsv-sel-note" id="rmNote">pick a design from the photos or the catalogue</span><label class="rsv-qty">mirrors <input id="rmQty" type="number" min="1" max="10" value="1" inputmode="numeric"></label></div>
           <div id="buyBtns">
             <button class="btn btn-block" type="button" id="rmBuy">buy now <span class="arr">→</span></button>
@@ -121,6 +122,21 @@
     </div>
   </section>
 </main>
+<dialog class="rm-sheet" id="rmSheet" aria-labelledby="rmSheetTitle">
+  <div class="rm-sheet-in">
+    <header class="rm-sheet-head">
+      <div>
+        <h2 class="display" id="rmSheetTitle">pick your <span class="it maroon">design</span></h2>
+        <p class="fine"><span id="rmShown"></span> · <a href="/img/aayena-2027-sticker-catalog.pdf" target="_blank" rel="noopener">download the pdf</a></p>
+      </div>
+      <button type="button" class="rm-x" id="rmClose" aria-label="Close" autofocus>×</button>
+    </header>
+    <input type="search" class="rm-search" id="rmSearch" placeholder="search a word, or a code like #90" aria-label="Search designs" autocomplete="off" enterkeyhint="search">
+    <div class="rm-themes" id="rmThemes" role="group" aria-label="Themes"></div>
+    <div class="rm-grid" id="rmGrid"></div>
+    <footer class="rm-bar" id="rmBar" aria-live="polite"></footer>
+  </div>
+</dialog>
 <script src="/assets/data.js"></script>
 <script src="/assets/app.js"></script>
 <script>
@@ -133,33 +149,115 @@
   const groups = {};
   (D.reminderDesigns || []).forEach(d => (groups[d.group] = groups[d.group] || []).push(d));
   sel.innerHTML = '<option value="">— choose a design —</option><option value="__custom">✦ something custom (your own words)</option>' + Object.entries(groups).map(([g, ds]) => `<optgroup label="${esc(g)}">${ds.map(d => `<option value="${esc(d.label)}">${esc(d.label)}</option>`).join('')}</optgroup>`).join('');
+  /* ---------- the design picker: sticker pictures, themes and search in one sheet ---------- */
+  const designs = D.reminderDesigns || [], chosen = document.getElementById('rmChosen');
+  const sheet = document.getElementById('rmSheet'), grid = document.getElementById('rmGrid'), bar = document.getElementById('rmBar');
+  const search = document.getElementById('rmSearch'), themesEl = document.getElementById('rmThemes'), shown = document.getElementById('rmShown');
+  const isCat = d => /^Catalogue/.test(d.group);
+  const codeOf = d => isCat(d) ? d.id : '';
+  const textOf = d => isCat(d) && d.label.startsWith(d.id + ' · ') ? d.label.slice(d.id.length + 3) : d.label;
+  const themeOf = d => d.group.replace(/^Catalogue · /, '').toLowerCase();
+  // the six photographed mirrors use their photo; catalogue stickers were cut from the catalogue PDF into img/stickers/
+  const photos = {};
+  document.querySelectorAll('.rm-card').forEach(c => { const p = c.querySelector('.rm-pick'), i = c.querySelector('img.c'); if (p && i) photos[p.dataset.pick] = i.getAttribute('src'); });
+  const imgOf = d => photos[d.label] || (isCat(d) ? `/img/stickers/${d.id.startsWith('#') ? 'n' + d.id.slice(1) : d.id.toLowerCase()}.jpg` : '');
+  const byLabel = l => designs.find(d => d.label === l);
+  const plain = s => String(s || '').toLowerCase().replace(/[’‘]/g, "'").replace(/[“”]/g, '"');
+  document.querySelectorAll('[data-count]').forEach(el => el.textContent = designs.length);
+  const themes = ['all', ...new Set(designs.map(themeOf))];
+  let theme = 'all';
+  themesEl.innerHTML = themes.map(t => `<button type="button" class="chip" data-theme="${esc(t)}" aria-pressed="${t === theme}">${esc(t)}</button>`).join('');
+
+  // "₹315 · handmade to order", or just "handmade to order" if the price hasn't loaded
+  const priceLine = () => (A.buyable(rm) ? fmt(rm.price * (parseInt(qty.value, 10) || 1)) + ' · ' : '') + 'handmade to order';
+  const renderChosen = () => {
+    const d = byLabel(sel.value);
+    if (sel.value === '__custom') chosen.innerHTML = `<span class="t"><b>✦ something custom</b><small>your own words, confirmed with you before you pay</small></span><span class="go">change</span>`;
+    else if (d) chosen.innerHTML = `${imgOf(d) ? `<img src="${esc(imgOf(d))}" alt="">` : ''}<span class="t"><b>${esc(textOf(d))}</b><small>${codeOf(d) ? esc(codeOf(d)) + ' · ' : ''}${esc(themeOf(d))}</small></span><span class="go">change</span>`;
+    else chosen.innerHTML = `<span class="rm-stack">${designs.slice(6, 9).map(x => `<img src="${esc(imgOf(x))}" alt="">`).join('')}</span><span class="t"><b>browse all ${designs.length} designs</b><small>see every sticker · search · pick by theme</small></span><span class="go">→</span>`;
+  };
+  const renderBar = () => {
+    const d = byLabel(sel.value);
+    bar.innerHTML = d
+      ? `<div class="rm-bar-pick">${imgOf(d) ? `<img src="${esc(imgOf(d))}" alt="">` : ''}<span><b>${esc(textOf(d))}</b><small>${priceLine()}</small></span></div>
+         <button type="button" class="btn btn-ghost" data-bar="add">add to bag</button><button type="button" class="btn" data-bar="buy">buy now <span class="arr">→</span></button>`
+      : `<p class="rm-bar-hint">tap a design to choose it</p>`;
+  };
+  const tile = d => `<button type="button" class="rm-tile" data-label="${esc(d.label)}" aria-pressed="${sel.value === d.label}">
+      <span class="rm-img">${imgOf(d) ? `<img src="${esc(imgOf(d))}" alt="" loading="lazy">` : ''}</span>
+      <span class="rm-txt">${esc(textOf(d))}</span>${codeOf(d) ? `<small class="rm-code">${esc(codeOf(d))}</small>` : ''}</button>`;
+  const renderGrid = () => {
+    const q = plain(search.value.trim());
+    const list = designs.filter(d => (theme === 'all' || themeOf(d) === theme) && (!q || plain(d.label).includes(q) || plain(d.id).includes(q) || plain(themeOf(d)).includes(q)));
+    shown.textContent = q || theme !== 'all' ? `${list.length} of ${designs.length} designs` : `${designs.length} designs`;
+    grid.innerHTML = (list.length ? list.map(tile).join('') : `<p class="rm-empty">nothing matches “${esc(search.value.trim())}”. try another word, or write your own ↓</p>`)
+      + `<button type="button" class="rm-tile rm-own" data-own><b>✦ write your own</b><small>your words, a name, your colours. we’ll confirm it with you before you pay</small></button>`;
+  };
+  const openSheet = () => {
+    if (!sheet.showModal) { chosen.scrollIntoView({block: 'center'}); return; }
+    renderGrid(); renderBar();
+    document.documentElement.classList.add('rm-lock');
+    sheet.showModal();
+    grid.querySelector('[aria-pressed="true"]')?.scrollIntoView({block: 'center'});
+  };
+  // unlock the page as soon as the sheet goes, whichever way it closes (×, backdrop, Esc, add to bag)
+  const unlock = () => document.documentElement.classList.remove('rm-lock');
+  const closeSheet = () => { if (sheet.open) sheet.close(); unlock(); };
+  sheet.addEventListener('close', unlock);
+  sheet.addEventListener('cancel', unlock);
+  sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
+  document.getElementById('rmClose').addEventListener('click', closeSheet);
+  search.addEventListener('input', renderGrid);
+  themesEl.addEventListener('click', e => {
+    const b = e.target.closest('[data-theme]'); if (!b) return;
+    theme = b.dataset.theme;
+    themesEl.querySelectorAll('[data-theme]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    b.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: A.reduce ? 'auto' : 'smooth'});
+    renderGrid(); grid.scrollTop = 0;
+  });
+  grid.addEventListener('click', e => {
+    if (e.target.closest('[data-own]')) { closeSheet(); goCustom(); return; }
+    const t = e.target.closest('.rm-tile[data-label]'); if (!t) return;
+    sel.value = t.dataset.label; sync();
+    grid.querySelectorAll('.rm-tile[aria-pressed="true"]').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    t.setAttribute('aria-pressed', 'true');
+  });
+  // a sticker picture that is missing falls back to the words alone
+  grid.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.closest('.rm-tile')?.classList.add('noimg'); }, true);
+  bar.addEventListener('click', e => { const b = e.target.closest('[data-bar]'); if (b) add(b.dataset.bar === 'buy', true); });
+  document.querySelectorAll('[data-browse]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); openSheet(); }));
+
   const sync = () => {
     const custom = sel.value === '__custom';
     f.hidden = !custom; document.getElementById('buyBtns').hidden = custom; qty.closest('.rsv-qty').hidden = custom;
     document.getElementById('rmNote').style.gridColumn = custom ? '1 / -1' : '';
-    document.getElementById('rmNote').textContent = custom ? 'tell us your idea below' : sel.value ? `${fmt((rm?.price || 0) * (parseInt(qty.value, 10) || 1))} · handmade to order` : 'pick a design from the photos or the catalogue';
+    document.getElementById('rmNote').textContent = custom ? 'tell us your idea below' : sel.value ? priceLine() : 'pick a design from the photos or the catalogue';
     bmsg.textContent = '';
+    renderChosen(); if (sheet.open) renderBar();
   };
   sel.addEventListener('change', sync); qty.addEventListener('input', sync); sync();
-  document.querySelectorAll('[data-custom]').forEach(b => b.addEventListener('click', () => {
+  const goCustom = () => {
     sel.value = '__custom'; sync();
-    sel.scrollIntoView({behavior: A.reduce ? 'auto' : 'smooth', block: 'center'});
+    chosen.scrollIntoView({behavior: A.reduce ? 'auto' : 'smooth', block: 'center'});
     f.name.focus({preventScroll: true});
-  }));
-  document.getElementById('rmBack').addEventListener('click', () => { sel.value = ''; sync(); sel.focus(); });
-  const add = go => {
-    if (!sel.value) { sel.focus(); bmsg.textContent = 'choose a design first'; return; }
-    if (A.addPersonal('reminder', sel.value, 'std', Math.min(10, Math.max(1, parseInt(qty.value, 10) || 1))) && go) location.href = '/checkout';
+  };
+  document.querySelectorAll('[data-custom]').forEach(b => b.addEventListener('click', goCustom));
+  document.getElementById('rmBack').addEventListener('click', () => { sel.value = ''; sync(); chosen.focus(); });
+  const add = (go, fromSheet) => {
+    if (!sel.value || sel.value === '__custom') { bmsg.textContent = 'choose a design first'; openSheet(); return; }
+    const ok = A.addPersonal('reminder', sel.value, 'std', Math.min(10, Math.max(1, parseInt(qty.value, 10) || 1)));
+    if (ok && go) { location.href = '/checkout'; return; }
+    if (ok && fromSheet) closeSheet();
   };
   document.getElementById('rmBuy').addEventListener('click', () => add(true));
   document.getElementById('rmAdd').addEventListener('click', () => add(false));
   document.querySelectorAll('.rm-pick').forEach(b => b.addEventListener('click', () => {
-    const d = (D.reminderDesigns || []).find(x => x.label === b.dataset.pick); if (d) { sel.value = d.label; sync(); }
-    sel.scrollIntoView({behavior: 'smooth', block: 'center'});
+    const d = byLabel(b.dataset.pick); if (d) { sel.value = d.label; sync(); }
+    chosen.scrollIntoView({behavior: A.reduce ? 'auto' : 'smooth', block: 'center'});
   }));
   f.addEventListener('submit', async e => {
     e.preventDefault();
-    const d = Object.fromEntries(new FormData(f)), btn = f.querySelector('button');
+    const d = Object.fromEntries(new FormData(f)), btn = f.querySelector('button[type="submit"]');
     if ((d.name || '').trim().length < 2) { f.name.focus(); msg.textContent = 'add your name'; return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email || '')) { f.email.focus(); msg.textContent = 'add a valid email so we can confirm with you'; return; }
     if ((d.phone || '').replace(/\D/g, '').length < 10) { f.phone.focus(); msg.textContent = 'add your phone number so we can confirm with you'; return; }
