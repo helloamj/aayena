@@ -979,6 +979,9 @@ button.rsv-cat{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}
 .rm-stack{display:flex;flex:none;padding-left:14px}
 .rm-stack img{width:46px;height:46px;object-fit:cover;border-radius:12px;border:2px solid #fff;margin-left:-14px;box-shadow:0 4px 10px -6px rgba(46,13,11,.5)}
 
+/* sticker pictures are wide: in the small bag / checkout / order thumbnails show the whole sticker, not a crop */
+.line img[src*="/img/stickers/"],.co-items img[src*="/img/stickers/"],.so-imgs img[src*="/img/stickers/"]{object-fit:contain;background:#E6E7EC}
+
 html.rm-lock{overflow:hidden}
 .rm-sheet{padding:0;border:0;width:min(1040px,calc(100vw - 48px));height:min(880px,calc(100dvh - 48px));max-width:none;max-height:none;border-radius:var(--r-lg);background:var(--paper);color:var(--ink);overflow:hidden}
 .rm-sheet::backdrop{background:rgba(46,13,11,.55)}
