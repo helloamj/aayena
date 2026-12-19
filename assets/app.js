@@ -57,7 +57,21 @@ async function api(path, opts = {}) {
 })();
 const buyable = p => !!p && Number.isFinite(p.price) && p.price > 0 && p.available !== false;
 const priceText = (p, qty = 1) => buyable(p) ? fmt(p.price * qty) : 'launching soon';
-const wasPrice = p => p.compareAt > p.price ? ` <s class="was">${fmt(p.compareAt)}</s>` : '';
+/* ---------- sale (shop.sale in data.js) ----------
+   a mirror is "on sale" when its price (set in Admin → Products) is below its compareAt (regular price) */
+const saleOn = () => !!D.shop?.sale?.on;
+const onSale = p => buyable(p) && p.compareAt > p.price;
+const pctOff = p => Math.round((1 - p.price / p.compareAt) * 100);
+const offerLabel = p => saleOn() ? `${D.shop.sale.name} · ${pctOff(p)}% off` : 'launch offer';
+// top-banner line: "christmas sale is on ✦ up to 29% off" (only when at least one mirror is really discounted)
+const saleBanner = () => {
+  if (!saleOn()) return '';
+  const pcts = D.products.filter(onSale).map(pctOff);
+  if (!pcts.length) return '';
+  const max = Math.max(...pcts), min = Math.min(...pcts);
+  return `${D.shop.sale.name} is on ✦ ${max === min ? `${max}% off` : `up to ${max}% off`} handmade mirrors`;
+};
+const wasPrice = p => p.compareAt > p.price ? ` <s class="was">${fmt(p.compareAt)}</s>${saleOn() && onSale(p) ? ` <span class="pct">-${pctOff(p)}%</span>` : ''}` : '';
 const phImg = (label = 'photo coming soon') => `<div class="ph"><span class="ph-m"></span><small>${label}</small></div>`;
 
 const ICON = {
@@ -79,7 +93,7 @@ function chrome() {
   const head = document.createElement('div');
   head.innerHTML = `
   <a class="skip" href="#main">Skip to content</a>
-  <div class="announce" role="region" aria-label="Announcements"><div class="ann-track">${(D.announcements.map(a => `<span>${esc(a)}</span><i>/</i>`).join('')).repeat(6)}</div></div>
+  <div class="announce" role="region" aria-label="Announcements"><div class="ann-track">${([saleBanner(), ...D.announcements].filter(Boolean).map(a => `<span>${esc(a)}</span><i>/</i>`).join('')).repeat(6)}</div></div>
   <header class="site-head" id="head">
     <div class="wrap head-in">
       <a class="logo" href="/" aria-label="Aayena home">${swan()}<b>aayena</b></a>
@@ -525,7 +539,7 @@ function card(p, i, opts = {}) {
     <div class="card-top"><a class="card-media" href="${pUrl(p)}" aria-label="${esc(pName(p))}">
       ${p.images[0] ? `<img class="main" src="${p.images[0]}" alt="${esc(p.alt)}" loading="lazy" width="825" height="1100">` : phImg()}
       ${alt ? `<img class="alt" src="${alt}" alt="" loading="lazy" width="825" height="1100">` : ''}
-      ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}
+      ${saleOn() && onSale(p) ? `<span class="badge badge-sale">${pctOff(p)}% off</span>` : p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}
     </a>
     ${buyable(p) && !p.personal ? `<button class="quick" data-add="${p.id}" aria-label="Add ${esc(p.name)} to bag">${ICON.plus}<span>Add to bag</span></button>` : ''}</div>
     <div class="card-info">
@@ -585,8 +599,14 @@ function dividers() {
   if (foot) { const d = document.createElement('div'); d.className = 'checker'; d.setAttribute('aria-hidden', 'true'); foot.before(d); }
 }
 
-chrome(); announce(); header(); search(); bagEvents(); accountUi(); dividers();
-window.Aayena = {wasPrice, addPersonal, designImg, itemImg, shipCost, shipNote, pName, pSlug, pHref, auth: {user: () => session?.user || null, signIn, signOut, onChange: f => listeners.add(f), setUser: u => session && setSession({...session, user: u})}, buyable, API, api, bagApi: {get: () => bag, clear: () => { bag = []; save(); renderBag(); }}, affirmBuilder, priceText, phImg, reviewWall, feelForm, D, $, $$, fmt, esc, byId, card, addItem, addProduct, waLink, igLink, pUrl, ICON, swan, reduce, observeNew, searchProducts, toast};
+// during a sale, the home page's small link above the headline points to the sale
+function saleKicker() {
+  const k = $('.kicker'), msg = saleBanner(); if (!k || !msg) return;
+  const short = msg.replace(' is on ✦ ', ': ').replace(/ handmade mirrors$/, '');  // "christmas sale: up to 29% off"
+  k.href = '/shop'; k.innerHTML = `<span class="dot"></span>${esc(short)} <span aria-hidden="true">→</span>`;
+}
+chrome(); announce(); header(); search(); bagEvents(); accountUi(); dividers(); saleKicker();
+window.Aayena = {wasPrice, offerLabel, onSale, saleOn, pctOff, saleBanner, addPersonal, designImg, itemImg, shipCost, shipNote, pName, pSlug, pHref, auth: {user: () => session?.user || null, signIn, signOut, onChange: f => listeners.add(f), setUser: u => session && setSession({...session, user: u})}, buyable, API, api, bagApi: {get: () => bag, clear: () => { bag = []; save(); renderBag(); }}, affirmBuilder, priceText, phImg, reviewWall, feelForm, D, $, $$, fmt, esc, byId, card, addItem, addProduct, waLink, igLink, pUrl, ICON, swan, reduce, observeNew, searchProducts, toast};
 let ran = false;
 const start = () => { if (!ran) { ran = true; motion(); } };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start);
