@@ -338,6 +338,8 @@ function orderPage() {
 function adminPage(root, key) {
   let filter = 'active', list = [], counts = {}, cur = null;
   const auth = () => ({authorization: 'Bearer ' + key});
+  // each reference photo comes with its own short-lived link key (image_sig); older servers only accept the login key
+  const photoSrc = (o, id) => `${API}/api/admin/images/${id}?${o.image_sig?.[id] ? 's=' + encodeURIComponent(o.image_sig[id]) : 'k=' + encodeURIComponent(key)}`;
   const aapi = (path, opts = {}) => api(path, {...opts, headers: {...auth(), ...(opts.headers || {})}}).catch(e => { if (e.status === 401) { key = ''; store.del('aayena-admin'); login(); } throw e; });
   const ACTIVE = ['new', 'no_answer', 'call_done', 'changes_requested', 'design_sent', 'confirmed', 'paid', 'making', 'shipped'];
 
@@ -426,7 +428,7 @@ function adminPage(root, key) {
           <p class="fine">website estimate: ${est ? 'from ' + fmt(est) : 'no price'}</p>
           ${o.notes ? `<p class="adm-note">“${esc(o.notes)}”</p>` : ''}
           ${o.change_note && st === 'changes_requested' ? `<p class="adm-note hot">changes asked: “${esc(o.change_note)}”</p>` : ''}
-          ${o.images.length ? `<div class="ord-photos">${o.images.map(id => `<a href="${API}/api/admin/images/${id}?k=${encodeURIComponent(key)}" target="_blank" rel="noopener"><img src="${API}/api/admin/images/${id}?k=${encodeURIComponent(key)}" alt="reference photo"></a>`).join('')}</div>` : ''}
+          ${o.images.length ? `<div class="ord-photos">${o.images.map(id => { const src = photoSrc(o, id); return `<a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="reference photo"></a>`; }).join('')}</div>` : ''}
         </section>
 
         <form class="adm-card" id="ck" novalidate>

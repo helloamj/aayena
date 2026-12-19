@@ -983,6 +983,12 @@ button.rsv-cat{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}
 .line img[src*="/img/stickers/"],.co-items img[src*="/img/stickers/"],.so-imgs img[src*="/img/stickers/"]{object-fit:contain;background:#E6E7EC}
 
 html.rm-lock{overflow:hidden}
+
+/* 404 page */
+.nf{min-height:62vh;display:grid;align-items:center;text-align:center}
+.nf-in{display:grid;justify-items:center;gap:18px}
+.nf .lede{max-width:34ch;margin:0 auto}
+.nf .cta-row{justify-content:center}
 .rm-sheet{padding:0;border:0;width:min(1040px,calc(100vw - 48px));height:min(880px,calc(100dvh - 48px));max-width:none;max-height:none;border-radius:var(--r-lg);background:var(--paper);color:var(--ink);overflow:hidden}
 .rm-sheet::backdrop{background:rgba(46,13,11,.55)}
 .rm-sheet-in{display:flex;flex-direction:column;height:100%}
