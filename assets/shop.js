@@ -147,19 +147,12 @@ function checkout() {
         </div>` : ''}
         <div id="newAddr" ${chosen === 'new' ? '' : 'hidden'}>${addrFields({}, me)}</div>
       </fieldset>
-      <fieldset class="co-card">
-        <legend><span>2</span>a few extras <em>optional</em></legend>
-        <label class="co-check"><input type="checkbox" name="is_gift" id="isGift"><span>this is a gift 🎁 — leave the price out of the parcel</span></label>
-        <div class="field" id="giftNote" hidden><label for="cGift">gift note</label><textarea id="cGift" name="gift_note" rows="2" maxlength="200" placeholder="we’ll handwrite it on a card"></textarea></div>
-        <div class="field"><label for="cNotes">note for us</label><textarea id="cNotes" name="notes" rows="2" maxlength="500" placeholder="delivery instructions, anything we should know"></textarea></div>
-      </fieldset>
       <button class="btn btn-block btn-order co-submit" type="submit" id="coSubmit">${cfg.razorpay ? `pay ${fmt(total)} securely` : `place order · ${fmt(total)}`} <span class="arr">→</span></button>
       <p class="fine co-fine">${cfg.razorpay ? 'UPI, cards, netbanking & wallets via Razorpay. ' : 'we’ll email you a secure payment link right after you order. '}by ordering you agree to our <a href="/policies#terms">terms</a> and <a href="/policies#returns">returns policy</a>.</p>
     </form>${summary()}`;
     const f = $('#coForm'); liveClean(f);
     f.addEventListener('change', e => {
       if (e.target.name === 'addr') { chosen = e.target.value === 'new' ? 'new' : +e.target.value; $('#newAddr').hidden = chosen !== 'new'; if (chosen === 'new') $('#aName')?.focus(); }
-      if (e.target.id === 'isGift') $('#giftNote').hidden = !e.target.checked;
     });
     f.addEventListener('submit', submit);
   }
@@ -180,7 +173,6 @@ function checkout() {
     try {
       const res = await api('/api/shop/orders', {method: 'POST', body: JSON.stringify({
         items: items().map(b => ({id: b.id, qty: b.qty, line: b.line, style: b.style})), address_id,
-        is_gift: f.is_gift.checked, gift_note: f.gift_note.value.trim(), notes: f.notes.value.trim(),
       })});
       A.bagApi.clear();
       const code = res.order.code;

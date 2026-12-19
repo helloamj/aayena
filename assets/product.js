@@ -99,7 +99,6 @@ $('#pdp').innerHTML = `
       <details><summary>faqs<i></i></summary><div class="in">
         <p><b>do i need an account?</b><br>yes — a quick google sign-in, so you can track your order and see it in your order history.</p>
         <p><b>can i change the design?</b><br>this listing is made exactly as shown. for a different size, colours or a name, <a href="${customHref}">request a custom piece</a>.</p>
-        <p><b>is it a gift?</b><br>tick “this is a gift” at checkout and add a note — we’ll leave the price out of the parcel.</p>
       </div></details>
     </div>
   </div></div>`;
