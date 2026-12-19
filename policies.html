@@ -90,7 +90,10 @@
   const {D, $, $$, esc, fmt} = window.Aayena, S = D.shop || {}, B = D.business || {};
   $('#upd').textContent = '1 december 2026';
   $$('.js-dispatch').forEach(e => e.textContent = (S.dispatch || 'handmade to order').replace(/^handmade to order · /, ''));
-  $$('.js-ship').forEach(e => e.textContent = S.shippingFee ? `${fmt(S.shippingFee)}${S.freeShippingAbove ? `, free above ${fmt(S.freeShippingAbove)}` : ''}` : 'free across india');
+  // e.g. "Red Flag ₹200 per parcel (up to 2 mirrors in one parcel) · Reminder Mirror ₹80 per mirror · free for every other mirror"
+  const perProduct = D.products.filter(p => p.ship?.fee > 0).map(p => `${p.name} ${fmt(p.ship.fee)} ${p.ship.per > 1 ? `per parcel (up to ${p.ship.per} mirrors in one parcel)` : 'per mirror'}`);
+  const base = S.shippingFee ? `${fmt(S.shippingFee)} per order${S.freeShippingAbove ? `, free above ${fmt(S.freeShippingAbove)}` : ''}` : '';
+  $$('.js-ship').forEach(e => e.textContent = [base, ...perProduct].filter(Boolean).concat(perProduct.length ? ['free for every other mirror'] : []).join(' · ') || 'free across india');
   $$('.js-returns').forEach(e => e.textContent = S.returns || '');
   if (B.legalName) $$('.js-legal').forEach(e => e.textContent = `${B.legalName} (aayena)`);
   const rows = [['business', B.legalName ? `${B.legalName} · trading as aayena` : 'aayena'], ['email', B.email && `<a href="mailto:${esc(B.email)}">${esc(B.email)}</a>`],
