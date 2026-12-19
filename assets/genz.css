@@ -130,6 +130,11 @@ body::before{opacity:.18}
 .aff-styles span{border-radius:999px}
 .story-copy .body p:first-child::first-letter{font:400 5em/.8 var(--f-display)}
 .pull{font:italic 400 clamp(32px,3.4vw,52px)/1.08 var(--f-serif);border-color:var(--blush-2)}
+/* founder quote: one sentence per line, the opening quote mark hangs so the words line up */
+.pull-lines span{display:block}
+.pull-lines span:first-child{text-indent:-.4em}
+.pull-lines .gap{margin-top:.38em}
+@media (max-width:640px){.pull-lines{padding-left:.4em}}  /* keep the hanging quote mark off the screen edge on phones */
 .sig b{font:italic 400 40px/1 var(--f-serif)}
 .acc summary{font:400 26px/1.1 var(--f-display)}
 .acc{border-top-color:var(--blush-2)}
