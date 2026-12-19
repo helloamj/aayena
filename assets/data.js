@@ -16,6 +16,8 @@ window.AAYENA = {
     email: 'hello@aayena.in',            // support email customers can write to
     address: 'Plot No. 88, Pawanpuri, Benar Road, Jhotwara, Jaipur, Rajasthan 302039',          // business / pickup address, city, state, PIN
     hours: 'Mon–Sat, 11am–7pm IST',
+    /* grievance officer (Consumer Protection (E-Commerce) Rules, 2020): shown on the policies page */
+    grievance: {name: 'Anisha Khandelwal', role: 'founder', email: 'hello@aayena.in', phone: '+91 98288 81138'},
   },
 
   /* Shop settings. shippingFee in ₹ (0 = free), added once to every order. freeShippingAbove: ₹ amount or null.
