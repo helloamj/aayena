@@ -24,11 +24,17 @@
     </div>
   </header>
   <section class="wrap pol">
-    <nav class="pol-nav" aria-label="Policies"><a href="#contact">contact</a><a href="#shipping">shipping</a><a href="#returns">returns &amp; refunds</a><a href="#cancel">cancellations</a><a href="#terms">terms</a><a href="#privacy">privacy</a></nav>
+    <nav class="pol-nav" aria-label="Policies"><a href="#contact">contact</a><a href="#grievance">grievance officer</a><a href="#shipping">shipping</a><a href="#returns">returns &amp; refunds</a><a href="#cancel">cancellations</a><a href="#terms">terms</a><a href="#privacy">privacy</a></nav>
     <div class="pol-body">
       <article id="contact"><h2>contact us</h2>
         <dl class="pol-dl" id="contactDl"></dl>
         <p>for anything about an order, reply to your order email or include your order number (like <b>AY-10001</b>) in your message. we reply within one working day.</p>
+      </article>
+
+      <article id="grievance"><h2>grievance officer</h2>
+        <p>if something about an order, a payment or this website isn’t right and we haven’t sorted it out, write to our grievance officer. please include your order number if you have one.</p>
+        <dl class="pol-dl" id="grievanceDl"></dl>
+        <p>we acknowledge every complaint within <b>48 hours</b> and resolve it within <b>one month</b> of receiving it.</p>
       </article>
 
       <article id="shipping"><h2>shipping &amp; delivery</h2>
@@ -100,6 +106,10 @@
     ['phone', D.phone && `<a href="tel:${esc(D.phone.replace(/\s/g, ''))}">${esc(D.phone)}</a>`], ['instagram', `<a href="https://instagram.com/${esc(D.instagram)}" target="_blank" rel="noopener">@${esc(D.instagram)}</a>`],
     ['address', B.address && esc(B.address)], ['hours', B.hours && esc(B.hours)]];
   $('#contactDl').innerHTML = rows.filter(r => r[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  const G = B.grievance || {};
+  const gRows = [['name', G.name && `${esc(G.name)}${G.role ? `, ${esc(G.role)}` : ''}`], ['email', G.email && `<a href="mailto:${esc(G.email)}">${esc(G.email)}</a>`],
+    ['phone', G.phone && `<a href="tel:${esc(G.phone.replace(/\s/g, ''))}">${esc(G.phone)}</a>`], ['address', B.address && esc(B.address)]];
+  $('#grievanceDl').innerHTML = gRows.filter(r => r[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
 })();
 </script>
 </body>

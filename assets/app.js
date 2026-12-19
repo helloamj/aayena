@@ -165,7 +165,7 @@ function chrome() {
       <div><h4>Order &amp; help</h4><ul><li><a href="/account">My orders</a></li><li><a href="/custom">Custom orders</a></li><li><a href="${igLink}" target="_blank" rel="noopener">Instagram @${esc(D.instagram)}</a></li><li><a href="/policies#shipping">Shipping</a></li><li><a href="/policies#returns">Returns &amp; refunds</a></li><li><a href="/story#faq">FAQs</a></li></ul></div>
     </div>
     <div class="wordmark" aria-hidden="true">aayena</div>
-    <div class="foot-base"><span>© ${new Date().getFullYear()} Aayena · Handmade mirrors, made to order.</span><span><a href="/policies#terms">Terms</a> · <a href="/policies#privacy">Privacy</a> · <a href="/policies#contact">Contact</a></span></div>
+    <div class="foot-base"><span>© ${new Date().getFullYear()} Aayena · Handmade mirrors, made to order.</span><span><a href="/policies#terms">Terms</a> · <a href="/policies#privacy">Privacy</a> · <a href="/policies#contact">Contact</a> · <a href="/policies#grievance">Grievance officer</a></span></div>
   </div>`;
   document.body.append(foot);
 }
