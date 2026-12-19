@@ -157,10 +157,8 @@
   const codeOf = d => isCat(d) ? d.id : '';
   const textOf = d => isCat(d) && d.label.startsWith(d.id + ' · ') ? d.label.slice(d.id.length + 3) : d.label;
   const themeOf = d => d.group.replace(/^Catalogue · /, '').toLowerCase();
-  // the six photographed mirrors use their photo; catalogue stickers were cut from the catalogue PDF into img/stickers/
-  const photos = {};
-  document.querySelectorAll('.rm-card').forEach(c => { const p = c.querySelector('.rm-pick'), i = c.querySelector('img.c'); if (p && i) photos[p.dataset.pick] = i.getAttribute('src'); });
-  const imgOf = d => photos[d.label] || (isCat(d) ? `/img/stickers/${d.id.startsWith('#') ? 'n' + d.id.slice(1) : d.id.toLowerCase()}.jpg` : '');
+  // same picture the bag, checkout and orders show (app.js designImg)
+  const imgOf = d => A.designImg(d.label);
   const byLabel = l => designs.find(d => d.label === l);
   const plain = s => String(s || '').toLowerCase().replace(/[’‘]/g, "'").replace(/[“”]/g, '"');
   document.querySelectorAll('[data-count]').forEach(el => el.textContent = designs.length);

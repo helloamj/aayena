@@ -150,7 +150,7 @@ const Orders = (() => {
       </div>
 
       <div class="adm-box"><h3>items</h3>
-        <ul class="co-items">${o.items.map(i => `<li>${img(i.id) ? `<img src="${img(i.id)}" alt="">` : '<span class="co-noimg"></span>'}<div><b>${esc(i.name)}</b><small>qty ${i.qty} · ${fmt(i.price)} each</small>${i.line ? `<small class="adm-line">line to cut: <b>“${esc(i.line)}”</b> · ${esc(i.styleName || i.style)}</small>` : ''}</div><span>${fmt(i.price * i.qty)}</span></li>`).join('')}</ul>
+        <ul class="co-items">${o.items.map(i => { const src = A.designImg(i.line) || img(i.id); return `<li>${src ? `<img src="${esc(src)}" alt="">` : '<span class="co-noimg"></span>'}<div><b>${esc(i.name)}</b><small>qty ${i.qty} · ${fmt(i.price)} each</small>${i.line ? `<small class="adm-line">line to cut: <b>“${esc(i.line)}”</b> · ${esc(i.styleName || i.style)}</small>` : ''}</div><span>${fmt(i.price * i.qty)}</span></li>`; }).join('')}</ul>
         <div class="co-lines"><div><span>subtotal</span><span>${fmt(o.subtotal)}</span></div><div><span>delivery</span><span>${o.shipping ? fmt(o.shipping) : 'free'}</span></div><div class="t"><span>total</span><span>${fmt(o.total)}</span></div></div>
       </div>
 

@@ -93,7 +93,7 @@ function checkout() {
     return `<aside class="co-sum">
       <div class="co-sum-card">
         <div class="co-sum-head"><h2>your order</h2><button type="button" class="ulink" data-edit-bag>edit bag</button></div>
-        <ul class="co-items">${list.map(b => `<li>${thumb(b.img)}<div><b>${esc(b.name)}</b><small>qty ${b.qty}${b.note ? ' · ' + esc(b.note) : ''}</small></div><span>${fmt(b.price * b.qty)}</span></li>`).join('')}</ul>
+        <ul class="co-items">${list.map(b => `<li>${thumb(A.itemImg(b))}<div><b>${esc(b.name)}</b><small>qty ${b.qty}${b.note ? ' · ' + esc(b.note) : ''}</small></div><span>${fmt(b.price * b.qty)}</span></li>`).join('')}</ul>
         ${skipped ? `<p class="fine">${skipped} launching-soon item${skipped > 1 ? 's' : ''} left out.</p>` : ''}
         <div class="co-lines"><div><span>subtotal</span><span>${fmt(sub)}</span></div><div><span>delivery</span><span>${ship ? fmt(ship) : 'free'}</span></div></div>
         <div class="co-total"><span>total</span><b>${fmt(sub + ship)}</b></div>
@@ -268,7 +268,7 @@ function account() {
     const ship = o.shipping_info;
     return `<details class="ord-card shop-ord" data-code="${esc(o.code)}" ${open ? 'open' : ''}>
       <summary>
-        <span class="so-imgs">${o.items.slice(0, 3).map(i => thumb(i.image || img(i.id), i.name)).join('')}</span>
+        <span class="so-imgs">${o.items.slice(0, 3).map(i => thumb(A.designImg(i.line) || i.image || img(i.id), i.name)).join('')}</span>
         <span class="so-main"><b>${esc(o.code)}</b><small>${date(o.created_at)} · ${o.items.reduce((s, i) => s + i.qty, 0)} item${o.items.reduce((s, i) => s + i.qty, 0) > 1 ? 's' : ''} · ${fmt(o.total)}</small></span>
         <span class="pill s-shop-${o.status}${canPay ? ' s-unpaid' : ''}">${canPay ? 'payment pending' : LABEL[o.status]}</span>
       </summary>
@@ -277,7 +277,7 @@ function account() {
           ${cfg.razorpay ? `<button class="btn btn-order btn-sm" type="button" data-pay>pay ${fmt(o.total)} now</button>` : o.payment_link ? `<a class="btn btn-order btn-sm" href="${esc(o.payment_link)}" target="_blank" rel="noopener">pay ${fmt(o.total)} now</a>` : ''}</div>` : ''}
         ${ship ? `<div class="so-ship"><p><b>${esc(ship.courier || 'courier')}</b> · tracking <b>${esc(ship.tracking || '')}</b></p>${ship.tracking_url ? `<a class="btn btn-sm" href="${esc(ship.tracking_url)}" target="_blank" rel="noopener">track parcel</a>` : ''}</div>` : ''}
         ${timeline}
-        <ul class="co-items">${o.items.map(i => `<li>${thumb(i.image || img(i.id), i.name)}<div><b><a href="${A.pHref(i.id)}">${esc(i.name)}</a></b><small>qty ${i.qty}${i.line ? ` · “${esc(i.line)}” · ${esc(i.styleName || i.style)}` : ''}${i.size ? ' · ' + esc(i.size) : ''}</small></div><span>${fmt(i.price * i.qty)}</span></li>`).join('')}</ul>
+        <ul class="co-items">${o.items.map(i => `<li>${thumb(A.designImg(i.line) || i.image || img(i.id), i.name)}<div><b><a href="${A.pHref(i.id)}">${esc(i.name)}</a></b><small>qty ${i.qty}${i.line ? ` · “${esc(i.line)}” · ${esc(i.styleName || i.style)}` : ''}${i.size ? ' · ' + esc(i.size) : ''}</small></div><span>${fmt(i.price * i.qty)}</span></li>`).join('')}</ul>
         <div class="co-lines"><div><span>subtotal</span><span>${fmt(o.subtotal)}</span></div><div><span>delivery</span><span>${o.shipping ? fmt(o.shipping) : 'free'}</span></div><div class="t"><span>total</span><span>${fmt(o.total)}</span></div></div>
         <p class="so-addr"><b>delivering to</b> ${esc(o.address.name)}, ${addrText(o.address)}${o.is_gift ? ' · 🎁 gift' : ''}</p>
         ${o.status === 'delivered' ? `<a class="ulink" href="${A.pHref(o.items[0].id)}#comments">loved it? leave a comment →</a>` : ''}

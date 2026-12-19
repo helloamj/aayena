@@ -237,12 +237,22 @@ function addProduct(id, qty = 1) {
   addItem({key: p.id, id: p.id, name: pName(p), img: p.images[0], price: p.price, note: p.specs?.size || ''}, qty);
 }
 const pName = p => /mirror$/i.test(p.name) ? p.name : p.name + ' mirror';
+/* the picture of a Reminder Mirror design, from its exact label: the six photographed ones use their photo,
+   catalogue stickers use the image cut from the catalogue (img/stickers/, #90 → n90.jpg, R-YOU-16 → r-you-16.jpg) */
+const designImg = line => {
+  const d = line && (D.reminderDesigns || []).find(x => x.label === line);
+  if (!d) return '';
+  if (/^P-/.test(d.id)) return `/img/rm/${d.id.slice(2)}-close.jpg`;
+  if (/^Catalogue/.test(d.group)) return `/img/stickers/${d.id.startsWith('#') ? 'n' + d.id.slice(1) : d.id.toLowerCase()}.jpg`;
+  return '';
+};
+const itemImg = b => designImg(b.line) || b.img || '';
 /* personalised item: the customer's line + sticker style travel with it to checkout */
 function addPersonal(id, line, style, qty = 1) {
   const p = byId[id]; line = String(line || '').replace(/\s+/g, ' ').trim();
   if (!p || !buyable(p) || !line) return false;
   const styleName = p.personal.styles[style] || Object.values(p.personal.styles)[0];
-  addItem({key: [p.id, line, style].join('|'), id: p.id, name: pName(p), img: p.images[0], price: p.price, line, style, note: `“${line}” · ${styleName}`}, qty);
+  addItem({key: [p.id, line, style].join('|'), id: p.id, name: pName(p), img: designImg(line) || p.images[0], price: p.price, line, style, note: `“${line}” · ${styleName}`}, qty);
   return true;
 }
 function renderBag() {
@@ -259,7 +269,7 @@ function renderBag() {
   foot.hidden = false;
   body.innerHTML = bag.map((b, i) => `
     <div class="line">
-      ${b.img ? `<img src="${b.img}" alt="">` : `<div class="swatch">${esc(b.name.replace(/ mirror$/, ''))}</div>`}
+      ${itemImg(b) ? `<img src="${esc(itemImg(b))}" alt="">` : `<div class="swatch">${esc(b.name.replace(/ mirror$/, ''))}</div>`}
       <div style="min-width:0">
         <h3>${esc(b.name)}</h3>${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}
         <div class="row">
@@ -559,7 +569,7 @@ function dividers() {
 }
 
 chrome(); announce(); header(); search(); bagEvents(); accountUi(); dividers();
-window.Aayena = {wasPrice, addPersonal, pName, pSlug, pHref, auth: {user: () => session?.user || null, signIn, signOut, onChange: f => listeners.add(f), setUser: u => session && setSession({...session, user: u})}, buyable, API, api, bagApi: {get: () => bag, clear: () => { bag = []; save(); renderBag(); }}, affirmBuilder, priceText, phImg, reviewWall, feelForm, D, $, $$, fmt, esc, byId, card, addItem, addProduct, waLink, igLink, pUrl, ICON, swan, reduce, observeNew, searchProducts, toast};
+window.Aayena = {wasPrice, addPersonal, designImg, itemImg, pName, pSlug, pHref, auth: {user: () => session?.user || null, signIn, signOut, onChange: f => listeners.add(f), setUser: u => session && setSession({...session, user: u})}, buyable, API, api, bagApi: {get: () => bag, clear: () => { bag = []; save(); renderBag(); }}, affirmBuilder, priceText, phImg, reviewWall, feelForm, D, $, $$, fmt, esc, byId, card, addItem, addProduct, waLink, igLink, pUrl, ICON, swan, reduce, observeNew, searchProducts, toast};
 let ran = false;
 const start = () => { if (!ran) { ran = true; motion(); } };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start);
