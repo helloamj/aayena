@@ -247,6 +247,22 @@ const designImg = line => {
   return '';
 };
 const itemImg = b => designImg(b.line) || b.img || '';
+/* shipping: the flat shop fee plus each product's ship: {fee, per} (₹fee per parcel of up to `per` mirrors).
+   Same sum as server/src/catalog.js shipping(), which is what the customer is actually charged. */
+const shipCost = items => {
+  const S = D.shop || {}, sub = items.reduce((s, b) => s + (b.price || 0) * b.qty, 0);
+  if (S.freeShippingAbove && sub >= S.freeShippingAbove) return 0;
+  const qty = new Map(); items.forEach(b => qty.set(b.id, (qty.get(b.id) || 0) + b.qty));
+  let t = S.shippingFee || 0;
+  qty.forEach((n, id) => { const r = byId[id]?.ship; if (r?.fee > 0) t += Math.ceil(n / Math.max(1, r.per || 1)) * r.fee; });
+  return t;
+};
+/* one line for a product page: "+ ₹200 shipping · 2 ship together", "+ ₹80 shipping per mirror" or "free delivery across india" */
+const shipNote = p => {
+  const r = p?.ship;
+  if (!(r?.fee > 0)) return D.shop?.shippingFee ? `+ ${fmt(D.shop.shippingFee)} delivery` : 'free delivery across india';
+  return r.per > 1 ? `+ ${fmt(r.fee)} shipping · ${r.per} ship together for ${fmt(r.fee)}` : `+ ${fmt(r.fee)} shipping per mirror`;
+};
 /* personalised item: the customer's line + sticker style travel with it to checkout */
 function addPersonal(id, line, style, qty = 1) {
   const p = byId[id]; line = String(line || '').replace(/\s+/g, ' ').trim();
@@ -279,7 +295,8 @@ function renderBag() {
         <button class="rm" data-rm="${i}">Remove</button>
       </div>
     </div>`).join('');
-  const ship = D.shop?.shippingFee ? (D.shop.freeShippingAbove && total() >= D.shop.freeShippingAbove ? 'free delivery' : `+ ${fmt(D.shop.shippingFee)} delivery`) : 'free delivery';
+  const shipAmt = shipCost(bag.filter(b => b.price != null));
+  const ship = shipAmt ? `+ ${fmt(shipAmt)} shipping` : 'free delivery';
   foot.innerHTML = `<div class="totals"><span class="eyebrow">Subtotal</span><b>${totalText()}</b></div>
     <p class="fine">${unpriced() ? 'items marked “launching soon” can’t be bought yet and will be left out. ' : ''}${ship} · ${esc(D.shop?.dispatch || 'handmade to order')}</p>
     <a class="btn btn-block" href="/checkout">checkout <span class="arr">→</span></a>`;
@@ -452,7 +469,7 @@ function affirmBuilder(el) {
       <div class="aff-chips">${D.affirmations.map(a => `<button type="button" class="chip" data-aff="${esc(a)}">${esc(a)}</button>`).join('')}</div>
       <div class="aff-styles" role="radiogroup" aria-label="Sticker style">${[['serif', 'Elegant'], ['bold', 'Bold'], ['soft', 'Soft']].map(([k, l], i) => `<label><input type="radio" name="affStyle" value="${k}" ${i ? '' : 'checked'}><span>${l}</span></label>`).join('')}</div>
       ${rm && buyable(rm) ? `<div class="aff-buy">
-        <div class="aff-price"><b>${fmt(rm.price)}</b><span>handmade to order · free delivery</span></div>
+        <div class="aff-price"><b>${fmt(rm.price)}</b><span>handmade to order · ${esc(shipNote(rm))}</span></div>
         <button class="btn btn-block" id="affBuy" type="button">buy now <span class="arr">→</span></button>
         <button class="btn btn-block btn-ghost" id="affAdd" type="button">add to bag</button>
         <p class="fine aff-msg" role="status"></p>
@@ -569,7 +586,7 @@ function dividers() {
 }
 
 chrome(); announce(); header(); search(); bagEvents(); accountUi(); dividers();
-window.Aayena = {wasPrice, addPersonal, designImg, itemImg, pName, pSlug, pHref, auth: {user: () => session?.user || null, signIn, signOut, onChange: f => listeners.add(f), setUser: u => session && setSession({...session, user: u})}, buyable, API, api, bagApi: {get: () => bag, clear: () => { bag = []; save(); renderBag(); }}, affirmBuilder, priceText, phImg, reviewWall, feelForm, D, $, $$, fmt, esc, byId, card, addItem, addProduct, waLink, igLink, pUrl, ICON, swan, reduce, observeNew, searchProducts, toast};
+window.Aayena = {wasPrice, addPersonal, designImg, itemImg, shipCost, shipNote, pName, pSlug, pHref, auth: {user: () => session?.user || null, signIn, signOut, onChange: f => listeners.add(f), setUser: u => session && setSession({...session, user: u})}, buyable, API, api, bagApi: {get: () => bag, clear: () => { bag = []; save(); renderBag(); }}, affirmBuilder, priceText, phImg, reviewWall, feelForm, D, $, $$, fmt, esc, byId, card, addItem, addProduct, waLink, igLink, pUrl, ICON, swan, reduce, observeNew, searchProducts, toast};
 let ran = false;
 const start = () => { if (!ran) { ran = true; motion(); } };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start);

@@ -52,6 +52,7 @@ export function mountShop(app, {admin, limit, bad, str}) {
   app.get('/api/auth/config', (_req, res) => res.json({
     google: !!env.GOOGLE_CLIENT_ID, googleClientId: (env.GOOGLE_CLIENT_ID || '').split(',')[0].trim() || null,
     dev: env.DEV_LOGIN === '1', razorpay: rzpOn(),
+    shipRules: 1, // this server charges per-product shipping (ship: {fee, per} in data.js); checkout shows it only then
   }));
 
   app.post('/api/auth/google', async (req, res) => {
@@ -225,7 +226,7 @@ export function mountShop(app, {admin, limit, bad, str}) {
     if (Object.keys(fields).length) return res.status(422).json({error: fields.items || 'please check the highlighted fields', fields});
 
     const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
-    const ship = shipping(subtotal);
+    const ship = shipping(items, subtotal);
     const {rows: [{nextval}]} = await q("select nextval('shop_code_seq')");
     const code = 'AY-' + nextval;
     const {rows: [o]} = await q(

@@ -40,9 +40,18 @@ export const product = id => { const b = catalog().products.find(p => p.id === i
 export const products = () => catalog().products.map(p => mergeProduct(p, OV[p.id]));
 export const buyable = p => !!p && Number.isFinite(p.price) && p.price > 0 && p.available !== false;
 
-export function shipping(subtotal) {
+/* Shipping for an order: the flat shop.shippingFee (if any), plus each product's own ship: {fee, per}:
+   ₹fee for every parcel, with up to `per` mirrors in a parcel (3 Red Flags at {fee: 200, per: 2} = ₹400).
+   assets/app.js shipCost() does the same sum for the bag and checkout. */
+export function shipping(items, subtotal) {
   const s = catalog().shop || {};
-  const fee = Number.isFinite(s.shippingFee) ? s.shippingFee : 0;
   if (Number.isFinite(s.freeShippingAbove) && subtotal >= s.freeShippingAbove) return 0;
-  return fee;
+  const qty = new Map();
+  for (const i of items || []) qty.set(i.id, (qty.get(i.id) || 0) + i.qty);
+  let total = Number.isFinite(s.shippingFee) ? s.shippingFee : 0;
+  for (const [id, n] of qty) {
+    const r = product(id)?.ship;
+    if (r && Number.isFinite(r.fee) && r.fee > 0) total += Math.ceil(n / Math.max(1, r.per || 1)) * r.fee;
+  }
+  return total;
 }

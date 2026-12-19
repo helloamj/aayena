@@ -8,7 +8,14 @@ const STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Prad
 const LABEL = {placed: 'awaiting payment', confirmed: 'order placed', packed: 'packed', shipped: 'shipped', delivered: 'delivered', cancelled: 'cancelled'};
 const date = d => new Date(d).toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'});
 const dateTime = d => new Date(d).toLocaleString('en-IN', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'});
-const shipFor = sub => !S.shippingFee ? 0 : (S.freeShippingAbove && sub >= S.freeShippingAbove ? 0 : S.shippingFee);
+/* checkout shows per-product shipping only once the API says it charges it (config.shipRules), so the total on
+   screen always matches what the server bills, even in the minutes between a website and a server deploy */
+let shipLive = false;
+const shipFor = list => {
+  if (shipLive && A.shipCost) return A.shipCost(list);
+  const sub = list.reduce((s, b) => s + b.price * b.qty, 0);
+  return !S.shippingFee ? 0 : (S.freeShippingAbove && sub >= S.freeShippingAbove ? 0 : S.shippingFee);
+};
 const img = id => byId[id]?.images?.[0];
 const thumb = (src, alt = '') => src ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy">` : '<span class="co-noimg"></span>';
 
@@ -88,7 +95,7 @@ function checkout() {
 
   const items = () => A.bagApi.get().filter(b => buyable(byId[b.id])).map(b => ({...b, price: byId[b.id].price}));
   const summary = () => {
-    const list = items(), sub = list.reduce((s, b) => s + b.price * b.qty, 0), ship = shipFor(sub);
+    const list = items(), sub = list.reduce((s, b) => s + b.price * b.qty, 0), ship = shipFor(list);
     const skipped = A.bagApi.get().length - list.length;
     return `<aside class="co-sum">
       <div class="co-sum-card">
@@ -134,7 +141,7 @@ function checkout() {
       return;
     }
     chosen = chosen && addresses.some(a => a.id === chosen) ? chosen : (addresses.find(a => a.is_default) || addresses[0])?.id || 'new';
-    const sub = list.reduce((s, b) => s + b.price * b.qty, 0), total = sub + shipFor(sub);
+    const sub = list.reduce((s, b) => s + b.price * b.qty, 0), total = sub + shipFor(list);
     root.innerHTML = `
     <form class="co-form" id="coForm" novalidate>
       <div class="co-banner" id="coErr" hidden></div>
@@ -197,6 +204,8 @@ function checkout() {
   });
   addEventListener('storage', e => { if (e.key === 'aayena-bag') render(); });
   document.addEventListener('click', e => { if (e.target.closest('#drawer [data-q], #drawer [data-rm]')) setTimeout(render, 0); });
+  // once the API confirms it charges per-product shipping, redraw the order summary with it
+  config().then(c => { if (!c.shipRules || shipLive) return; shipLive = true; const s = root.querySelector('.co-sum'); if (s) s.outerHTML = summary(); });
   render();
 }
 

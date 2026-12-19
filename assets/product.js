@@ -13,7 +13,7 @@ if (p.video) media.splice(1, 0, {type: 'video', ...p.video});
 if (!media.length) media.push({type: 'ph'});
 const canBuy = buyable(p);
 const S = D.shop || {};
-const shipText = S.shippingFee ? `${fmt(S.shippingFee)} delivery${S.freeShippingAbove ? ` · free above ${fmt(S.freeShippingAbove)}` : ''}` : 'free delivery across india';
+const shipText = window.Aayena.shipNote ? window.Aayena.shipNote(p) : 'free delivery across india';  // "+ ₹200 shipping · 2 ship together for ₹200", "+ ₹80 shipping per mirror" or "free delivery across india"
 
 function sizeBlock() {
   if (!p.size) return '';
