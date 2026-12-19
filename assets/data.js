@@ -48,7 +48,7 @@ window.AAYENA = {
   products: [
     {
       id: 'convex', name: 'Red Flag', mood: 'statement', price: null, shape: 'Round',
-      trim: 'pearls', color: 'cream', badge: 'Now live',
+      trim: 'frame', color: 'cream', badge: 'Now live',
       images: ['/img/red-flag-1.jpg', '/img/red-flag-2.jpg', '/img/red-flag-3.jpg'],
       tags: ['statement', 'wide angle', 'handmade'],
       line: 'The whole room, in one reflection.',

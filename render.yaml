@@ -7,6 +7,8 @@ services:
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /health
+    # what each setting does: see server/.env.example. sync: false = the value is set in the Render dashboard,
+    # never written from this file (so syncing this file can't overwrite a live setting).
     envVars:
       - key: DATABASE_URL
         sync: false
@@ -18,17 +20,25 @@ services:
         sync: false
       - key: ADMIN_SECRET
         generateValue: true
-      - key: SMTP_HOST
+      - key: SESSION_SECRET
         sync: false
-      - key: SMTP_PORT
-        value: "465"
-      - key: SMTP_USER
+      - key: GOOGLE_CLIENT_ID
         sync: false
-      - key: SMTP_PASS
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: RESEND_API_KEY
         sync: false
       - key: MAIL_FROM
         sync: false
+      - key: REPLY_TO
+        sync: false
       - key: ADMIN_EMAIL
+        sync: false
+      - key: FEEDBACK_EMAIL
         sync: false
       - key: TELEGRAM_BOT_TOKEN
         sync: false

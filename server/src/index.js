@@ -17,7 +17,17 @@ app.use(cors({
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
   allowedHeaders: ['content-type', 'authorization'],
 }));
-app.use(express.json({limit: '14mb', verify: (req, _res, buf) => { if (req.originalUrl.startsWith('/api/razorpay/')) req.rawBody = buf; }}));
+/* ---------- security headers on every API reply ---------- */
+app.use((_req, res, next) => {
+  res.set({'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer'});
+  next();
+});
+
+/* ---------- request bodies: only the custom-order form may send photos (up to 4 × 3 MB) ---------- */
+const keepRaw = (req, _res, buf) => { if (req.originalUrl.startsWith('/api/razorpay/')) req.rawBody = buf; };
+const bigJson = express.json({limit: '14mb', verify: keepRaw});
+const smallJson = express.json({limit: '200kb', verify: keepRaw});
+app.use((req, res, next) => (req.method === 'POST' && req.path === '/api/orders' ? bigJson : smallJson)(req, res, next));
 
 /* ---------- statuses ---------- */
 export const STATUSES = ['new', 'no_answer', 'call_done', 'design_sent', 'changes_requested', 'confirmed', 'paid', 'making', 'shipped', 'delivered', 'cancelled'];
@@ -36,6 +46,8 @@ function limit(key, max, windowMs) {
   arr.push(t); hits.set(key, arr);
   return arr.length <= max;
 }
+// forget visitors with no activity in the last day, so the rate-limit memory doesn't keep growing
+setInterval(() => { const t = Date.now(); for (const [k, arr] of hits) if (!arr.length || t - arr[arr.length - 1] > 864e5) hits.delete(k); }, 30 * 60e3).unref();
 
 async function load(code) {
   const {rows} = await q('select * from orders where code = $1', [String(code).toUpperCase()]);
@@ -178,11 +190,15 @@ app.post('/api/orders/:code/reschedule', async (req, res) => {
 /* ---------- admin auth (one shared password, signed token) ---------- */
 const SECRET = env.ADMIN_SECRET || env.ADMIN_PASSWORD || crypto.randomBytes(32).toString('hex');
 const sign = data => crypto.createHmac('sha256', SECRET).update(data).digest('base64url');
-function issue() { const exp = Date.now() + 30 * 864e5; const body = `admin.${exp}`; return `${body}.${sign(body)}`; }
+function issue() { const exp = Date.now() + 7 * 864e5; const body = `admin.${exp}`; return `${body}.${sign(body)}`; }
 function verify(t) {
   const [a, exp, sig] = String(t || '').split('.');
   return a === 'admin' && +exp > Date.now() && sig && safeEq(sig, sign(`${a}.${exp}`));
 }
+/* reference photos open in a new tab, so they can't send the login header: each photo gets its own
+   short-lived signed link instead of putting the admin login key in the address */
+const signImg = id => { const exp = Date.now() + 60 * 60e3; return `${exp}.${sign(`img.${id}.${exp}`)}`; };
+const verifyImg = (id, s) => { const [exp, sig] = String(s || '').split('.'); return +exp > Date.now() && !!sig && safeEq(sig, sign(`img.${id}.${exp}`)); };
 app.post('/api/admin/login', (req, res) => {
   if (!limit('login:' + req.ip, 10, 15 * 60 * 1000)) return bad(res, 'too many attempts, try again in a few minutes', 429);
   if (!env.ADMIN_PASSWORD) return bad(res, 'admin password is not set on the server', 503);
@@ -204,11 +220,12 @@ app.get('/api/admin/orders/:code', admin, async (req, res) => {
   const o = await load(req.params.code); if (!o) return bad(res, 'order not found', 404);
   const {rows} = await q('select id from order_images where order_id = $1 order by id', [o.id]);
   const {token: _t, ...rest} = o;
-  res.json({...rest, images: rows.map(r => r.id)});
+  res.json({...rest, images: rows.map(r => r.id), image_sig: Object.fromEntries(rows.map(r => [r.id, signImg(r.id)]))});
 });
 
 app.get('/api/admin/images/:id', async (req, res) => {
-  if (!verify(req.query.k)) return bad(res, 'please log in again', 401);
+  // ?s= is the per-photo link; ?k= (the admin login key) still works for pages loaded before this change
+  if (!verifyImg(req.params.id, req.query.s) && !verify(req.query.k)) return bad(res, 'please log in again', 401);
   const {rows} = await q('select mime, data from order_images where id = $1', [req.params.id]);
   if (!rows[0]) return bad(res, 'not found', 404);
   res.set('content-type', rows[0].mime).set('cache-control', 'private, max-age=86400').send(rows[0].data);
