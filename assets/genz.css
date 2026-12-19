@@ -960,6 +960,12 @@ s.was{color:var(--muted);font-weight:400;margin-left:6px;text-decoration-thickne
 .rsv-price small{flex-basis:100%;color:var(--muted)}
 
 .rsv-lab{font:600 13px var(--f-body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.rsv-custom-btn{display:grid;gap:2px;width:100%;min-height:52px;margin-top:14px;padding:12px 20px;border:1.5px dashed var(--maroon);border-radius:999px;background:var(--blush-3);color:var(--maroon);font:inherit;text-align:center;cursor:pointer;transition:background .2s}
+.rsv-custom-btn:hover,.rsv-custom-btn:focus-visible{background:var(--blush)}
+.rsv-custom-btn span{font:600 15px/1.2 var(--f-body)}
+.rsv-custom-btn b{font:400 italic 17px/1.2 var(--f-serif)}
+.rsv-inline{background:none;border:0;padding:0;font:inherit;color:var(--maroon);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.rsv-back{justify-self:start;font-size:14px}
 #rmDesign{width:100%;border:1.5px solid var(--maroon);border-radius:16px;padding:14px 16px;background:#fff;font:inherit;font-size:16px;color:var(--ink)}
 .rsv-sel-note{align-self:center;font-weight:600;color:var(--maroon)}
 .rsv-custom-note{margin:6px 0 2px;color:var(--muted)}
