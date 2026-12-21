@@ -144,7 +144,7 @@
   const {api, esc} = window.Aayena, f = document.getElementById('rsvForm'), msg = f.querySelector('.rsv-msg');
   const rm = window.Aayena.byId.reminder, fmt = window.Aayena.fmt;
   const shipNote = window.Aayena.shipNote || (() => 'free delivery');
-  if (rm?.price) document.getElementById('rsvPrice').innerHTML = `<b>${fmt(rm.price)}</b>${rm.compareAt > rm.price ? `<s class="was">${fmt(rm.compareAt)}</s><span class="offer">${esc(window.Aayena.offerLabel ? window.Aayena.offerLabel(rm) : 'launch offer')}</span>` : ''}<small>per mirror · ${esc(shipNote(rm).replace(/ per mirror$/, ''))}</small>`;
+  if (rm?.price) document.getElementById('rsvPrice').innerHTML = `<b>${fmt(rm.price)}</b>${rm.compareAt > rm.price ? `<s class="was">${fmt(rm.compareAt)}</s><span class="offer">${esc(window.Aayena.offerLabel ? window.Aayena.offerLabel(rm) : 'launch offer')}</span>` : ''}<small>per mirror · ${esc(shipNote(rm).split(' · ')[0].replace(/ per (mirror|order)$/, ''))}</small>`;
   // "+ ₹80 shipping per mirror" (from data.js), or "free delivery across india" if shipping is ever made free
   document.querySelectorAll('[data-ship-note]').forEach(el => el.textContent = shipNote(rm));
   document.querySelectorAll('.rm-flip').forEach(b => b.addEventListener('click', () => b.classList.toggle('on')));

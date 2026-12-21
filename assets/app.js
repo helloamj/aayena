@@ -261,21 +261,35 @@ const designImg = line => {
   return '';
 };
 const itemImg = b => designImg(b.line) || b.img || '';
-/* shipping: the flat shop fee plus each product's ship: {fee, per} (₹fee per parcel of up to `per` mirrors).
-   Same sum as server/src/catalog.js shipping(), which is what the customer is actually charged. */
-const shipCost = items => {
+/* shipping: the flat shop fee plus each product's ship: {fee, per, max?, rideAlong?} (₹fee per parcel of up to
+   `per` mirrors, at most ₹max for that product, free for a rideAlong product when the order also has one that
+   isn't rideAlong). Same sum as server/src/catalog.js shipping(), which is what the customer is charged.
+   version: the rule the live server charges (config.shipRules). Rule 1 had no max and no rideAlong; checkout
+   passes the server's number so the total on screen always matches the bill. */
+const SHIP_RULES = 2;
+const shipCost = (items, version = SHIP_RULES) => {
   const S = D.shop || {}, sub = items.reduce((s, b) => s + (b.price || 0) * b.qty, 0);
   if (S.freeShippingAbove && sub >= S.freeShippingAbove) return 0;
   const qty = new Map(); items.forEach(b => qty.set(b.id, (qty.get(b.id) || 0) + b.qty));
+  const rule = id => { const r = byId[id]?.ship; return r?.fee > 0 ? r : null; };
+  const v2 = version >= 2, hasMain = [...qty.keys()].some(id => rule(id) && !rule(id).rideAlong);
   let t = S.shippingFee || 0;
-  qty.forEach((n, id) => { const r = byId[id]?.ship; if (r?.fee > 0) t += Math.ceil(n / Math.max(1, r.per || 1)) * r.fee; });
+  qty.forEach((n, id) => {
+    const r = rule(id); if (!r || (v2 && r.rideAlong && hasMain)) return;
+    const cost = Math.ceil(n / Math.max(1, r.per || 1)) * r.fee;
+    t += v2 && Number.isFinite(r.max) ? Math.min(cost, r.max) : cost;
+  });
   return t;
 };
-/* one line for a product page: "+ ₹200 shipping · 2 ship together", "+ ₹80 shipping per mirror" or "free delivery across india" */
+/* one line for a product page: "+ ₹200 shipping · 2 ship together for ₹200",
+   "+ ₹80 shipping per order · free with a Red Flag" or "free delivery across india" */
 const shipNote = p => {
   const r = p?.ship;
   if (!(r?.fee > 0)) return D.shop?.shippingFee ? `+ ${fmt(D.shop.shippingFee)} delivery` : 'free delivery across india';
-  return r.per > 1 ? `+ ${fmt(r.fee)} shipping · ${r.per} ship together for ${fmt(r.fee)}` : `+ ${fmt(r.fee)} shipping per mirror`;
+  if (r.per > 1) return `+ ${fmt(r.fee)} shipping · ${r.per} ship together for ${fmt(r.fee)}`;
+  const capped = Number.isFinite(r.max) && r.max <= r.fee;
+  const hosts = r.rideAlong ? D.products.filter(x => x.ship?.fee > 0 && !x.ship.rideAlong).map(x => x.name) : [];
+  return `+ ${fmt(r.fee)} shipping ${capped ? 'per order' : 'per mirror'}${hosts.length ? ` · free with a ${hosts.join(' or ')}` : ''}`;
 };
 /* personalised item: the customer's line + sticker style travel with it to checkout */
 function addPersonal(id, line, style, qty = 1) {

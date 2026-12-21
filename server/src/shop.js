@@ -3,7 +3,7 @@
 import crypto from 'node:crypto';
 import {q} from './db.js';
 import {verifyGoogle, issueSession, readSession} from './auth.js';
-import {catalog, product, products, buyable, shipping, setOverrides, overrides} from './catalog.js';
+import {catalog, product, products, buyable, shipping, SHIP_RULES, setOverrides, overrides} from './catalog.js';
 import {layout, p, summaryBox, esc, rupees, sendMail, notifyAdmin} from './notify.js';
 
 const env = process.env;
@@ -52,7 +52,7 @@ export function mountShop(app, {admin, limit, bad, str}) {
   app.get('/api/auth/config', (_req, res) => res.json({
     google: !!env.GOOGLE_CLIENT_ID, googleClientId: (env.GOOGLE_CLIENT_ID || '').split(',')[0].trim() || null,
     dev: env.DEV_LOGIN === '1', razorpay: rzpOn(),
-    shipRules: 1, // this server charges per-product shipping (ship: {fee, per} in data.js); checkout shows it only then
+    shipRules: SHIP_RULES, // which shipping rule this server charges (catalog.js); checkout shows the same one
   }));
 
   app.post('/api/auth/google', async (req, res) => {

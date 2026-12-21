@@ -40,18 +40,26 @@ export const product = id => { const b = catalog().products.find(p => p.id === i
 export const products = () => catalog().products.map(p => mergeProduct(p, OV[p.id]));
 export const buyable = p => !!p && Number.isFinite(p.price) && p.price > 0 && p.available !== false;
 
-/* Shipping for an order: the flat shop.shippingFee (if any), plus each product's own ship: {fee, per}:
-   ₹fee for every parcel, with up to `per` mirrors in a parcel (3 Red Flags at {fee: 200, per: 2} = ₹400).
+/* Shipping for an order: the flat shop.shippingFee (if any), plus each product's own ship: {fee, per, max?, rideAlong?}:
+   ₹fee for every parcel, with up to `per` mirrors in a parcel (3 Red Flags at {fee: 200, per: 2} = ₹400),
+   never more than ₹max for that product, and nothing at all for a rideAlong product when the order also has a
+   product that isn't rideAlong (a Reminder Mirror ships inside the Red Flag's parcel).
+   SHIP_RULES is the version of this rule; /api/auth/config reports it so checkout shows the same sum.
    assets/app.js shipCost() does the same sum for the bag and checkout. */
+export const SHIP_RULES = 2;
 export function shipping(items, subtotal) {
   const s = catalog().shop || {};
   if (Number.isFinite(s.freeShippingAbove) && subtotal >= s.freeShippingAbove) return 0;
   const qty = new Map();
   for (const i of items || []) qty.set(i.id, (qty.get(i.id) || 0) + i.qty);
+  const rule = id => { const r = product(id)?.ship; return r && Number.isFinite(r.fee) && r.fee > 0 ? r : null; };
+  const hasMain = [...qty.keys()].some(id => rule(id) && !rule(id).rideAlong);
   let total = Number.isFinite(s.shippingFee) ? s.shippingFee : 0;
   for (const [id, n] of qty) {
-    const r = product(id)?.ship;
-    if (r && Number.isFinite(r.fee) && r.fee > 0) total += Math.ceil(n / Math.max(1, r.per || 1)) * r.fee;
+    const r = rule(id);
+    if (!r || (r.rideAlong && hasMain)) continue;
+    const cost = Math.ceil(n / Math.max(1, r.per || 1)) * r.fee;
+    total += Number.isFinite(r.max) ? Math.min(cost, r.max) : cost;
   }
   return total;
 }
