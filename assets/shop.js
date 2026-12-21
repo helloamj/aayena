@@ -10,9 +10,9 @@ const date = d => new Date(d).toLocaleDateString('en-IN', {day: 'numeric', month
 const dateTime = d => new Date(d).toLocaleString('en-IN', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'});
 /* checkout shows per-product shipping only once the API says it charges it (config.shipRules), so the total on
    screen always matches what the server bills, even in the minutes between a website and a server deploy */
-let shipLive = false;
+let shipLive = 0;  // the shipping rule version the API charges (0 = none yet)
 const shipFor = list => {
-  if (shipLive && A.shipCost) return A.shipCost(list);
+  if (shipLive && A.shipCost) return A.shipCost(list, shipLive);
   const sub = list.reduce((s, b) => s + b.price * b.qty, 0);
   return !S.shippingFee ? 0 : (S.freeShippingAbove && sub >= S.freeShippingAbove ? 0 : S.shippingFee);
 };
@@ -205,7 +205,7 @@ function checkout() {
   addEventListener('storage', e => { if (e.key === 'aayena-bag') render(); });
   document.addEventListener('click', e => { if (e.target.closest('#drawer [data-q], #drawer [data-rm]')) setTimeout(render, 0); });
   // once the API confirms it charges per-product shipping, redraw the order summary with it
-  config().then(c => { if (!c.shipRules || shipLive) return; shipLive = true; const s = root.querySelector('.co-sum'); if (s) s.outerHTML = summary(); });
+  config().then(c => { if (!c.shipRules || shipLive) return; shipLive = +c.shipRules; const s = root.querySelector('.co-sum'); if (s) s.outerHTML = summary(); });
   render();
 }
 

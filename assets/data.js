@@ -22,8 +22,11 @@ window.AAYENA = {
 
   /* Shop settings. shippingFee in ₹ (0 = free), added once to every order. freeShippingAbove: ₹ amount or null.
      dispatch: what we promise on every product page.
-     Per-product shipping lives on each product as ship: {fee, per}: ₹fee for every parcel, and up to `per`
-     mirrors fit in one parcel. 3 Red Flags with {fee: 200, per: 2} = 2 parcels = ₹400. No ship = free.
+     Per-product shipping lives on each product as ship: {fee, per, max?, rideAlong?}: ₹fee for every parcel,
+     and up to `per` mirrors fit in one parcel. 3 Red Flags with {fee: 200, per: 2} = 2 parcels = ₹400.
+     max: that product never adds more than ₹max to an order. rideAlong: it ships free inside the parcel of
+     any product without rideAlong in the same order (Reminder Mirror + Red Flag = Red Flag's ₹200 only).
+     No ship = free.
      The server charges from this same file, so the bag, checkout and the payment always agree. */
   shop: {
     shippingFee: 0,
@@ -85,7 +88,7 @@ window.AAYENA = {
     {
       id: 'reminder', name: 'Reminder Mirror', mood: 'manifesting', price: null, shape: 'Round',
       trim: 'sticker', color: 'cream', badge: 'Just launched',
-      ship: {fee: 80, per: 1},    // ₹80 shipping per Reminder Mirror
+      ship: {fee: 80, per: 1, max: 80, rideAlong: true},  // ₹80 per order however many; free with a Red Flag
       images: ['/img/rm/dear-2027-close.jpg', '/img/rm/go-get-that-dream-close.jpg', '/img/rm/2027-should-be-your-year-close.jpg', '/img/rm/i-win-close.jpg', '/img/rm/i-can-and-i-will-close.jpg', '/img/rm/everything-happens-for-a-reason-close.jpg', '/img/rm/dear-2027-board.jpg'],
       tags: ['personalised', 'affirmation', 'handmade'],
       line: 'Your words, every single morning.',

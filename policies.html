@@ -97,7 +97,11 @@
   $('#upd').textContent = '1 december 2026';
   $$('.js-dispatch').forEach(e => e.textContent = (S.dispatch || 'handmade to order').replace(/^handmade to order · /, ''));
   // e.g. "Red Flag ₹200 per parcel (up to 2 mirrors in one parcel) · Reminder Mirror ₹80 per mirror · free for every other mirror"
-  const perProduct = D.products.filter(p => p.ship?.fee > 0).map(p => `${p.name} ${fmt(p.ship.fee)} ${p.ship.per > 1 ? `per parcel (up to ${p.ship.per} mirrors in one parcel)` : 'per mirror'}`);
+  const hosts = D.products.filter(p => p.ship?.fee > 0 && !p.ship.rideAlong).map(p => p.name).join(' or ');
+  const perProduct = D.products.filter(p => p.ship?.fee > 0).map(p => {
+    const r = p.ship, unit = r.per > 1 ? `per parcel (up to ${r.per} mirrors in one parcel)` : (Number.isFinite(r.max) && r.max <= r.fee ? 'per order, however many' : 'per mirror');
+    return `${p.name} ${fmt(r.fee)} ${unit}${r.rideAlong && hosts ? `, free when it ships with a ${hosts}` : ''}`;
+  });
   const base = S.shippingFee ? `${fmt(S.shippingFee)} per order${S.freeShippingAbove ? `, free above ${fmt(S.freeShippingAbove)}` : ''}` : '';
   $$('.js-ship').forEach(e => e.textContent = [base, ...perProduct].filter(Boolean).concat(perProduct.length ? ['free for every other mirror'] : []).join(' · ') || 'free across india');
   $$('.js-returns').forEach(e => e.textContent = S.returns || '');
